@@ -1,5 +1,5 @@
 // admin/pages/AdminHotDealBuilder.js
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminFetch, publicFetch } from '../utils/adminApi';
@@ -50,6 +50,7 @@ export default function AdminHotDealBuilder() {
   const [coverImageUrl, setCoverImageUrl] = useState(null);
   const [flyerFile, setFlyerFile] = useState(null);
   const [flyerPreviewUrl, setFlyerPreviewUrl] = useState('');
+  const flyerInputRef = useRef(null);
   const [status, setStatus] = useState('draft');
   const [soldAt, setSoldAt] = useState(null);
   const [items, setItems] = useState([]);
@@ -350,18 +351,32 @@ export default function AdminHotDealBuilder() {
         <div style={{ marginBottom: 14 }}>
           <label style={S.label}>Hot Deal flyer</label>
           <p style={{ margin: '0 0 8px', color: '#888', fontSize: 12 }}>
-            Upload a portrait flyer (maximum 5 MB). It will be shown uncropped on the Hot Deals feed and as the image preview when the deal link is shared.
+            Upload or replace the portrait flyer (maximum 5 MB). Save the deal to apply your change.
           </p>
           {!locked && (
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                setFlyerFile(e.target.files?.[0] || null);
-                e.target.value = '';
-              }}
-              style={{ ...S.input, marginBottom: 10 }}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+              <input
+                ref={flyerInputRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  setFlyerFile(e.target.files?.[0] || null);
+                  e.target.value = '';
+                }}
+                style={{ display: 'none' }}
+              />
+              <button type="button" onClick={() => flyerInputRef.current?.click()} style={S.btnGhostSmall}>
+                {coverImageUrl ? 'Replace flyer' : 'Upload flyer'}
+              </button>
+              {flyerFile && (
+                <>
+                  <span style={{ color: '#555', fontSize: 12 }}>{flyerFile.name}</span>
+                  <button type="button" onClick={() => setFlyerFile(null)} style={S.btnGhostSmall}>
+                    Cancel replacement
+                  </button>
+                </>
+              )}
+            </div>
           )}
           {(flyerPreviewUrl || coverImageUrl) ? (
             <div style={{ width: 220, maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden', background: '#f8fafc' }}>
@@ -370,6 +385,11 @@ export default function AdminHotDealBuilder() {
                 alt="Hot Deal flyer preview"
                 style={{ display: 'block', width: '100%', height: 'auto' }}
               />
+              {flyerFile && (
+                <p style={{ margin: '8px 8px 0', color: '#166534', fontSize: 12 }}>
+                  Replacement preview. Save Hot Deal to apply it.
+                </p>
+              )}
               {!locked && (
                 <button
                   type="button"

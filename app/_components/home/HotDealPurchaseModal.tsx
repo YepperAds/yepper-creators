@@ -23,7 +23,9 @@ function itemLabel(item: HotDeal['items'][number]): string {
       advertiser_image_post: 'Advertiser-Provided Image Post',
       story: 'Story',
     };
-    return `TikTok ${item.creatorName || ''}: ${packageLabels[item.packageCode || ''] || item.packageCode || 'Creator package'}`;
+    const months = item.commitmentMonths || 1;
+    const monthlyPrice = Math.round(item.dealPrice / months);
+    return `TikTok ${item.creatorName || ''}: ${packageLabels[item.packageCode || ''] || item.packageCode || 'Creator package'} · ${months}-month contract · ${monthlyPrice.toLocaleString()} RWF/month`;
   }
   return `Website ${item.websiteDomain || ''} ad space`;
 }

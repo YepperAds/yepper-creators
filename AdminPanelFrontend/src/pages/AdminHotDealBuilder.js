@@ -7,7 +7,7 @@ import CategoryChip from '../components/CategoryChip';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
-const YOUTUBE_COMMITMENTS = [1, 3, 6];
+const SOCIAL_COMMITMENTS = [1, 3, 6];
 const TIKTOK_PACKAGE_LABELS = {
   brand_visit_video: 'Brand Visit Video',
   creator_location_video: 'Creator-Location Video',
@@ -94,7 +94,9 @@ export default function AdminHotDealBuilder() {
           } catch { /* fall back to id */ }
           return {
             ...base, itemType: 'tiktok', creatorId: it.creatorId, creatorLabel,
-            packageCode: it.packageCode, tier: it.tier,
+            packageCode: it.packageCode, commitmentMonths: Number(it.commitmentMonths || 1),
+            monthlyPrice: Number(it.systemPrice || 0) / Number(it.commitmentMonths || 1),
+            tier: it.tier,
           };
         }
         let websiteLabel = `Website ${it.websiteId}`;
@@ -138,6 +140,7 @@ export default function AdminHotDealBuilder() {
   const [tiktokersLoading, setTiktokersLoading] = useState(true);
   const [ttPicked, setTtPicked] = useState(null);
   const [ttPackageCode, setTtPackageCode] = useState('');
+  const [ttCommitmentMonths, setTtCommitmentMonths] = useState(1);
   const [ttPreview, setTtPreview] = useState(null);
   const [ttLoading, setTtLoading] = useState(false);
   const [ttError, setTtError] = useState('');
@@ -181,19 +184,20 @@ export default function AdminHotDealBuilder() {
     if (!ttPicked || !ttPackageCode) { setTtLoading(false); return () => { active = false; }; }
     setTtLoading(true);
     setTtError('');
-    adminFetch(`/hot-deals/tiktok-price-preview?creatorId=${ttPicked._id}&packageCode=${encodeURIComponent(ttPackageCode)}`, {}, adminHeaders)
+    adminFetch(`/hot-deals/tiktok-price-preview?creatorId=${ttPicked._id}&packageCode=${encodeURIComponent(ttPackageCode)}&commitmentMonths=${ttCommitmentMonths}`, {}, adminHeaders)
       .then((d) => { if (active) setTtPreview(d.data); })
       .catch((e) => { if (active) setTtError(`Could not load TikTok package price: ${e.message}`); })
       .finally(() => { if (active) setTtLoading(false); });
     return () => { active = false; };
-  }, [ttPicked, ttPackageCode, adminHeaders]);
+  }, [ttPicked, ttPackageCode, ttCommitmentMonths, adminHeaders]);
 
   const addTikTokItem = () => {
     if (!ttPicked || !ttPackageCode || !ttPreview) return;
     setItems((prev) => [...prev, {
       key: nextKey++, itemType: 'tiktok',
       creatorId: ttPicked._id, creatorLabel: `@${String(ttPicked.channelName || ttPicked.username || '').replace(/^@+/, '')}`,
-      packageCode: ttPackageCode, tier: ttPreview.tier,
+      packageCode: ttPackageCode, commitmentMonths: ttPreview.commitmentMonths,
+      monthlyPrice: ttPreview.monthlyPrice, tier: ttPreview.tier,
       systemPrice: ttPreview.systemPrice, dealPrice: ttPreview.systemPrice,
     }]);
     setTtPicked(null); setTtPackageCode(''); setTtPreview(null); setTtError('');
@@ -270,7 +274,7 @@ export default function AdminHotDealBuilder() {
       items: items.map((it) => it.itemType === 'youtube'
         ? { itemType: 'youtube', creatorId: it.creatorId, commitmentMonths: it.commitmentMonths, dealPrice: Number(it.dealPrice) }
         : it.itemType === 'tiktok'
-          ? { itemType: 'tiktok', creatorId: it.creatorId, packageCode: it.packageCode, dealPrice: Number(it.dealPrice) }
+          ? { itemType: 'tiktok', creatorId: it.creatorId, packageCode: it.packageCode, commitmentMonths: it.commitmentMonths, dealPrice: Number(it.dealPrice) }
         : { itemType: 'website', categoryId: it.categoryId, dealPrice: Number(it.dealPrice) }),
     };
     try {
@@ -360,7 +364,7 @@ export default function AdminHotDealBuilder() {
                     {it.itemType === 'youtube'
                       ? `${it.creatorLabel} — Daily YouTube ads, 30 placements/month, ${it.commitmentMonths}-month commitment (${fmt(it.monthlyPrice || Number(it.systemPrice) / Number(it.commitmentMonths || 1))} RWF/month)`
                     : it.itemType === 'tiktok'
-                      ? `${it.creatorLabel} — ${TIKTOK_PACKAGE_LABELS[it.packageCode] || it.packageCode}`
+                      ? `${it.creatorLabel} — ${TIKTOK_PACKAGE_LABELS[it.packageCode] || it.packageCode}, ${it.commitmentMonths}-month commitment (${fmt(it.monthlyPrice || Number(it.systemPrice) / Number(it.commitmentMonths || 1))} RWF/month)`
                       : `${it.websiteLabel} — ${it.categoryLabel}`}
                   </td>
                   <td style={{ ...S.td, color: '#999' }}>{fmt(it.systemPrice)} RWF</td>
@@ -419,7 +423,7 @@ export default function AdminHotDealBuilder() {
                   onChange={(e) => { setYtCommitmentMonths(Number(e.target.value)); setYtPreview(null); }}
                   style={{ ...S.input, marginBottom: 8 }}
                 >
-                  {YOUTUBE_COMMITMENTS.map((months) => (
+                  {SOCIAL_COMMITMENTS.map((months) => (
                     <option key={months} value={months}>{months} month{months === 1 ? '' : 's'}</option>
                   ))}
                 </select>
@@ -481,11 +485,21 @@ export default function AdminHotDealBuilder() {
                     <option key={code} value={code}>{TIKTOK_PACKAGE_LABELS[code] || code}</option>
                   ))}
                 </select>
+                <label style={{ ...S.label, marginTop: 8 }}>Commitment period</label>
+                <select
+                  value={ttCommitmentMonths}
+                  onChange={(e) => { setTtCommitmentMonths(Number(e.target.value)); setTtPreview(null); }}
+                  style={{ ...S.input, marginBottom: 8 }}
+                >
+                  {SOCIAL_COMMITMENTS.map((months) => (
+                    <option key={months} value={months}>{months} month{months === 1 ? '' : 's'}</option>
+                  ))}
+                </select>
                 {ttLoading ? (
                   <p style={{ fontSize: 12, color: '#999' }}>Pricing…</p>
                 ) : ttPreview ? (
                   <p style={{ fontSize: 13, marginBottom: 8 }}>
-                    Tier <b>{ttPreview.tier}</b> · System price <b>{fmt(ttPreview.systemPrice)} RWF</b>
+                    Tier <b>{ttPreview.tier}</b> · <b>{fmt(ttPreview.monthlyPrice)} RWF/month</b> · Contract total <b>{fmt(ttPreview.systemPrice)} RWF</b>
                   </p>
                 ) : (ttPicked.enabledPackages || []).length === 0 ? (
                   <p style={{ fontSize: 12, color: '#b91c1c' }}>This creator has no enabled TikTok packages.</p>

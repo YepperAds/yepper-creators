@@ -157,7 +157,7 @@ async function buildDealEmailHtml(deal, title, description, link) {
     const description = item.itemType === 'youtube'
       ? `Daily YouTube ads · 30 placements/month · ${item.commitmentMonths || 1}-month contract`
       : item.itemType === 'tiktok'
-        ? `TikTok package · ${String(item.packageCode || '').replace(/_/g, ' ')}`
+        ? `TikTok package · ${String(item.packageCode || '').replace(/_/g, ' ')} · ${item.commitmentMonths || 1}-month contract`
         : 'Website ad space';
     return `<p style="margin:5px 0;font-size:11px;color:#444;"><strong>${escapeHtml(name)}</strong> — ${escapeHtml(description)}</p>`;
   }).join('');
@@ -307,9 +307,12 @@ async function resolveWebsiteSystemPrice(categoryId) {
   return { systemPrice: parseFloat(category.price), websiteId: category.website_id };
 }
 
-async function resolveTikTokSystemPrice(creatorId, packageCode) {
+async function resolveTikTokSystemPrice(creatorId, packageCode, commitmentMonths) {
   const packageInfo = TIKTOK_PACKAGES.find((item) => item.code === packageCode);
   if (!packageInfo) throw httpError(400, 'Invalid TikTok package');
+  if (![1, 3, 6].includes(Number(commitmentMonths))) {
+    throw httpError(400, 'TikTok commitment must be 1, 3, or 6 months');
+  }
   const connection = await query(
     `SELECT followers_count, tiktok_profile FROM social_connections
      WHERE creator_id = $1 AND provider = 'tiktok' LIMIT 1`,
@@ -329,9 +332,14 @@ async function resolveTikTokSystemPrice(creatorId, packageCode) {
     platform: 'tiktok',
     audienceCount: followers,
     packageCode,
-    commitmentMonths: 1,
+    commitmentMonths: Number(commitmentMonths),
   });
-  return { systemPrice: priced.totalPrice, tier: priced.tier };
+  return {
+    systemPrice: priced.totalPrice,
+    monthlyPrice: priced.monthlyPrice,
+    tier: priced.tier,
+    commitmentMonths: priced.commitmentMonths,
+  };
 }
 
 async function buildItemRow(item) {
@@ -346,9 +354,10 @@ async function buildItemRow(item) {
   }
   if (item.itemType === 'tiktok') {
     if (!item.creatorId || !item.packageCode) throw httpError(400, 'creatorId and packageCode are required for TikTok items');
-    const { systemPrice, tier } = await resolveTikTokSystemPrice(item.creatorId, item.packageCode);
+    const commitmentMonths = Number(item.commitmentMonths);
+    const { systemPrice, tier } = await resolveTikTokSystemPrice(item.creatorId, item.packageCode, commitmentMonths);
     return {
-      item_type: 'tiktok', creator_id: item.creatorId, slot_type: null, duration_band: null, commitment_months: null,
+      item_type: 'tiktok', creator_id: item.creatorId, slot_type: null, duration_band: null, commitment_months: commitmentMonths,
       package_code: item.packageCode, ad_type: null, tier, website_id: null, category_id: null,
       system_price: systemPrice, deal_price: item.dealPrice != null ? Number(item.dealPrice) : systemPrice,
     };
@@ -545,15 +554,15 @@ exports.adminYoutubePricePreview = async (req, res) => {
   }
 };
 
-// GET /api/admin/hot-deals/tiktok-price-preview?creatorId=&packageCode=
+// GET /api/admin/hot-deals/tiktok-price-preview?creatorId=&packageCode=&commitmentMonths=
 exports.adminTikTokPricePreview = async (req, res) => {
   try {
-    const { creatorId, packageCode } = req.query;
-    if (!creatorId || !packageCode) {
-      return res.status(400).json({ success: false, message: 'creatorId and packageCode are required' });
+    const { creatorId, packageCode, commitmentMonths } = req.query;
+    if (!creatorId || !packageCode || !commitmentMonths) {
+      return res.status(400).json({ success: false, message: 'creatorId, packageCode, and commitmentMonths are required' });
     }
-    const { systemPrice, tier } = await resolveTikTokSystemPrice(creatorId, packageCode);
-    return res.json({ success: true, data: { systemPrice, tier } });
+    const pricing = await resolveTikTokSystemPrice(creatorId, packageCode, Number(commitmentMonths));
+    return res.json({ success: true, data: pricing });
   } catch (err) {
     return res.status(err.status || 500).json({ success: false, message: err.message || 'Failed to load TikTok price preview' });
   }
@@ -705,9 +714,9 @@ async function finalizeHotDealPurchase({ deal, advertiserId, checkoutInfo, walle
           platform: 'tiktok',
           tier: item.tier,
           packageCode: item.packageCode,
-          commitmentMonths: 1,
-          baseMonthlyPrice: item.systemPrice,
-          monthlyPrice: item.dealPrice,
+          commitmentMonths: item.commitmentMonths,
+          baseMonthlyPrice: item.systemPrice / item.commitmentMonths,
+          monthlyPrice: item.dealPrice / item.commitmentMonths,
           totalPrice: item.dealPrice,
           creatorEarnings,
           yepperRevenue: yepperCut,

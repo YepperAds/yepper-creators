@@ -190,7 +190,7 @@ export default function HotDealsSection({
         })}
       </div>
 
-      <HotDealPurchaseModal deal={active} open={!!active} onClose={() => setActive(null)} />
+      <HotDealPurchaseModal key={active?.id ?? 'closed'} deal={active} open={!!active} onClose={() => setActive(null)} />
     </div>
   );
 }

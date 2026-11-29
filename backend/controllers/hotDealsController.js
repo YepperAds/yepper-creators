@@ -22,7 +22,6 @@ const {
   generateUniqueTransactionRef,
 } = require('../AdOwner/controllers/PaymentController');
 const { TIKTOK_PACKAGES, calculateSocialItemPrice } = require('../creators/utils/socialCampaignPricing');
-const { validateBusinessCategories } = require('../creators/utils/businessCategories');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('../creators/controllers/adSpaceController');
 const { createNotification } = require('../creators/utils/notificationUtils');
 const sendEmailNotification = require('./emailService');
@@ -884,18 +883,8 @@ exports.initiatePurchase = async (req, res) => {
   if (!advertiserId) return res.status(401).json({ success: false, message: 'Log in to buy this deal' });
 
   const { id: dealId } = req.params;
-  const { businessName, businessLink, businessLocation, adDescription, businessCategoryOther } = req.body;
-  if (!req.file) return res.status(400).json({ success: false, message: 'No ad creative uploaded' });
-  if (!businessName) return res.status(400).json({ success: false, message: 'Business name is required' });
-
-  let businessCategories;
-  try {
-    businessCategories = JSON.parse(req.body.businessCategories || '[]');
-  } catch {
-    return res.status(400).json({ success: false, message: 'Invalid businessCategories' });
-  }
-  const categoryError = validateBusinessCategories(businessCategories, businessCategoryOther);
-  if (categoryError) return res.status(400).json({ success: false, message: categoryError });
+  const { businessName, businessLink, businessLocation } = req.body;
+  if (!String(businessName || '').trim()) return res.status(400).json({ success: false, message: 'Business name is required' });
 
   try {
     const deal = await loadDealWithItems(dealId);
@@ -909,10 +898,10 @@ exports.initiatePurchase = async (req, res) => {
     const walletToUse = Math.min(walletBalance, totalCost);
     const remainingAmount = totalCost - walletToUse;
 
-    const imageUrl = await uploadCreativeToCloudinary(req.file);
+    const imageUrl = req.file ? await uploadCreativeToCloudinary(req.file) : null;
     const checkoutInfo = {
       businessName, businessLink: businessLink || null, businessLocation: businessLocation || null,
-      adDescription: adDescription || null, businessCategories, businessCategoryOther: businessCategoryOther || null,
+      adDescription: null, businessCategories: [], businessCategoryOther: null,
       imageUrl,
     };
 

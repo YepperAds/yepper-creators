@@ -168,6 +168,11 @@ async function initCreatorsDatabase() {
        created_at    TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
        used_at       TIMESTAMP WITH TIME ZONE
      )`,
+    `ALTER TABLE youtube_ad_claims ALTER COLUMN image_url DROP NOT NULL`,
+    `ALTER TABLE import_ads
+       ALTER COLUMN business_link DROP NOT NULL,
+       ALTER COLUMN business_location DROP NOT NULL,
+       ALTER COLUMN ad_description DROP NOT NULL`,
     // Visual format the advertiser picked for their creative (corner badge vs L-bar) and its size (small/medium/large).
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_type VARCHAR(20) NOT NULL DEFAULT 'corner'`,
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_size VARCHAR(20) NOT NULL DEFAULT 'medium'`,

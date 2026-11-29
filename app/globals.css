@@ -372,8 +372,8 @@ select:disabled {
    pulsing neon sign does. Only the shadow's own size/opacity moves, nothing
    shifts position, so it never disturbs the layout around it. */
 @keyframes yp-glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.9), 0 0 20px 4px rgba(250, 204, 21, 0.5); }
-  50%      { box-shadow: 0 0 0 3px rgba(250, 204, 21, 1),   0 0 34px 10px rgba(250, 204, 21, 0.8); }
+  0%, 100% { box-shadow: 0 0 20px 4px rgba(250, 204, 21, 0.5); }
+  50%      { box-shadow: 0 0 34px 10px rgba(250, 204, 21, 0.8); }
 }
 .hotdeal-glow {
   /* Radius comes from the element's own rounded-* utility class, not here,

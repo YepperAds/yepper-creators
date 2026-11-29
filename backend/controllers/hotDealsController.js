@@ -29,6 +29,7 @@ const sendEmailNotification = require('./emailService');
 
 const CREATOR_SHARE = 0.70; // creator keeps 70% of the deal price, Yepper takes the rest
 const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://yepper.cc').replace(/\/$/, '');
+const HOT_DEAL_SHARE_URL = 'https://www.yepper.cc';
 
 // ── Deal email — mirrors the on-site Hot Deal card ──────────────────────────
 // Same visual identity as HotDealsSection.tsx/HotDealPlatformCard.tsx (dark
@@ -255,7 +256,7 @@ function mapDeal(row) {
     status: row.status,
     soldAt: row.sold_at,
     createdAt: row.created_at,
-    shareUrl: `${FRONTEND_URL}/?dealId=${row.id}`,
+    shareUrl: `${HOT_DEAL_SHARE_URL}/deal/${row.id}`,
   };
 }
 
@@ -531,7 +532,7 @@ exports.adminDeleteDeal = async (req, res) => {
 };
 
 // POST /api/admin/hot-deals/:id/send-email — emails a specific person a link
-// straight to this deal. `/?dealId=` is read by HotDealsSection wherever it's
+// straight to this deal. `/deal/:id` provides crawler-readable flyer metadata.
 // rendered (logged-out home feed and the logged-in dashboard alike — see
 // app/_components/home/HotDealsSection.tsx) and auto-opens the purchase
 // modal, so the recipient lands directly on "claim this deal" either way.
@@ -545,7 +546,7 @@ exports.adminSendDealEmail = async (req, res) => {
     const deal = await loadDealWithItems(id);
     if (!deal) return res.status(404).json({ success: false, message: 'Deal not found' });
 
-    const link = `${FRONTEND_URL}/?dealId=${deal.id}`;
+    const link = `${HOT_DEAL_SHARE_URL}/deal/${deal.id}`;
     const html = await buildDealEmailHtml(deal, String(title).trim(), description ? String(description).trim() : '', link);
 
     const result = await sendEmailNotification(String(email).trim(), title, html);
@@ -588,6 +589,43 @@ exports.adminTikTokPricePreview = async (req, res) => {
 };
 
 // ── Public ───────────────────────────────────────────────────────────────────
+
+// GET /api/hot-deals/:id
+// Public crawler-friendly single-deal lookup. Keep this before purchase routes.
+exports.getPublicHotDeal = async (req, res) => {
+  try {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=60');
+    const { id } = req.params;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      return res.status(404).json({ success: false, message: 'Hot Deal not found' });
+    }
+    const dealRes = await query(
+      `SELECT d.id, d.title, d.description, d.cover_image_url, d.status,
+              COALESCE(SUM(i.deal_price), 0)::numeric AS total_price
+       FROM hot_deals d
+       LEFT JOIN hot_deal_items i ON i.hot_deal_id = d.id
+       WHERE d.id = $1 AND d.status = 'active' AND d.sold_at IS NULL
+       GROUP BY d.id`,
+      [id],
+    );
+    if (!dealRes.rowCount) return res.status(404).json({ success: false, message: 'Hot Deal not found' });
+    const row = dealRes.rows[0];
+    return res.json({
+      success: true,
+      data: {
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        coverImageUrl: row.cover_image_url,
+        totalPrice: Number(row.total_price),
+        status: row.status,
+      },
+    });
+  } catch (err) {
+    console.error('[hotDeals] getPublicHotDeal error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to load Hot Deal' });
+  }
+};
 
 // GET /api/hot-deals
 exports.getPublicHotDeals = async (req, res) => {

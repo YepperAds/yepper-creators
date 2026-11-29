@@ -6,6 +6,7 @@ const ctrl = require('../controllers/hotDealsController');
 const { imageUpload } = require('../creators/controllers/adSpaceController');
 
 router.get('/', ctrl.getPublicHotDeals);
+router.get('/:id', ctrl.getPublicHotDeal);
 router.post('/verify-callback', ctrl.verifyPurchase);
 router.post('/:id/purchase', imageUpload.single('image'), ctrl.initiatePurchase);
 

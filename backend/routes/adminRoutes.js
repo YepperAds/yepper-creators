@@ -10,6 +10,7 @@ const prospects = require('../controllers/prospectController');
 const videoStudio = require('../creators/controllers/videoStudioController');
 const youtubeChannelRequest = require('../creators/controllers/youtubeChannelRequestController');
 const { adminLoginLimiter } = require('../middleware/rateLimiters');
+const { imageUpload } = require('../creators/controllers/adSpaceController');
 
 // ── Public: credential verification — this is the login endpoint ─────────────
 // Accepts { ref, token } in body and validates against ADMIN_NAME / ADMIN_SECRET
@@ -70,11 +71,11 @@ router.put('/pricing/margin',     adminAuth, pricing.updateMargin);
 router.post('/pricing/apply',     adminAuth, pricing.applyPricingToExisting);
 
 router.get('/hot-deals',                       adminAuth, hotDeals.adminListDeals);
-router.post('/hot-deals',                      adminAuth, hotDeals.adminCreateDeal);
+router.post('/hot-deals',                      adminAuth, imageUpload.single('flyer'), hotDeals.adminCreateDeal);
 router.get('/hot-deals/youtube-price-preview', adminAuth, hotDeals.adminYoutubePricePreview);
 router.get('/hot-deals/tiktok-price-preview',  adminAuth, hotDeals.adminTikTokPricePreview);
 router.get('/hot-deals/:id',                   adminAuth, hotDeals.adminGetDeal);
-router.put('/hot-deals/:id',                   adminAuth, hotDeals.adminUpdateDeal);
+router.put('/hot-deals/:id',                   adminAuth, imageUpload.single('flyer'), hotDeals.adminUpdateDeal);
 router.delete('/hot-deals/:id',                adminAuth, hotDeals.adminDeleteDeal);
 router.post('/hot-deals/:id/send-email',       adminAuth, hotDeals.adminSendDealEmail);
 

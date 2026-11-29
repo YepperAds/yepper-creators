@@ -99,12 +99,12 @@ export default function AdminHotDeals() {
                       <Link to={`/hot-deals/${d.id}`} style={{ fontSize: 12, color: '#555', border: '1px solid #e2e8f0', padding: '4px 10px', borderRadius: 6, textDecoration: 'none' }}>
                         {d.soldAt ? 'View' : 'Edit'}
                       </Link>
-                      {!d.soldAt && (
+                      {!d.soldAt && d.status === 'active' && (
                         <button onClick={() => setEmailTarget(d)} style={{ fontSize: 12, color: '#1d4ed8', border: '1px solid #bfdbfe', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
                           Send Email
                         </button>
                       )}
-                      {!d.soldAt && (
+                      {!d.soldAt && d.status === 'active' && (
                         <button
                           onClick={async () => {
                             try {
@@ -118,6 +118,16 @@ export default function AdminHotDeals() {
                         >
                           Copy link
                         </button>
+                      )}
+                      {!d.soldAt && d.status === 'active' && (
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(`${d.title}\n${d.shareUrl}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ fontSize: 12, color: '#166534', border: '1px solid #bbf7d0', background: '#fff', padding: '4px 10px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                        >
+                          WhatsApp
+                        </a>
                       )}
                       {!d.soldAt && (
                         <button onClick={() => remove(d)} style={{ fontSize: 12, color: '#b91c1c', border: '1px solid #fecaca', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>

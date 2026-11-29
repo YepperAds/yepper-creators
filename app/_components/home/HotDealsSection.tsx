@@ -94,71 +94,97 @@ export default function HotDealsSection({
           const pctOff = savings > 0 ? Math.round((savings / originalPrice) * 100) : 0;
 
           return (
-            <div
-              key={deal.id}
-              className={`hotdeal-glow relative overflow-hidden rounded-2xl ${
-                horizontal ? 'w-[400px] shrink-0 shadow-[0_10px_32px_rgba(0,0,0,0.14)] hover:-translate-y-1 transition-transform duration-200' : 'max-w-sm'
-              }`}
-            >
-              {/* Corner sale ribbon, clipped to a triangle by the card's own
-                  overflow-hidden, the classic e-commerce "you're saving real
-                  money" cue that a plain price line doesn't give you. */}
-              {pctOff > 0 && (
-                <div className="absolute -right-11 top-4 z-20 rotate-45 bg-coral px-11 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#fff] shadow-md">
-                  Save {pctOff}%
-                </div>
-              )}
-
-              <div className="relative h-20 sm:h-24 bg-[#111318]">
-                {!category.isIcon && (
-                  <>
-                    <Image src={category.image} alt="" fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/55 to-black/70" />
-                  </>
-                )}
-
-                <div className="relative z-10 h-full flex flex-col justify-between p-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="yp-pulse-pop inline-flex items-center gap-1 rounded-full bg-coral px-1.5 py-0.5 mb-0.5 text-[8px] font-extrabold uppercase tracking-wide text-[#fff]">
-                        <FireIcon className="w-2 h-2" /> Hot deal
-                      </span>
-                      <p className="text-sm sm:text-base font-extrabold uppercase tracking-tight text-[#facc15] [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">
-                        {category.label}
-                      </p>
-                    </div>
+            <div key={deal.id} className={horizontal ? 'w-[400px] shrink-0' : 'max-w-sm'}>
+              {deal.coverImageUrl ? (
+                <div className="hotdeal-glow overflow-hidden rounded-2xl bg-white shadow-[0_10px_32px_rgba(0,0,0,0.14)]">
+                  <button
+                    type="button"
+                    onClick={() => pickDeal(deal)}
+                    className="block w-full bg-black/5"
+                    aria-label={`View ${deal.title} deal`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={deal.coverImageUrl}
+                      alt={`${deal.title} Hot Deal flyer`}
+                      className="block h-auto w-full"
+                    />
+                  </button>
+                  <div className="flex items-center justify-between gap-3 bg-white px-4 py-3">
+                    <span className="min-w-0 truncate text-sm font-bold text-black">{deal.title}</span>
                     <button
                       onClick={() => pickDeal(deal)}
-                      className="yp-cta-glow-pulse shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#fff] text-black text-[11px] font-extrabold hover:shadow-[0_0_30px_rgba(255,255,255,1)] transition-shadow"
+                      className="yp-cta-glow-pulse shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full bg-black text-white text-[11px] font-extrabold"
                     >
-                      Pick the package <ArrowRightIcon className="w-3 h-3" />
+                      View deal <ArrowRightIcon className="w-3 h-3" />
                     </button>
                   </div>
-                  <p className="text-xs font-bold text-[#fff] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">{deal.title}</p>
                 </div>
-              </div>
+              ) : (
+                <div
+                  className={`hotdeal-glow relative overflow-hidden rounded-2xl ${
+                    horizontal ? 'w-full shadow-[0_10px_32px_rgba(0,0,0,0.14)] hover:-translate-y-1 transition-transform duration-200' : ''
+                  }`}
+                >
+                  {/* Corner sale ribbon, clipped to a triangle by the card's own
+                      overflow-hidden, the classic e-commerce "you're saving real
+                      money" cue that a plain price line doesn't give you. */}
+                  {pctOff > 0 && (
+                    <div className="absolute -right-11 top-4 z-20 rotate-45 bg-coral px-11 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#fff] shadow-md">
+                      Save {pctOff}%
+                    </div>
+                  )}
 
-              {/* Promo-stripe band, not flush with the card edges. The white
-                  content panel below sits padded inside it, rather than the
-                  white filling the whole width/corners like a plain document. */}
-              <div className="yp-promo-stripes px-2.5 pt-1.5 pb-1.5">
-                <div className="rounded-2xl bg-[#fff] px-2.5 py-1.5 shadow-[0_6px_18px_rgba(0,0,0,0.18)]">
-                  <div className="flex items-center justify-center flex-wrap gap-2 mb-1.5">
-                    {savings > 0 && (
-                      <span className="text-[11px] text-black/40 line-through">{originalPrice.toLocaleString()} RWF</span>
+                  <div className="relative h-20 sm:h-24 bg-[#111318]">
+                    {!category.isIcon && (
+                      <>
+                        <Image src={category.image} alt="" fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/55 to-black/70" />
+                      </>
                     )}
-                    <span className="text-xs text-black">
-                      Only on <span className="text-sm font-extrabold">{deal.totalPrice.toLocaleString()} RWF</span>
-                    </span>
-                    {savings > 0 && (
-                      <span className="text-[10px] font-extrabold text-[#fff] bg-coral px-2 py-0.5 rounded-full">
-                        Save {savings.toLocaleString()} RWF
-                      </span>
-                    )}
+
+                    <div className="relative z-10 h-full flex flex-col justify-between p-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="yp-pulse-pop inline-flex items-center gap-1 rounded-full bg-coral px-1.5 py-0.5 mb-0.5 text-[8px] font-extrabold uppercase tracking-wide text-[#fff]">
+                            <FireIcon className="w-2 h-2" /> Hot deal
+                          </span>
+                          <p className="text-sm sm:text-base font-extrabold uppercase tracking-tight text-[#facc15] [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">
+                            {category.label}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => pickDeal(deal)}
+                          className="yp-cta-glow-pulse shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#fff] text-black text-[11px] font-extrabold hover:shadow-[0_0_30px_rgba(255,255,255,1)] transition-shadow"
+                        >
+                          Pick the package <ArrowRightIcon className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <p className="text-xs font-bold text-[#fff] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">{deal.title}</p>
+                    </div>
                   </div>
-                  <PlatformCarousel items={deal.items} creators={creators} websites={websites} />
+
+                  {/* Promo-stripe band, not flush with the card edges. */}
+                  <div className="yp-promo-stripes px-2.5 pt-1.5 pb-1.5">
+                    <div className="rounded-2xl bg-[#fff] px-2.5 py-1.5 shadow-[0_6px_18px_rgba(0,0,0,0.18)]">
+                      <div className="flex items-center justify-center flex-wrap gap-2 mb-1.5">
+                        {savings > 0 && (
+                          <span className="text-[11px] text-black/40 line-through">{originalPrice.toLocaleString()} RWF</span>
+                        )}
+                        <span className="text-xs text-black">
+                          Only on <span className="text-sm font-extrabold">{deal.totalPrice.toLocaleString()} RWF</span>
+                        </span>
+                        {savings > 0 && (
+                          <span className="text-[10px] font-extrabold text-[#fff] bg-coral px-2 py-0.5 rounded-full">
+                            Save {savings.toLocaleString()} RWF
+                          </span>
+                        )}
+                      </div>
+                      <PlatformCarousel items={deal.items} creators={creators} websites={websites} />
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           );
         })}

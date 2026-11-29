@@ -7,10 +7,46 @@ import DashboardHome from '@/app/_components/dashboard/DashboardHome';
 import ProtectedRoute from '@/app/_components/auth/ProtectedRoute';
 import { getPublicWebsites, getPublicCreators, getPublicHotDeals } from '@/app/_lib/public-home';
 
-export const metadata: Metadata = {
-  title: 'A direct advertising marketplace',
-  description: 'Discover website and creator ad placements, or make your audience visible to brands with Yepper.',
-};
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || process.env.FRONTEND_URL || 'https://yepper.cc';
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ dealId?: string }>;
+}): Promise<Metadata> {
+  const { dealId } = await searchParams;
+  const deals = dealId ? await getPublicHotDeals() : [];
+  const deal = deals.find((item) => item.id === dealId);
+  if (!deal) {
+    return {
+      title: 'A direct advertising marketplace',
+      description: 'Discover website and creator ad placements, or make your audience visible to brands with Yepper.',
+    };
+  }
+
+  const title = `${deal.title} Hot Deal`;
+  const description = deal.description || `Explore this Yepper Hot Deal for ${deal.totalPrice.toLocaleString()} RWF.`;
+  const shareUrl = new URL('/', SITE_URL);
+  shareUrl.searchParams.set('dealId', deal.id);
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      url: shareUrl.toString(),
+      title,
+      description,
+      ...(deal.coverImageUrl ? { images: [{ url: deal.coverImageUrl, alt: `${deal.title} Hot Deal flyer` }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(deal.coverImageUrl ? { images: [deal.coverImageUrl] } : {}),
+    },
+  };
+}
 
 export default async function RootPage({
   searchParams,

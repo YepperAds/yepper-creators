@@ -28,7 +28,7 @@ const { createNotification } = require('../creators/utils/notificationUtils');
 const sendEmailNotification = require('./emailService');
 
 const CREATOR_SHARE = 0.70; // creator keeps 70% of the deal price, Yepper takes the rest
-const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://yepper.cc').replace(/\/$/, '');
 
 // ── Deal email — mirrors the on-site Hot Deal card ──────────────────────────
 // Same visual identity as HotDealsSection.tsx/HotDealPlatformCard.tsx (dark
@@ -233,6 +233,17 @@ function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
+function parseItems(value) {
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      throw httpError(400, 'Invalid items payload');
+    }
+  }
+  return value;
+}
+
 // ── mapping helpers ─────────────────────────────────────────────────────────
 function mapDeal(row) {
   return {
@@ -402,7 +413,8 @@ function validateTikTokItems(items) {
 // POST /api/admin/hot-deals
 exports.adminCreateDeal = async (req, res) => {
   try {
-    const { title, description, businessCategory, coverImageUrl, status, items } = req.body;
+    const { title, description, businessCategory, coverImageUrl, status } = req.body;
+    const items = parseItems(req.body.items);
     if (!title || !businessCategory) return res.status(400).json({ success: false, message: 'Title and business category are required' });
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ success: false, message: 'At least one item is required' });
     if (status !== undefined && !['draft', 'active', 'archived'].includes(status)) {
@@ -412,11 +424,12 @@ exports.adminCreateDeal = async (req, res) => {
     validateTikTokItems(items);
     const rows = [];
     for (const item of items) rows.push(await buildItemRow(item));
+    const flyerUrl = req.file ? await uploadCreativeToCloudinary(req.file) : coverImageUrl || null;
 
     const dealRes = await query(
       `INSERT INTO hot_deals (title, description, business_category, cover_image_url, status, created_by)
        VALUES ($1,$2,$3,$4,COALESCE($5,'draft'),$6) RETURNING id`,
-      [title, description || null, businessCategory, coverImageUrl || null, status || null, req.admin?.username || null],
+      [title, description || null, businessCategory, flyerUrl, status || null, req.admin?.username || null],
     );
     await insertItemRows(dealRes.rows[0].id, rows);
 
@@ -435,15 +448,20 @@ exports.adminUpdateDeal = async (req, res) => {
     if (!existing.rowCount) return res.status(404).json({ success: false, message: 'Deal not found' });
     if (existing.rows[0].sold_at) return res.status(409).json({ success: false, message: 'This deal has already been sold and can no longer be edited' });
 
-    const { title, description, businessCategory, coverImageUrl, status, items } = req.body;
+    const { title, description, businessCategory, coverImageUrl, status } = req.body;
+    const items = req.body.items === undefined ? undefined : parseItems(req.body.items);
+    let uploadedFlyerUrl;
 
     if (items !== undefined) {
       if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ success: false, message: 'At least one item is required' });
       validateTikTokItems(items);
       const rows = [];
       for (const item of items) rows.push(await buildItemRow(item));
+      if (req.file) uploadedFlyerUrl = await uploadCreativeToCloudinary(req.file);
       await query(`DELETE FROM hot_deal_items WHERE hot_deal_id = $1`, [id]);
       await insertItemRows(id, rows);
+    } else if (req.file) {
+      uploadedFlyerUrl = await uploadCreativeToCloudinary(req.file);
     }
 
     const vals = [];
@@ -452,7 +470,8 @@ exports.adminUpdateDeal = async (req, res) => {
     if (title !== undefined) setField('title', title);
     if (description !== undefined) setField('description', description);
     if (businessCategory !== undefined) setField('business_category', businessCategory);
-    if (coverImageUrl !== undefined) setField('cover_image_url', coverImageUrl);
+    if (uploadedFlyerUrl !== undefined) setField('cover_image_url', uploadedFlyerUrl);
+    else if (coverImageUrl !== undefined) setField('cover_image_url', coverImageUrl || null);
     if (status !== undefined) {
       if (!['draft', 'active', 'archived'].includes(status)) return res.status(400).json({ success: false, message: 'Invalid status' });
       setField('status', status);

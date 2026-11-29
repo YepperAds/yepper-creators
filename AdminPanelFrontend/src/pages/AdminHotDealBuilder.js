@@ -47,6 +47,9 @@ export default function AdminHotDealBuilder() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [businessCategory, setBusinessCategory] = useState(BUSINESS_CATEGORIES[0]);
+  const [coverImageUrl, setCoverImageUrl] = useState(null);
+  const [flyerFile, setFlyerFile] = useState(null);
+  const [flyerPreviewUrl, setFlyerPreviewUrl] = useState('');
   const [status, setStatus] = useState('draft');
   const [soldAt, setSoldAt] = useState(null);
   const [items, setItems] = useState([]);
@@ -67,6 +70,7 @@ export default function AdminHotDealBuilder() {
       setTitle(deal.title);
       setDescription(deal.description || '');
       setBusinessCategory(deal.businessCategory);
+      setCoverImageUrl(deal.coverImageUrl || null);
       setStatus(deal.status);
       setSoldAt(deal.soldAt);
 
@@ -121,6 +125,16 @@ export default function AdminHotDealBuilder() {
   }, [id, isNew, adminHeaders]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!flyerFile) {
+      setFlyerPreviewUrl('');
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(flyerFile);
+    setFlyerPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [flyerFile]);
 
   const totalPrice = useMemo(() => items.reduce((s, it) => s + Number(it.dealPrice || 0), 0), [items]);
   const locked = !isNew && !!soldAt;
@@ -271,6 +285,7 @@ export default function AdminHotDealBuilder() {
     setError('');
     const payload = {
       title: title.trim(), description: description.trim() || null, businessCategory, status,
+      coverImageUrl,
       items: items.map((it) => it.itemType === 'youtube'
         ? { itemType: 'youtube', creatorId: it.creatorId, commitmentMonths: it.commitmentMonths, dealPrice: Number(it.dealPrice) }
         : it.itemType === 'tiktok'
@@ -278,13 +293,26 @@ export default function AdminHotDealBuilder() {
         : { itemType: 'website', categoryId: it.categoryId, dealPrice: Number(it.dealPrice) }),
     };
     try {
+      const requestOptions = flyerFile
+        ? (() => {
+            const body = new FormData();
+            Object.entries(payload).forEach(([key, value]) => {
+              body.append(key, key === 'items' ? JSON.stringify(value) : value == null ? '' : String(value));
+            });
+            body.append('flyer', flyerFile);
+            return { body };
+          })()
+        : { body: JSON.stringify(payload), headers: adminHeaders };
       if (isNew) {
-        const d = await adminFetch('/hot-deals', { method: 'POST', body: JSON.stringify(payload) }, adminHeaders);
+        const d = await adminFetch('/hot-deals', { method: 'POST', ...requestOptions }, adminHeaders);
+        setFlyerFile(null);
+        setCoverImageUrl(d.data.coverImageUrl || null);
         showToast('Hot Deal created.');
         navigate(`/hot-deals/${d.data.id}`);
       } else {
-        await adminFetch(`/hot-deals/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, adminHeaders);
+        await adminFetch(`/hot-deals/${id}`, { method: 'PUT', ...requestOptions }, adminHeaders);
         showToast('Hot Deal saved.');
+        setFlyerFile(null);
         load();
       }
     } catch (e) {
@@ -318,6 +346,43 @@ export default function AdminHotDealBuilder() {
         <div style={{ marginBottom: 14 }}>
           <label style={S.label}>Title</label>
           <input disabled={locked} value={title} onChange={(e) => setTitle(e.target.value)} style={S.input} placeholder="Back-to-school bundle" />
+        </div>
+        <div style={{ marginBottom: 14 }}>
+          <label style={S.label}>Hot Deal flyer</label>
+          <p style={{ margin: '0 0 8px', color: '#888', fontSize: 12 }}>
+            Upload a portrait flyer (maximum 5 MB). It will be shown uncropped on the Hot Deals feed and as the image preview when the deal link is shared.
+          </p>
+          {!locked && (
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                setFlyerFile(e.target.files?.[0] || null);
+                e.target.value = '';
+              }}
+              style={{ ...S.input, marginBottom: 10 }}
+            />
+          )}
+          {(flyerPreviewUrl || coverImageUrl) ? (
+            <div style={{ width: 220, maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden', background: '#f8fafc' }}>
+              <img
+                src={flyerPreviewUrl || coverImageUrl}
+                alt="Hot Deal flyer preview"
+                style={{ display: 'block', width: '100%', height: 'auto' }}
+              />
+              {!locked && (
+                <button
+                  type="button"
+                  onClick={() => { setFlyerFile(null); setCoverImageUrl(null); }}
+                  style={{ ...S.btnGhostSmall, margin: 8 }}
+                >
+                  Remove flyer
+                </button>
+              )}
+            </div>
+          ) : (
+            <p style={{ margin: 0, color: '#999', fontSize: 12 }}>No flyer uploaded. The standard Hot Deal card will be shown.</p>
+          )}
         </div>
         <div style={{ marginBottom: 14 }}>
           <label style={S.label}>Business category</label>

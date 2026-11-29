@@ -6,52 +6,6 @@ import type { HotDeal } from '@/app/_lib/public-home';
 import { getToken } from '@/app/(adsense)/utils/token';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
-const FALLBACK_ACCENT = [127, 23, 35];
-const DEFAULT_FLYER_THEME = { background: 'rgb(255 246 247)', accent: 'rgb(61 11 17)' };
-
-function getFlyerTheme(image: HTMLImageElement): { background: string; accent: string } {
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 24;
-    canvas.height = 24;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) throw new Error('Canvas is unavailable');
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    const bins = new Map<string, { score: number; total: number; rgb: number[] }>();
-    for (let i = 0; i < pixels.length; i += 4) {
-      const rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
-      const max = Math.max(...rgb);
-      const min = Math.min(...rgb);
-      const saturation = max ? (max - min) / max : 0;
-      if (saturation < 0.28 || max < 45 || max > 235) continue;
-
-      const key = rgb.map((value) => Math.round(value / 32)).join(',');
-      const bin = bins.get(key) || { score: 0, total: 0, rgb: [0, 0, 0] };
-      bin.score += saturation;
-      bin.total += 1;
-      bin.rgb = bin.rgb.map((value, channel) => value + rgb[channel]);
-      bins.set(key, bin);
-    }
-
-    const dominant = [...bins.values()].sort((a, b) => b.score - a.score)[0];
-    const source = dominant
-      ? dominant.rgb.map((value) => Math.round(value / dominant.total))
-      : FALLBACK_ACCENT;
-    const tint = source.map((value) => Math.round(value * 0.08 + 255 * 0.92));
-    const button = source.map((value) => Math.round(value * 0.48));
-    return {
-      background: `rgb(${tint.join(' ')})`,
-      accent: `rgb(${button.join(' ')})`,
-    };
-  } catch {
-    return {
-      background: 'rgb(255 246 247)',
-      accent: 'rgb(61 11 17)',
-    };
-  }
-}
 
 function PlatformLogo({ platform }: { platform: HotDeal['items'][number]['itemType'] }) {
   if (platform === 'youtube') {
@@ -96,7 +50,6 @@ export default function HotDealPurchaseModal({
   const [error, setError] = useState('');
   const [needsLogin, setNeedsLogin] = useState(false);
   const [done, setDone] = useState(false);
-  const [flyerTheme, setFlyerTheme] = useState(DEFAULT_FLYER_THEME);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   if (!open || !deal) return null;
@@ -150,7 +103,7 @@ export default function HotDealPurchaseModal({
         aria-modal="true"
         aria-labelledby="hot-deal-modal-title"
         className="relative grid h-[98dvh] w-[98vw] grid-rows-[minmax(0,0.28fr)_minmax(0,0.72fr)] overflow-hidden rounded-[28px] shadow-2xl md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:grid-rows-1 md:rounded-[36px]"
-        style={{ backgroundColor: flyerTheme.background }}
+        style={{ backgroundColor: '#fff' }}
       >
         <input
           ref={fileRef}
@@ -178,8 +131,6 @@ export default function HotDealPurchaseModal({
             <img
               src={deal.coverImageUrl}
               alt={`${deal.title} flyer`}
-              crossOrigin="anonymous"
-              onLoad={(event) => setFlyerTheme(getFlyerTheme(event.currentTarget))}
               className="h-full w-full rounded-[22px] object-contain md:rounded-[28px]"
             />
           ) : (
@@ -198,7 +149,7 @@ export default function HotDealPurchaseModal({
               return (
                 <div key={item.id} className="flex min-w-0 flex-col items-center justify-center rounded-2xl px-1 py-1 text-center">
                   <p className="max-w-full truncate text-xs font-extrabold text-black sm:text-sm md:text-base">{label}</p>
-                  <span className="my-0.5 h-2 w-0.5 rounded-full" style={{ backgroundColor: flyerTheme.accent }} />
+                  <span className="my-0.5 h-2 w-0.5 rounded-full bg-black" />
                   <div className="flex items-center gap-1.5">
                     <PlatformLogo platform={item.itemType} />
                     <span className="text-[10px] font-bold uppercase text-black/80 sm:text-xs">
@@ -220,7 +171,7 @@ export default function HotDealPurchaseModal({
                 type="button"
                 onClick={onClose}
                 className="rounded-full px-8 py-3 font-bold text-white shadow-lg"
-                style={{ backgroundColor: flyerTheme.accent }}
+                style={{ backgroundColor: '#000' }}
               >
                 Close
               </button>
@@ -283,7 +234,7 @@ export default function HotDealPurchaseModal({
                   onClick={submit}
                   disabled={!canSubmit || submitting}
                   className="h-12 w-full shrink-0 rounded-full px-6 text-lg font-extrabold text-white shadow-[0_12px_22px_rgba(0,0,0,0.28)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 md:h-[9vh] md:text-xl"
-                  style={{ backgroundColor: flyerTheme.accent }}
+                  style={{ backgroundColor: '#000' }}
                 >
                   {submitting ? 'Processing…' : 'Claim all'}
                 </button>

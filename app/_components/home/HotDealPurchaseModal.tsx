@@ -402,7 +402,7 @@ export default function HotDealPurchaseModal({
               <img
                 src={deal.coverImageUrl}
                 alt={`${deal.title} flyer`}
-                className="absolute inset-0 h-full w-full object-contain p-4 drop-shadow-2xl md:p-10"
+                className="absolute inset-0 h-full w-full object-contain p-2 drop-shadow-2xl md:p-6"
               />
             </>
           ) : (

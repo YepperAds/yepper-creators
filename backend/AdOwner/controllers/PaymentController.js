@@ -11,8 +11,8 @@ const { Wallet, WalletTransaction } = require('../../AdPromoter/models/walletMod
 const { getClient } = require('../../config/db');
 
 // ─── Flutterwave helpers ───────────────────────────────────────────────────
-const FLW_TEST_MODE = process.env.FLUTTERWAVE_TEST_MODE === 'true'
-  || (!process.env.FLUTTERWAVE_TEST_MODE && process.env.NODE_ENV !== 'production');
+// Live payments are the default. Test/sandbox mode must be requested explicitly.
+const FLW_TEST_MODE = process.env.FLUTTERWAVE_TEST_MODE === 'true';
 // Picks whichever key set matches FLUTTERWAVE_TEST_MODE. Previously this
 // always used FLW_TEST_SECRET_KEY no matter what FLUTTERWAVE_TEST_MODE was
 // set to, so flipping that flag to "false" never actually switched Flutterwave

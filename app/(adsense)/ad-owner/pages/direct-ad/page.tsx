@@ -576,16 +576,17 @@ function DirectAdvertise() {
       // itself fails silently (no thrown error, no modal, nothing in our
       // own console) when handed a missing or malformed public_key, which
       // is indistinguishable from "the button does nothing" otherwise.
-      const flwPublicKey = (process.env.NEXT_PUBLIC_FLUTTERWAVE_TEST_MODE === 'false'
-        ? process.env.NEXT_PUBLIC_FLW_LIVE_PUBLIC_KEY
-        : process.env.NEXT_PUBLIC_FLW_TEST_PUBLIC_KEY)
+      // Live payments are the default. Sandbox public keys are used only when
+      // NEXT_PUBLIC_FLUTTERWAVE_TEST_MODE is explicitly set to "true".
+      const flwPublicKey = (process.env.NEXT_PUBLIC_FLUTTERWAVE_TEST_MODE === 'true'
+        ? process.env.NEXT_PUBLIC_FLW_TEST_PUBLIC_KEY
+        : process.env.NEXT_PUBLIC_FLW_LIVE_PUBLIC_KEY)
         || process.env.NEXT_PUBLIC_FLW_PUBLIC_KEY;
 
       if (!flwPublicKey) {
         throw new Error('Payment configuration error: no Flutterwave public key is set for this build (check NEXT_PUBLIC_FLW_PUBLIC_KEY / NEXT_PUBLIC_FLW_LIVE_PUBLIC_KEY on the frontend host, then redeploy).');
       }
-      // eslint-disable-next-line no-console
-      console.log('[Flutterwave] using public key:', flwPublicKey.slice(0, 12) + '…', '| test mode:', process.env.NEXT_PUBLIC_FLUTTERWAVE_TEST_MODE !== 'false');
+      console.log('[Flutterwave] using public key:', flwPublicKey.slice(0, 12) + '…', '| test mode:', process.env.NEXT_PUBLIC_FLUTTERWAVE_TEST_MODE === 'true');
 
       const flwModal = (window as any).FlutterwaveCheckout({
         // Mirrors the backend's FLUTTERWAVE_TEST_MODE switch (see

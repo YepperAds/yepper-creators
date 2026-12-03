@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#102A43",
+  themeColor: "#0B0B0C",
 };
 
 import BackendWarmup from "@/app/_components/BackendWarmup";

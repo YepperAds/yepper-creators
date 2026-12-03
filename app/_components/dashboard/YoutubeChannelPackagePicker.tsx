@@ -17,7 +17,7 @@ function formatRwf(amount: number): string {
 
 function SqueezebackPreview() {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
+    <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/youtube-ad-preview/creator.png"
@@ -72,13 +72,13 @@ export default function YoutubeChannelPackagePicker({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(event) => {
+    <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/55 sm:items-stretch" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
-      <section className="w-full max-w-3xl rounded-2xl border border-white/10 bg-[#111] p-5 text-white shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
+      <section className="h-[92dvh] w-full overflow-y-auto rounded-t-lg bg-surface-1 p-5 text-white sm:h-full sm:max-w-[560px] sm:rounded-none sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-coral-text">YouTube channel</p>
+            <p className="text-xs font-semibold text-subtle">YouTube channel</p>
             <h4 className="mt-1 text-xl font-bold">{channel.channelName}</h4>
           </div>
           <button type="button" onClick={onClose} aria-label="Close channel packages" className="rounded-full px-3 py-1 text-xl text-white/55 hover:bg-white/10 hover:text-white">×</button>
@@ -125,9 +125,11 @@ export default function YoutubeChannelPackagePicker({
                         />
                         <span className="block text-xs font-bold text-white">Squeezeback · {option.name}</span>
                       </span>
-                      <span className="shrink-0 text-right text-xs font-bold text-coral-text">
+                      <span className="shrink-0 text-right text-xs font-semibold text-white tabular-nums">
                         <span className="block">{formatRwf(pricing.monthlyPrice)} / month</span>
-                        <span className="block">{formatRwf(pricing.totalPrice)} total</span>
+                        <span className="mt-1 block font-normal text-subtle">
+                          {option.months === 1 ? '1 month' : `${option.months} months · save ${option.months === 3 ? '5' : '10'}%`}
+                        </span>
                       </span>
                     </label>
                   );

@@ -84,7 +84,7 @@ function VideoPreviewPanel({
   showPosition: boolean;
 }) {
   return (
-    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-(--color-border)">
+    <div className="relative w-full aspect-video overflow-hidden rounded-lg bg-black">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/youtube-ad-preview/creator.png" alt="Illustrated video preview" className="absolute inset-0 h-full w-full object-contain" />
 
@@ -100,7 +100,7 @@ function VideoPreviewPanel({
       {showPosition && (
         <div className="absolute inset-x-4 bottom-3 h-8">
           <span
-            className="absolute bottom-3 -translate-x-1/2 text-[11px] font-bold text-white"
+            className="absolute bottom-3 -translate-x-1/2 text-xs font-bold text-white"
             style={{ left: `${position}%` }}
           >
             {position}%
@@ -404,7 +404,7 @@ export default function AdSpacesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden bg-black/55 sm:items-stretch">
       <input
         ref={fileRef}
         type="file"
@@ -417,7 +417,7 @@ export default function AdSpacesModal({
         }}
       />
 
-      <div className="relative mx-auto my-auto w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-2xl border border-(--color-border) bg-(--color-surface-1) px-5 py-6 shadow-2xl sm:px-8 sm:py-8">
+      <div className="relative h-[94dvh] w-full overflow-y-auto rounded-t-lg bg-(--color-surface-1) px-5 py-6 sm:h-full sm:max-w-[560px] sm:rounded-none sm:px-7 sm:py-8">
         {/* Header: channel identity, shared by both steps */}
         <div className="flex items-start justify-between gap-3 mb-8 sm:mb-10">
           <div className="flex items-center gap-3 min-w-0">
@@ -447,9 +447,8 @@ export default function AdSpacesModal({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {creator.provider !== 'tiktok' && (
-              <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center">
-                <PlayIcon className="w-4 h-4 text-red-600" />
-              </div>
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/socials-icon/youtube-icon.png" alt="YouTube" className="h-5 w-5 object-contain" />
             )}
             <button onClick={onClose} className="p-1.5 rounded-full hover:bg-(--color-surface-2)">
               <XMarkIcon className="w-5 h-5 text-(--color-muted)" />
@@ -458,10 +457,12 @@ export default function AdSpacesModal({
         </div>
 
         {error && (
-          <p className="mb-4 text-xs text-red-400 rounded-xl border border-red-500/20 bg-red-500/5 px-3 py-2">{error}</p>
+          <p role="alert" className="mb-4 rounded-lg bg-(--color-surface-3) px-3 py-2 text-sm text-error">
+            We couldn't complete this booking. Check the details and try again.
+          </p>
         )}
         {needsLogin && (
-          <p className="mb-4 text-xs text-amber-400 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2">
+          <p role="alert" className="mb-4 rounded-lg bg-(--color-surface-3) px-3 py-2 text-sm text-warning">
             Log in to claim an ad space: <a href="/login" className="underline font-semibold">go to login</a>.
           </p>
         )}
@@ -469,29 +470,28 @@ export default function AdSpacesModal({
         {creator.provider === 'tiktok' ? (
           loading ? <p className="text-sm text-(--color-muted)">Loading TikTok booking details…</p> : <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-(--color-muted)">Connected audience</p>
+              <div className="rounded-lg bg-(--color-surface-2) p-4">
+                <p className="text-xs font-medium text-(--color-muted)">Connected audience</p>
                 <p className="mt-2 text-sm font-semibold text-(--color-white)">{creator.followers?.toLocaleString() ?? creator.subscribers?.toLocaleString() ?? 0} followers</p>
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-wide text-(--color-muted)">Total views</p>
+                <p className="mt-4 text-xs font-medium text-(--color-muted)">Total views</p>
                 <p className="mt-2 text-sm font-semibold text-(--color-white)">{creator.totalViews.toLocaleString()}</p>
                 <p className="mt-4 text-xs text-(--color-muted)">Audience figures are loaded from the connected TikTok account.</p>
               </div>
-              <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-(--color-muted)">Typical publishing pace</p>
+              <div className="rounded-lg bg-(--color-surface-2) p-4">
+                <p className="text-xs font-medium text-(--color-muted)">Typical publishing pace</p>
                 <p className="mt-2 text-2xl font-bold text-(--color-white)">{creator.tiktokProfile?.postsPerWeek ?? '—'}<span className="ml-1 text-sm font-medium text-(--color-muted)">posts / week</span></p>
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-wide text-(--color-muted)">Sponsored capacity</p>
+                <p className="mt-4 text-xs font-medium text-(--color-muted)">Sponsored capacity</p>
                 <p className="mt-2 text-2xl font-bold text-(--color-white)">{creator.tiktokProfile?.sponsoredPostsPerMonth ?? '—'}<span className="ml-1 text-sm font-medium text-(--color-muted)">posts / month</span></p>
               </div>
             </div>
-            <p className="text-xs text-(--color-muted)">These figures are self-reported by the creator. Confirm the exact number of sponsored posts and dates with them before booking.</p>
+            <p className="text-sm text-(--color-muted)">These figures are self-reported by the creator. Confirm the exact number of sponsored posts and dates with them before booking.</p>
             <div className="grid gap-5 border-t border-(--color-border) pt-5 lg:grid-cols-[1fr_0.9fr]">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-base font-bold text-(--color-white)">Book a sponsored post</h3>
-                  {selectedTikTokPackage && <span className="text-right text-xs font-bold text-emerald-300">{selectedTikTokPackage.name} · {selectedTikTokPackage.amount.toLocaleString()} RWF total <span className="block font-normal text-(--color-muted)">{selectedTikTokPackage.monthlyPrice.toLocaleString()} RWF/month × {selectedTikTokPackage.commitmentMonths} months · {selectedTikTokPackage.tier}</span></span>}
                 </div>
-                <p className="text-xs text-(--color-muted)">Choose a package and commitment period. Creator brief and destination URL are optional; if you add a destination, Yepper creates a bio link and tracks visits separately from video views.</p>
-                <label className="block text-xs font-semibold text-(--color-white)">
+                <p className="text-sm text-(--color-muted)">Choose a package and commitment period. Creator brief and destination URL are optional; if you add a destination, Yepper creates a bio link and tracks visits separately from video views.</p>
+                <label className="block text-sm font-semibold text-(--color-white)">
                   Commitment period
                   <select
                     value={tiktokCommitmentMonths}
@@ -508,11 +508,11 @@ export default function AdSpacesModal({
                   </select>
                 </label>
                 <fieldset className="space-y-2">
-                  <legend className="text-xs font-semibold text-(--color-white)">Available packages</legend>
+                  <legend className="text-sm font-semibold text-(--color-white)">Available packages</legend>
                   {!tiktokQuoteIsCurrent
-                    ? <p className="text-xs text-(--color-muted)">{tiktokQuoteError || 'Calculating package prices…'}</p>
+                    ? <p className="text-sm text-(--color-muted)">{tiktokQuoteError ? "We couldn't load current prices. Close and reopen this package to try again." : 'Calculating package prices…'}</p>
                     : tiktokQuote?.packages.map((item) => (
-                    <label key={item.code} className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-3 transition-colors ${tiktokPackageCode === item.code ? 'border-emerald-400 bg-emerald-400/5' : 'border-(--color-border) bg-(--color-surface-2)'}`}>
+                    <label key={item.code} className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg p-3 transition-colors duration-150 ${tiktokPackageCode === item.code ? 'bg-coral/10 ring-1 ring-coral' : 'bg-(--color-surface-2)'}`}>
                       <span className="flex min-w-0 items-start gap-2">
                         <input
                           type="radio"
@@ -523,22 +523,33 @@ export default function AdSpacesModal({
                             setTikTokPackageCode(item.code);
                             if (item.code !== 'advertiser_image_post') setTikTokCreative(null);
                           }}
-                          className="mt-0.5 accent-emerald-500"
+                          className="mt-0.5 accent-[#E8472B]"
                         />
                         <span className="min-w-0">
-                          <span className="block text-xs font-semibold text-(--color-white)">{item.name}</span>
-                          <span className="mt-0.5 block text-[10px] text-(--color-muted)">{item.description}</span>
+                          <span className="block text-sm font-semibold text-(--color-white)">{item.name}</span>
+                          <span className="mt-1 block text-sm text-(--color-muted)">{item.description}</span>
                         </span>
                       </span>
-                      <span className="shrink-0 text-right text-xs font-bold text-emerald-300">{item.amount.toLocaleString()} RWF total<span className="mt-0.5 block text-[10px] font-normal text-(--color-muted)">{item.monthlyPrice.toLocaleString()} / month</span></span>
+                      <span className="shrink-0 text-right text-sm font-semibold text-(--color-white) tabular-nums">
+                        <span className="block">
+                          {item.commitmentMonths === 1
+                            ? 'One month · no discount'
+                            : `RWF ${item.monthlyPrice.toLocaleString()} / month`}
+                        </span>
+                        {item.commitmentMonths > 1 && (
+                          <span className="mt-1 block text-xs font-normal text-(--color-muted)">
+                            {item.commitmentMonths} months · save {Math.round(item.commitmentDiscountRate * 100)}%
+                          </span>
+                        )}
+                      </span>
                     </label>
                   ))}
                 </fieldset>
-                <label className="block text-xs font-semibold text-(--color-white)">
+                <label className="block text-sm font-semibold text-(--color-white)">
                   Brand name
                   <input value={tiktokBrandName} onChange={(event) => setTikTokBrandName(event.target.value)} maxLength={160} className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal" />
                 </label>
-                <label className="block text-xs font-semibold text-(--color-white)">
+                <label className="block text-sm font-semibold text-(--color-white)">
                   Creator brief <span className="font-normal text-(--color-muted)">(optional)</span>
                   <textarea value={tiktokBrief} onChange={(event) => setTikTokBrief(event.target.value)} maxLength={2000} rows={3} placeholder="Key message, required mention, or product details" className="mt-1.5 w-full resize-y rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
                 </label>
@@ -552,41 +563,45 @@ export default function AdSpacesModal({
                       onChange={(event) => setTikTokCreative(event.target.files?.[0] ?? null)}
                       className="block w-full cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface-2) text-xs text-(--color-muted) file:mr-3 file:border-0 file:bg-(--color-surface-3) file:px-3 file:py-2.5 file:text-xs file:font-semibold file:text-(--color-white)"
                     />
-                    <p className="mt-1 text-[10px] text-(--color-muted)">{tiktokCreative ? `${tiktokCreative.name} · ${(tiktokCreative.size / 1024 / 1024).toFixed(1)} MB` : 'Required for this package. Image limit: 5 MB.'}</p>
+                    <p className="mt-1 text-xs text-(--color-muted)">{tiktokCreative ? `${tiktokCreative.name} · ${(tiktokCreative.size / 1024 / 1024).toFixed(1)} MB` : 'Required for this package. Image limit: 5 MB.'}</p>
                   </div>
                 )}
-                <label className="block text-xs font-semibold text-(--color-white)">
+                <label className="block text-sm font-semibold text-(--color-white)">
                   Destination URL <span className="font-normal text-(--color-muted)">(optional)</span>
                   <input type="url" value={tiktokDestination} onChange={(event) => setTikTokDestination(event.target.value)} placeholder="https://brand.example/product" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
                 </label>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs text-(--color-muted)">{tiktokQuote?.remainingCapacity ? 'One campaign slot available now' : 'No campaign slot available now'}</span>
-                  <button type="button" onClick={submitTikTokBooking} disabled={!tiktokQuoteIsCurrent || !tiktokQuote?.remainingCapacity || !selectedTikTokPackage || !tiktokBrandName.trim() || (tiktokPackageCode === 'advertiser_image_post' && !tiktokCreative) || (!!tiktokCreative && tiktokCreative.size > 5 * 1024 * 1024) || (!!tiktokDestination.trim() && !/^https?:\/\//i.test(tiktokDestination.trim())) || tiktokBooking} className="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">
+                  <button type="button" onClick={submitTikTokBooking} disabled={!tiktokQuoteIsCurrent || !tiktokQuote?.remainingCapacity || !selectedTikTokPackage || !tiktokBrandName.trim() || (tiktokPackageCode === 'advertiser_image_post' && !tiktokCreative) || (!!tiktokCreative && tiktokCreative.size > 5 * 1024 * 1024) || (!!tiktokDestination.trim() && !/^https?:\/\//i.test(tiktokDestination.trim())) || tiktokBooking} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-40">
                     {tiktokBooking ? 'Starting checkout…' : `Book · ${selectedTikTokPackage?.amount.toLocaleString() ?? '—'} RWF`}
                   </button>
                 </div>
-                {tiktokMessage && <p role="status" className="text-xs text-emerald-300">{tiktokMessage}</p>}
+                {tiktokMessage && <p role="status" className="text-sm text-success">{tiktokMessage}</p>}
               </div>
               <div className="space-y-2">
                 <h3 className="text-base font-bold text-(--color-white)">Your TikTok campaigns</h3>
                 {tiktokReports.length === 0 ? <p className="text-xs text-(--color-muted)">Your paid campaigns and their results will appear here.</p> : tiktokReports.map((report) => (
-                  <div key={report.id} className="rounded-lg border border-(--color-border) bg-(--color-surface-2) p-3">
+                  <div key={report.id} className="rounded-lg bg-(--color-surface-2) p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-(--color-white)">{report.brandName}</p>
-                      <span className="text-[10px] text-(--color-muted)">{report.status.replace('_', ' ')}</span>
+                      <p className="text-sm font-bold text-(--color-white)">{report.brandName}</p>
+                      <span className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                        report.status === 'submitted'
+                          ? 'bg-(--color-success)/10 text-(--color-success)'
+                          : 'bg-(--color-warning)/10 text-(--color-warning)'
+                      }`}>{report.status === 'pending_post' ? 'Awaiting post' : report.status.replace('_', ' ')}</span>
                     </div>
-                    <p className="mt-1 text-[10px] text-(--color-muted)">{report.commitmentMonths} month{report.commitmentMonths === 1 ? '' : 's'} · {report.amount.toLocaleString()} RWF total</p>
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-(--color-muted)">
+                    <p className="mt-1 text-xs text-(--color-muted)">{report.commitmentMonths} month{report.commitmentMonths === 1 ? '' : 's'} · {report.amount.toLocaleString()} RWF total</p>
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-(--color-muted)">
                       <span>{report.views.toLocaleString()} video views</span>
                       <span>{report.clicks.toLocaleString()} link clicks</span>
                       <span>{report.likes.toLocaleString()} likes</span>
                     </div>
-                    {report.videoUrl && <a href={report.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[10px] font-semibold text-emerald-300 underline">View TikTok post</a>}
+                    {report.videoUrl && <a href={report.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-(--color-white) underline underline-offset-2">View TikTok post</a>}
                   </div>
                 ))}
               </div>
             </div>
-            <p className="text-[10px] text-(--color-muted)">Pricing uses the approved TikTok creator-tier package rate. TikTok views come from its Display API; tracked URL opens are clicks, not impressions.</p>
+            <p className="text-xs text-(--color-muted)">Pricing uses the approved TikTok creator-tier package rate. TikTok views come from its Display API; tracked URL opens are clicks, not impressions.</p>
           </div>
         ) : loading ? (
           <div className="flex-1 grid sm:grid-cols-2 gap-6">
@@ -601,23 +616,23 @@ export default function AdSpacesModal({
               <VideoPreviewPanel adImageUrl={null} position={previewPosition} showPosition={false} />
 
               <div className="space-y-3">
-                <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5">
-                  <p className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wide">Ad format</p>
+                <div className="rounded-lg bg-(--color-surface-2) px-4 py-3.5">
+                  <p className="text-xs font-medium text-(--color-muted)">Ad format</p>
                   <p className="text-sm font-bold text-(--color-white) mt-1">Squeezeback</p>
                   <p className="text-xs text-(--color-muted) mt-1">A banner across the left edge and bottom of the video.</p>
                 </div>
 
                 {postingFrequency && (
-                  <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5">
-                    <p className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wide">Posting frequency</p>
+                  <div className="rounded-lg bg-(--color-surface-2) px-4 py-3.5">
+                    <p className="text-xs font-medium text-(--color-muted)">Posting frequency</p>
                     <p className="text-sm font-bold text-(--color-white) mt-1">{postingFrequency.label}</p>
                   </div>
                 )}
 
                 {tier && (
-                  <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5 flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wide">Pricing tier</p>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300">{tier}</span>
+                  <div className="rounded-lg bg-(--color-surface-2) px-4 py-3.5 flex items-center justify-between">
+                    <p className="text-xs font-medium text-(--color-muted)">Pricing tier</p>
+                    <span className="rounded-full bg-(--color-surface-3) px-2 py-1 text-xs font-semibold text-(--color-white)">{tier}</span>
                   </div>
                 )}
               </div>
@@ -632,7 +647,7 @@ export default function AdSpacesModal({
               </div>
               <button
                 onClick={() => setStep('configure')}
-                className="shrink-0 flex items-center gap-1.5 px-5 py-3 rounded-full bg-red-600 hover:bg-red-500 text-sm font-bold text-white"
+                className="shrink-0 flex items-center gap-1.5 px-5 py-3 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
               >
                 Continue
                 <ArrowRightIcon className="w-4 h-4" />
@@ -653,22 +668,34 @@ export default function AdSpacesModal({
                       const isSelected = packageLength === option.value;
                       const defaultCount = getDefaultInsertionsForPackage(option.value);
                       const value = Number(campaignInsertionsByPackage[option.value] ?? defaultCount) || defaultCount || 0;
+                      const oneMonthPrice = channelPackagePricing?.plans.find((item) => item.commitmentMonths === 1)?.monthlyPrice ?? plan?.monthlyPrice ?? 0;
+                      const discountPercent = oneMonthPrice > 0 && plan
+                        ? Math.max(0, Math.round((1 - plan.monthlyPrice / oneMonthPrice) * 100))
+                        : 0;
                       return (
                         <div
                           key={option.value}
-                          className={`rounded-lg border p-2.5 transition-colors ${isSelected ? 'border-white bg-white text-black' : 'border-(--color-border) bg-[#303030] text-white'}`}
+                          className={`rounded-lg p-2.5 transition-colors duration-150 ${isSelected ? 'bg-coral/10 text-white ring-1 ring-coral' : 'bg-(--color-surface-2) text-white'}`}
                         >
-                          <button type="button" onClick={() => setPackageLength(option.value)} className="w-full text-left">
-                            <span className="block text-xs font-bold">{option.value}</span>
-                            <span className="mt-1 block text-[10px] opacity-70">
-                              {plan ? `RWF ${plan.monthlyPrice.toLocaleString('en-US')} / month` : 'Loading price…'}
+                          <button
+                            type="button"
+                            onClick={() => setPackageLength(option.value)}
+                            className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                          >
+                            <span className="block text-sm font-bold">{option.value}</span>
+                            <span className="mt-1 block text-xs text-(--color-muted)">
+                              {plan
+                                ? option.months === 1
+                                  ? 'One month · no discount'
+                                  : `RWF ${plan.monthlyPrice.toLocaleString('en-US')} / month`
+                                : 'Loading price…'}
                             </span>
-                            <span className="mt-1 block text-xs font-extrabold">
-                              {plan ? `RWF ${plan.totalPrice.toLocaleString('en-US')} total` : '—'}
+                            <span className="mt-1 block text-xs font-semibold text-(--color-muted)">
+                              {plan && option.months > 1 ? `${option.months} months · save ${discountPercent}%` : ''}
                             </span>
                           </button>
                           <div className="mt-2 flex items-center justify-between gap-1.5">
-                            <label htmlFor={`campaign-insertions-${option.months}`} className={`text-[10px] ${isSelected ? 'text-black/60' : 'text-(--color-muted)'}`}>Insertions</label>
+                            <label htmlFor={`campaign-insertions-${option.months}`} className="text-xs text-(--color-muted)">Insertions</label>
                             <input
                               id={`campaign-insertions-${option.months}`}
                               type="number"
@@ -684,7 +711,7 @@ export default function AdSpacesModal({
                                 }));
                                 setPackageLength(option.value);
                               }}
-                              className={`w-14 rounded border px-1.5 py-1 text-right text-xs font-bold ${isSelected ? 'border-black/20 bg-black text-white' : 'border-black bg-black text-white'}`}
+                              className="w-16 rounded border border-(--color-border) bg-(--color-surface-1) px-1.5 py-1 text-right text-xs font-bold text-white"
                             />
                           </div>
                         </div>
@@ -705,14 +732,19 @@ export default function AdSpacesModal({
                           type="button"
                           disabled={disabled}
                           onClick={() => !disabled && setSelectedSlot(slot.slotType)}
-                          className={`min-w-[4.25rem] px-3 py-2.5 rounded-xl text-sm font-bold ${isActive ? 'bg-white text-black' : disabled ? 'bg-(--color-surface-2) text-(--color-muted) opacity-45' : 'bg-(--color-surface-2) text-(--color-white)'}`}
+                          className={`flex min-w-[4.25rem] flex-col items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                            isActive ? 'bg-coral text-white' : 'bg-(--color-surface-2) text-(--color-white)'
+                          } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:cursor-not-allowed`}
                         >
                           {slot.label}
-                          {disabled && (
-                            claimedJustNow === slot.slotType
-                              ? <CheckCircleIcon className="inline-block w-3.5 h-3.5 ml-1 -mt-0.5 text-emerald-400" />
-                              : null
-                          )}
+                          <span className={`mt-1 rounded-full bg-(--color-surface-3) px-2 py-0.5 text-xs font-medium ${
+                            disabled ? 'text-warning' : 'text-muted'
+                          }`}>
+                            {disabled ? 'Claimed' : 'Open'}
+                            {claimedJustNow === slot.slotType && (
+                              <CheckCircleIcon className="ml-1 inline-block h-3.5 w-3.5 text-success" />
+                            )}
+                          </span>
                         </button>
                       );
                     })}
@@ -739,7 +771,7 @@ export default function AdSpacesModal({
               <button
                 onClick={submitClaim}
                 disabled={!canSubmit || (!!selectedSlot && claimingSlot === selectedSlot)}
-                className="ml-auto shrink-0 px-8 py-3.5 rounded-full bg-red-600 hover:bg-red-500 text-sm font-bold text-white disabled:opacity-50"
+                className="ml-auto shrink-0 px-8 py-3.5 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-50"
               >
                 {!!selectedSlot && claimingSlot === selectedSlot
                   ? 'Processing…'

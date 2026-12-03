@@ -1,62 +1,5 @@
 @import "tailwindcss";
-
-/* ═══════════════════════════════════════════════════════════════
-   Yepper Design System: v1.0
-   Global CSS custom properties (design tokens)
-   ═══════════════════════════════════════════════════════════════ */
-
-@theme inline {
-  /* ── Core Neutrals mapped to CSS vars for theming ────────── */
-  --color-background:  var(--bg);         
-  --color-surface-1:   var(--surface-1);  
-  --color-surface-2:   var(--surface-2);  
-  --color-surface-3:   var(--surface-3);  
-  --color-border:      var(--border);     
-  --color-muted:       var(--muted);      
-  --color-subtle:      var(--subtle);     
-  --color-white:       var(--text-main);  
-
-  /* Accent: Coral (use sparingly) */
-  --color-coral:       #E8472B;
-  --color-coral-dark:  #C73820;
-  --color-coral-text:  var(--coral-text);  /* coral used as text on a surface */
-
-  /* Accent: Blue (use sparingly) */
-  --color-blue:        #1090C8;   
-  --color-blue-dark:   #0C7AAB;   
-
-  /* ── Semantic ─────────────────────────────────────────────── */
-  --color-success:     #22C55E;   
-  --color-warning:     #F59E0B;   
-  --color-error:       #E8472B;   
-  --color-info:        #1090C8;   
-
-  /* ── Typography ───────────────────────────────────────────── */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
-
-/* ── Theme tokens ─────────────────────────────────────────────
-   Dark only, on purpose — there is no light mode and no toggle for one.
-   Everything downstream just reads --bg/--surface-* and friends through the
-   theme mapping block up top, so components that use the
-   bg-background/bg-surface-1/text-white/etc. tokens stay themeable in the
-   future without a rewrite; anything hand-rolled with raw hex or zinc-*,
-   neutral-* Tailwind classes won't. ── */
-:root {
-  --bg:         #0F0F0F;
-  --surface-1:  #0F0F0F;
-  --surface-2:  #1A1A1A;
-  --surface-3:  #262626;
-  --border:     #333333;
-  --muted:      #6B6B6B;
-  --subtle:     #ABABAB;
-  --text-main:  #FFFFFF;
-  --coral-text: #E8472B;   /* vivid coral already clears 4.5:1 on dark surfaces */
-  --clay-bg:           #2B2420;            /* same idea, dark-mode putty; still one tone for every card */
-  --clay-shadow-dark:  rgba(0, 0, 0, 0.55);
-  --clay-shadow-light: rgba(255, 255, 255, 0.07);
-  color-scheme: dark;
-}
+@import "./styles/tokens.css";
 
 /* Marketing site palette: fixed, literal values on purpose. The public
    site and the dashboard are two different products visually and were never
@@ -246,7 +189,7 @@ select:disabled {
 
 /* ── Focus ring (accessible, on-brand) ──────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--text-main);
+  outline: 2px solid var(--yp-accent);
   outline-offset: 2px;
 }
 

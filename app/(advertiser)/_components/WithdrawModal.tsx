@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { BanknotesIcon, ExclamationTriangleIcon, XMarkIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
+const fieldLabelClass = 'mb-2 block text-sm font-medium text-white';
+const inputClass =
+  'mb-4 w-full rounded-lg border border-[var(--yp-divider)] bg-background px-4 py-3 text-sm text-white outline-none transition-colors duration-150 placeholder:text-muted focus:border-[var(--yp-accent)] focus:ring-2 focus:ring-[var(--yp-accent)]';
+
 interface WithdrawModalProps {
   open: boolean;
   balance: number;
@@ -66,53 +70,58 @@ export default function WithdrawModal({ open, balance, currency, onClose, onSucc
       if (!res.ok || !json.success) throw new Error(json.message || 'Failed to submit withdrawal request');
       setDone(true);
       onSuccess();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to submit withdrawal request');
+    } catch {
+      setError("We couldn't submit this withdrawal. Check the details and try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-(--color-border) bg-(--color-surface-1) overflow-hidden max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-(--color-border) shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-lg bg-surface-2">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--yp-divider)] px-5 py-4">
           <div className="flex items-center gap-2">
-            <BanknotesIcon className="w-5 h-5 text-emerald-400" />
-            <p className="text-sm font-bold text-(--color-white)">Withdraw Funds</p>
+            <BanknotesIcon className="h-5 w-5 text-muted" />
+            <p className="text-lg font-bold text-white">Withdraw funds</p>
           </div>
-          <button onClick={close} className="text-(--color-muted) hover:text-(--color-white)">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close withdrawal"
+            className="rounded-full p-2 text-muted transition-colors duration-150 hover:bg-surface-3 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+          >
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto">
+        <div className="overflow-y-auto p-5">
           {done ? (
             <>
               <div className="flex items-start gap-3 mb-6">
-                <CheckCircleIcon className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-(--color-white)">
+                <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+                <p className="text-sm text-white">
                   Withdrawal request submitted. It'll show as Pending until an admin reviews and processes the transfer.
                 </p>
               </div>
-              <button onClick={close} className="w-full h-11 rounded-xl bg-(--color-surface-2) text-(--color-white) font-medium hover:bg-(--color-surface-3) transition-colors">
+              <button type="button" onClick={close} className="h-11 w-full rounded-lg bg-surface-3 font-medium text-white transition-colors duration-150 hover:bg-hover">
                 Done
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm text-(--color-muted) mb-5">
-                Available balance: <span className="text-(--color-white) font-semibold">{balance.toLocaleString()} {currency}</span>
+              <p className="mb-5 text-sm text-muted">
+                Available balance: <span className="font-semibold text-white">{balance.toLocaleString()} {currency}</span>
               </p>
 
               {error && (
-                <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <ExclamationTriangleIcon className="w-4 h-4 text-red-400 shrink-0" />
-                  <p className="text-xs text-red-300">{error}</p>
+                <div role="alert" className="mb-4 flex items-center gap-2 rounded-lg bg-surface-3 p-3 text-error">
+                  <ExclamationTriangleIcon className="h-4 w-4 shrink-0" />
+                  <p className="text-sm">{error}</p>
                 </div>
               )}
 
-              <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Amount</label>
+              <label className={fieldLabelClass}>Amount</label>
               <input
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -121,66 +130,66 @@ export default function WithdrawModal({ open, balance, currency, onClose, onSucc
                 max={balance}
                 step="0.01"
                 placeholder="0.00"
-                className="w-full mb-4 rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                className={inputClass}
               />
 
-              <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Bank name</label>
+              <label className={fieldLabelClass}>Bank name</label>
               <input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="Bank of Kigali"
-                className="w-full mb-4 rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                className={inputClass}
               />
 
-              <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Account number</label>
+              <label className={fieldLabelClass}>Account number</label>
               <input
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
                 placeholder="0000000000"
-                className="w-full mb-4 rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                className={inputClass}
               />
 
-              <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Account name</label>
+              <label className={fieldLabelClass}>Account name</label>
               <input
                 value={accountName}
                 onChange={(e) => setAccountName(e.target.value)}
                 placeholder="Account holder name"
-                className="w-full mb-4 rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                className={inputClass}
               />
 
-              <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Country</label>
+              <label className={fieldLabelClass}>Country</label>
               <input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 placeholder="Rwanda"
-                className="w-full mb-4 rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                className={inputClass}
               />
 
               <div className="grid grid-cols-2 gap-3 mb-6">
                 <div>
-                  <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">Routing # (optional)</label>
+                  <label className={fieldLabelClass}>Routing number (optional)</label>
                   <input
                     value={routingNumber}
                     onChange={(e) => setRoutingNumber(e.target.value)}
-                    className="w-full rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-(--color-muted) uppercase mb-2">SWIFT (optional)</label>
+                  <label className={fieldLabelClass}>SWIFT code (optional)</label>
                   <input
                     value={swiftCode}
                     onChange={(e) => setSwiftCode(e.target.value)}
-                    className="w-full rounded-xl border border-(--color-border) bg-(--color-surface-2) px-4 py-2.5 text-sm text-(--color-white) placeholder:text-(--color-muted) outline-none focus:border-emerald-400/50"
+                    className={`${inputClass} mb-0`}
                   />
                 </div>
               </div>
 
               <div className="flex gap-3">
-                <button onClick={close} disabled={submitting} className="flex-1 h-11 rounded-xl bg-(--color-surface-2) text-(--color-white) font-medium hover:bg-(--color-surface-3) transition-colors disabled:opacity-60">
+                <button type="button" onClick={close} disabled={submitting} className="h-11 flex-1 rounded-lg bg-surface-3 font-medium text-white transition-colors duration-150 hover:bg-hover disabled:opacity-60">
                   Cancel
                 </button>
-                <button onClick={submit} disabled={submitting} className="flex-1 h-11 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-colors disabled:opacity-60">
-                  {submitting ? 'Submitting…' : 'Submit Request'}
+                <button type="button" onClick={submit} disabled={submitting} className="h-11 flex-1 rounded-lg bg-[var(--yp-accent)] font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] disabled:opacity-60">
+                  {submitting ? 'Submitting…' : error ? 'Try again' : 'Submit request'}
                 </button>
               </div>
             </>

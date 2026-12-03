@@ -57,7 +57,7 @@ function NavRow({
     <Link
       href={href}
       scroll={false}
-      className={`group/navitem relative flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] delay-300 duration-300 ease-in-out ${
+      className={`group/navitem relative flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
         collapsed ? 'justify-center px-3 py-3' : 'gap-3 px-3 py-2.5'
       } ${active ? 'bg-surface-3' : 'hover:bg-surface-3'}`}
     >
@@ -95,7 +95,7 @@ function MenuRow({
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-white opacity-90 hover:opacity-100 hover:bg-surface-3 transition-colors text-left"
+      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-white opacity-90 transition-colors duration-150 hover:bg-surface-3 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
     >
       <Icon className="w-4 h-4 shrink-0" />
       <span className="flex-1 truncate">{label}</span>
@@ -129,8 +129,9 @@ export default function LeftRail() {
   const hrefFor = (panel: string | null) => (panel ? `/?panel=${panel}` : '/');
 
   return (
+    <>
       <aside
-        className={`h-screen shrink-0 bg-background flex flex-col pt-6 pb-6 transition-[width] duration-500 ease-in-out will-change-[width] ${
+        className={`hidden h-screen shrink-0 bg-background flex-col pt-6 pb-6 transition-[width] duration-150 ease-in-out md:flex ${
           collapsed ? 'w-20 delay-300' : 'w-64'
         }`}
       >
@@ -140,7 +141,7 @@ export default function LeftRail() {
             <button
               type="button"
               onClick={() => setCollapsed(false)}
-              className="group relative flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="group relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
               title="Expand sidebar"
               aria-label="Expand sidebar"
             >
@@ -170,7 +171,7 @@ export default function LeftRail() {
               </Link>
               <button
                 onClick={() => setCollapsed(true)}
-                className="shrink-0 rounded-lg p-1.5 text-white transition-colors hover:bg-surface-3"
+                className="shrink-0 rounded-lg p-1.5 text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
                 title="Collapse sidebar"
                 aria-label="Collapse sidebar"
               >
@@ -201,7 +202,7 @@ export default function LeftRail() {
           <div className="relative">
             {moreOpen && (
               <div
-                className={`absolute bottom-full mb-2 z-50 rounded-xl bg-surface-2 shadow-xl p-1.5 ${
+                className={`absolute bottom-full z-50 mb-2 rounded-lg bg-surface-2 p-1.5 shadow-xl ${
                   collapsed ? 'left-1/2 -translate-x-1/2 w-56' : 'left-0 right-0'
                 }`}
               >
@@ -226,7 +227,7 @@ export default function LeftRail() {
 
             <button
               onClick={() => setMoreOpen((o) => !o)}
-              className={`w-full flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] delay-300 duration-300 ease-in-out ${
+              className={`w-full flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                 collapsed ? 'justify-center px-3 py-3' : 'gap-3 px-3 py-2.5'
               } ${moreOpen ? 'bg-surface-3' : 'hover:bg-surface-3'}`}
             >
@@ -245,5 +246,26 @@ export default function LeftRail() {
           </div>
         </div>
       </aside>
+      <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-border bg-background px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] md:hidden">
+        {NAV_ITEMS.filter((item) => ['Home', 'Ads', 'Hot Deals', 'Wallet', 'Profile'].includes(item.label)).map((item) => {
+          const active = isActive(item.panel);
+          const Icon = active ? item.activeIcon : item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={hrefFor(item.panel)}
+              scroll={false}
+              aria-current={active ? 'page' : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+                active ? 'bg-surface-3 text-white' : 'text-subtle hover:bg-surface-2 hover:text-white'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

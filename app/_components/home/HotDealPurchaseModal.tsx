@@ -7,11 +7,11 @@ import { getToken } from '@/app/(adsense)/utils/token';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
-const labelClass = 'mb-1.5 block text-sm font-semibold text-neutral-800';
+const labelClass = 'mb-1.5 block text-sm font-semibold text-white';
 const inputClass =
-  'h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-base text-neutral-950 outline-none transition placeholder:text-neutral-400 hover:border-neutral-400 focus:border-neutral-950 focus:ring-4 focus:ring-neutral-950/10 md:text-sm';
+  'h-12 w-full rounded-lg border border-[var(--yp-divider)] bg-background px-4 text-base text-white outline-none transition-colors duration-150 placeholder:text-subtle hover:bg-surface-2 focus:border-[var(--yp-accent)] focus:ring-2 focus:ring-[var(--yp-accent)] md:text-sm';
 const primaryButtonClass =
-  'h-12 w-full rounded-xl px-6 text-base font-semibold text-white transition hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:cursor-not-allowed disabled:opacity-35';
+  'h-12 w-full rounded-lg bg-[var(--yp-accent)] px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)] disabled:cursor-not-allowed disabled:opacity-45';
 
 function PlatformLogo({ platform }: { platform: HotDeal['items'][number]['itemType'] }) {
   if (platform === 'youtube') {
@@ -30,7 +30,7 @@ function PlatformLogo({ platform }: { platform: HotDeal['items'][number]['itemTy
       </svg>
     );
   }
-  return <GlobeAltIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-sky-700" />;
+  return <GlobeAltIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-subtle" />;
 }
 
 function getPlatformName(platform: HotDeal['items'][number]['itemType']): string {
@@ -87,7 +87,7 @@ export default function HotDealPurchaseModal({
       if (res.status === 401) {
         setNeedsLogin(true);
       } else if (!json.success) {
-        setError(json.message || 'Failed to buy this deal');
+        setError("We couldn't complete this purchase. Check your details and try again.");
       } else if (json.allPaid) {
         setDone(true);
       } else if (json.paymentUrl) {
@@ -96,20 +96,19 @@ export default function HotDealPurchaseModal({
         setError('Payment could not be started.');
       }
     } catch {
-      setError('Failed to buy this deal');
+      setError("We couldn't complete this purchase. Check your details and try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-center md:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 md:items-center md:p-6">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="hot-deal-modal-title"
-        className="relative flex h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl shadow-2xl md:grid md:h-[min(760px,92dvh)] md:max-w-5xl md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:rounded-3xl"
-        style={{ backgroundColor: '#fff' }}
+        className="relative flex h-[94dvh] w-full flex-col overflow-hidden rounded-t-lg bg-surface-2 shadow-2xl md:grid md:h-[min(760px,92dvh)] md:max-w-5xl md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:rounded-lg"
       >
         <input
           ref={fileRef}
@@ -126,36 +125,26 @@ export default function HotDealPurchaseModal({
           type="button"
           onClick={onClose}
           aria-label="Close hot deal"
-          className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full text-neutral-900 ring-1 ring-black/10 transition hover:ring-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
-          style={{ backgroundColor: '#fff' }}
+          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-surface-3 text-white transition-colors duration-150 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
         >
           <XMarkIcon className="h-5 w-5" />
         </button>
 
-        {/* Flyer: a blurred copy fills the space around it, so any aspect ratio looks intentional */}
         <div
-          className={`relative shrink-0 overflow-hidden md:h-auto md:min-h-0 ${deal.coverImageUrl ? 'h-[30dvh]' : 'h-28'}`}
-          style={{ backgroundColor: '#171717' }}
+          className={`relative shrink-0 overflow-hidden bg-surface-3 md:h-auto md:min-h-0 ${deal.coverImageUrl ? 'h-[30dvh]' : 'h-28'}`}
         >
           {deal.coverImageUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={deal.coverImageUrl}
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-3xl"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={deal.coverImageUrl}
                 alt={`${deal.title} flyer`}
-                className="absolute inset-0 h-full w-full object-contain p-2 drop-shadow-2xl md:p-6"
+                className="absolute inset-0 h-full w-full object-contain p-2 md:p-6"
               />
             </>
           ) : (
             <div className="flex h-full w-full items-center justify-center px-5 text-center">
-              <p className="text-sm font-medium text-white/60">This deal has no flyer</p>
+              <p className="max-w-xs text-center font-(--font-display) text-xl font-semibold text-white">{deal.title}</p>
             </div>
           )}
         </div>
@@ -164,12 +153,12 @@ export default function HotDealPurchaseModal({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-8 md:pt-8">
             <h2
               id="hot-deal-modal-title"
-              className="break-words pr-12 text-2xl font-bold leading-tight tracking-tight text-neutral-950 md:text-3xl"
+              className="break-words pr-12 font-(--font-display) text-2xl font-bold leading-tight tracking-tight text-white md:text-3xl"
             >
               {deal.title}
             </h2>
 
-            <ul aria-label="Included in this deal" className="mt-5 divide-y divide-neutral-200 border-y border-neutral-200">
+            <ul aria-label="Included in this deal" className="mt-5 divide-y divide-[var(--yp-divider)] border-y border-[var(--yp-divider)]">
               {deal.items.map((item) => {
                 const label = item.itemType === 'website'
                   ? item.websiteDomain || 'Website'
@@ -179,8 +168,8 @@ export default function HotDealPurchaseModal({
                     <span className="flex w-7 shrink-0 justify-center">
                       <PlatformLogo platform={item.itemType} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-neutral-950">{label}</span>
-                    <span className="shrink-0 text-sm text-neutral-500">{getPlatformName(item.itemType)}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{label}</span>
+                    <span className="shrink-0 text-sm text-muted">{getPlatformName(item.itemType)}</span>
                   </li>
                 );
               })}
@@ -200,7 +189,7 @@ export default function HotDealPurchaseModal({
                 </label>
                 <label className="block">
                   <span className={labelClass}>
-                    Link <span className="font-normal text-neutral-500">(optional)</span>
+                    Link <span className="font-normal text-muted">(optional)</span>
                   </span>
                   <input
                     value={businessLink}
@@ -211,7 +200,7 @@ export default function HotDealPurchaseModal({
                 </label>
                 <label className="block">
                   <span className={labelClass}>
-                    Location <span className="font-normal text-neutral-500">(optional)</span>
+                    Location <span className="font-normal text-muted">(optional)</span>
                   </span>
                   <input
                     value={businessLocation}
@@ -223,18 +212,17 @@ export default function HotDealPurchaseModal({
 
                 <div className="sm:col-span-2">
                   <span className={labelClass}>
-                    Advert image <span className="font-normal text-neutral-500">(optional)</span>
+                    Advert image <span className="font-normal text-muted">(optional)</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="group flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-neutral-300 py-2 pl-4 pr-2 text-left transition hover:border-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
-                    style={{ backgroundColor: '#fafafa' }}
+                    className="group flex w-full items-center justify-between gap-3 rounded-lg border border-dashed border-[var(--yp-divider)] bg-background py-2 pl-4 pr-2 text-left transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
                   >
-                    <span className={`min-w-0 truncate text-sm ${pendingFile ? 'font-medium text-neutral-950' : 'text-neutral-500'}`}>
+                    <span className={`min-w-0 truncate text-sm ${pendingFile ? 'font-medium text-white' : 'text-muted'}`}>
                       {pendingFile?.name || 'No image chosen'}
                     </span>
-                    <span className="shrink-0 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold text-neutral-950 transition group-hover:border-neutral-400">
+                    <span className="shrink-0 rounded-lg bg-surface-3 px-3 py-2 text-sm font-semibold text-white transition-colors duration-150 group-hover:bg-hover">
                       {pendingFile ? 'Change' : 'Choose image'}
                     </span>
                   </button>
@@ -244,38 +232,38 @@ export default function HotDealPurchaseModal({
 
             {done && (
               <div role="status" className="mt-8">
-                <p className="text-xl font-bold text-neutral-950">Deal claimed!</p>
-                <p className="mt-1 text-sm text-neutral-600">Every bundled placement is now active.</p>
+                <p className="text-xl font-bold text-success">Deal claimed!</p>
+                <p className="mt-1 text-sm text-muted">Every bundled placement is now active.</p>
               </div>
             )}
           </div>
 
           {/* Pinned footer: price and action stay visible while the form scrolls */}
-          <div className="shrink-0 border-t border-neutral-200 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:pb-6 md:pt-5">
+          <div className="shrink-0 border-t border-[var(--yp-divider)] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:pb-6 md:pt-5">
             {done ? (
-              <button type="button" onClick={onClose} className={primaryButtonClass} style={{ backgroundColor: '#000' }}>
+              <button type="button" onClick={onClose} className={primaryButtonClass}>
                 Close
               </button>
             ) : (
               <>
                 {needsLogin && (
-                  <p role="alert" className="mb-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                  <p role="alert" className="mb-3 rounded-lg bg-surface-3 px-4 py-3 text-sm text-warning">
                     Log in to buy this deal:{' '}
-                    <a href={`/login?from=${encodeURIComponent(`/?dealId=${deal.id}`)}`} className="font-semibold underline underline-offset-2">
+                    <a href={`/login?from=${encodeURIComponent(`/?dealId=${deal.id}`)}`} className="font-semibold text-white underline underline-offset-2">
                       go to login
                     </a>.
                   </p>
                 )}
                 {error && (
-                  <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+                  <p role="alert" className="mb-3 rounded-lg bg-surface-3 px-4 py-3 text-sm text-error">
                     {error}
                   </p>
                 )}
                 <div className="flex items-center justify-between gap-4">
                   <div className="shrink-0">
-                    <p className="text-sm text-neutral-500">Total</p>
-                    <p className="whitespace-nowrap text-2xl font-bold tabular-nums tracking-tight text-neutral-950">
-                      {deal.totalPrice.toLocaleString()} <span className="text-sm font-semibold">RWF</span>
+                    <p className="text-sm text-muted">Total</p>
+                    <p className="whitespace-nowrap text-2xl font-bold tabular-nums tracking-tight text-white">
+                      RWF {deal.totalPrice.toLocaleString()}
                     </p>
                   </div>
                   <button
@@ -283,9 +271,8 @@ export default function HotDealPurchaseModal({
                     onClick={submit}
                     disabled={!canSubmit || submitting}
                     className={`${primaryButtonClass} min-w-0 max-w-[14rem]`}
-                    style={{ backgroundColor: '#000' }}
                   >
-                    {submitting ? 'Processing…' : 'Claim all'}
+                    {submitting ? 'Processing…' : error ? 'Try again' : 'Continue to payment'}
                   </button>
                 </div>
               </>

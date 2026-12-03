@@ -105,19 +105,19 @@ interface WebsiteHandoffResponse {
 }
 
 const TIER_BADGE: Record<string, string> = {
-  Test:  'bg-zinc-700/60 text-zinc-300',
-  Nano:  'bg-zinc-700/60 text-zinc-300',
-  Micro: 'bg-blue-500/20 text-blue-300',
-  Mid:   'bg-emerald-500/20 text-emerald-300',
-  Macro: 'bg-amber-500/20 text-amber-300',
-  Mega:  'bg-yellow-500/20 text-yellow-300',
+  Test:  'bg-surface-3 text-white',
+  Nano:  'bg-surface-3 text-white',
+  Micro: 'bg-surface-3 text-white',
+  Mid:   'bg-surface-3 text-white',
+  Macro: 'bg-surface-3 text-white',
+  Mega:  'bg-surface-3 text-white',
 };
 
 const PLATFORMS = [
-  { id: 'youtube', label: 'YouTube', color: '#FF0000', logo: '/socials-icon/youtube-icon.png', comingSoon: false, statLabel: 'Subscribers' },
-  { id: 'instagram', label: 'Instagram', color: '#E1306C', logo: '/socials-icon/instagram-icon.png', comingSoon: true, statLabel: 'Followers' },
-  { id: 'facebook', label: 'Facebook', color: '#1877F2', logo: '/socials-icon/facebook-icon.png', comingSoon: true, statLabel: 'Followers' },
-  { id: 'tiktok', label: 'TikTok', color: '#25F4EE', logo: '/socials-icon/tiktok-icon.png', comingSoon: false, statLabel: 'Followers' },
+  { id: 'youtube', label: 'YouTube', logo: '/socials-icon/youtube-icon.png', comingSoon: false, statLabel: 'Subscribers' },
+  { id: 'instagram', label: 'Instagram', logo: '/socials-icon/instagram-icon.png', comingSoon: true, statLabel: 'Followers' },
+  { id: 'facebook', label: 'Facebook', logo: '/socials-icon/facebook-icon.png', comingSoon: true, statLabel: 'Followers' },
+  { id: 'tiktok', label: 'TikTok', logo: '/socials-icon/tiktok-icon.png', comingSoon: false, statLabel: 'Followers' },
 ] as const;
 
 export default function ConnectAccountsPage() {
@@ -294,9 +294,10 @@ export default function ConnectAccountsPage() {
       const manualPost = await requestManualYoutubePost(claim);
       setManualYoutubePosts((current) => ({ ...current, [claimKey]: manualPost }));
     } catch (err) {
+      console.error('Could not create a YouTube tracking ID', err);
       setManualYoutubeMessage((current) => ({
         ...current,
-        [claimKey]: err instanceof Error ? err.message : 'Could not create tracking ID',
+        [claimKey]: 'We couldn’t create a tracking ID yet. Try again after the ad is approved.',
       }));
     } finally {
       setManualYoutubeBusySlot(null);
@@ -341,9 +342,10 @@ export default function ConnectAccountsPage() {
         setAdPostCounts((current) => ({ ...current, youtube: (current.youtube ?? 0) + 1 }));
       }
     } catch (err) {
+      console.error('Could not save the YouTube video link', err);
       setManualYoutubeMessage((current) => ({
         ...current,
-        [claimKey]: err instanceof Error ? err.message : 'Could not verify YouTube video',
+        [claimKey]: 'We couldn’t verify that video link. Check the URL and try again.',
       }));
     } finally {
       setManualYoutubeBusySlot(null);
@@ -580,7 +582,7 @@ export default function ConnectAccountsPage() {
   };
 
   const SocialPanel = (
-    <section className={`bg-(--color-surface-1) border border-(--color-border) rounded-2xl p-4 sm:p-5 ${socialLocked ? 'opacity-70' : ''}`}>
+    <section className={`rounded-lg bg-(--color-surface-2) p-4 sm:p-5 ${socialLocked ? 'opacity-70' : ''}`}>
       <div className="flex items-center justify-between gap-4 border-b border-(--color-border) pb-4 mb-4">
         <div>
           <h2 className="text-sm font-bold text-(--color-white)">Social Media</h2>
@@ -605,11 +607,7 @@ export default function ConnectAccountsPage() {
               key={platform.id}
               onClick={() => handleConnect(platform.id)}
               disabled={disabled}
-              className={`relative flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
-                connected
-                  ? 'bg-emerald-500/5 border-emerald-500/20'
-                  : 'bg-(--color-surface-2) border-(--color-border) hover:bg-(--color-surface-3)'
-              } disabled:cursor-not-allowed`}
+              className="relative flex items-center gap-3 rounded-lg bg-(--color-surface-3) p-3 text-left text-white transition-colors hover:bg-(--color-hover) disabled:cursor-not-allowed"
             >
               <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
                 <Image src={platform.logo} alt="" width={44} height={44} className="h-full w-full object-contain" />
@@ -623,10 +621,10 @@ export default function ConnectAccountsPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className={`text-[13px] font-bold ${connected ? 'text-emerald-400' : 'text-(--color-white)'}`}>{platform.label}</p>
-                  {platform.comingSoon && <span className="rounded bg-(--color-surface-3) px-1.5 py-0.5 text-[9px] font-bold uppercase text-(--color-muted)">Coming soon</span>}
+                  <p className="text-sm font-bold text-(--color-white)">{platform.label}</p>
+                  {platform.comingSoon && <span className="rounded bg-(--color-surface-3) px-1.5 py-0.5 text-xs font-bold text-(--color-muted)">Coming soon</span>}
                 </div>
-                <p className="text-[10px] text-(--color-muted)">
+                <p className="text-xs text-(--color-muted)">
                   {connected ? 'View analysis' : platform.comingSoon ? ' ' : socialLocked ? 'Locked for web developer flow' : `Connect ${platform.label}`}
                 </p>
               </div>
@@ -643,27 +641,27 @@ export default function ConnectAccountsPage() {
   return (
     <div className="relative">
       {disconnectingProvider && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-(--color-surface-1) border border-(--color-border) rounded-2xl w-full max-w-md p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-lg bg-(--color-surface-2) p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-(--color-white)">Confirm Disconnect</h3>
               <button onClick={() => setDisconnectingProvider(null)} className="p-1 rounded-full hover:bg-(--color-surface-2)">
                 <XMarkIcon className="w-6 h-6 text-(--color-muted)" />
               </button>
             </div>
-            <p className="text-sm text-red-400 leading-relaxed">
+            <p className="text-sm text-(--color-muted) leading-relaxed">
               Type disconnect to remove {disconnectingProvider.toUpperCase()} from your Yepper profile.
             </p>
             <input
               value={confirmText}
               onChange={(event) => setConfirmText(event.target.value)}
               placeholder="disconnect"
-              className="mt-4 w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-3 text-sm text-(--color-white) outline-none"
+              className="mt-4 w-full rounded-lg border border-(--color-border) bg-(--color-surface-1) px-4 py-3 text-sm text-(--color-white) outline-none focus:border-coral focus:ring-2 focus:ring-coral"
             />
             <button
               onClick={handleDisconnectExecute}
               disabled={confirmText.toLowerCase() !== 'disconnect' || loading}
-              className="mt-4 w-full py-3 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-40"
+              className="mt-4 w-full rounded-lg bg-(--color-surface-3) py-3 text-sm font-semibold text-(--color-white) transition-colors duration-150 hover:bg-(--color-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-40"
             >
               Confirm Disconnect
             </button>
@@ -673,13 +671,13 @@ export default function ConnectAccountsPage() {
 
       <div className="mb-10 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-(--color-white)">Connected Channels</h1>
+          <h1 className="font-(--font-display) text-2xl font-bold text-(--color-white)">Social Media</h1>
           <p className="text-sm text-(--color-muted) mt-1">Connect social accounts to view analytics and insights.</p>
         </div>
         <button
           onClick={fetchAll}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl border border-(--color-border) bg-(--color-surface-2) text-sm font-medium text-(--color-white) disabled:opacity-50"
+          className="flex min-h-10 items-center gap-2 rounded-lg bg-(--color-surface-2) px-4 py-2 text-sm font-medium text-(--color-white) transition-colors duration-150 hover:bg-(--color-surface-3) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-50"
         >
           <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -687,8 +685,8 @@ export default function ConnectAccountsPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">
-          {error}
+        <div role="alert" className="mb-6 rounded-lg bg-(--color-surface-2) px-4 py-3 text-sm text-(--color-white)">
+          We couldn’t load your social media data. Refresh to try again.
         </div>
       )}
 
@@ -696,11 +694,14 @@ export default function ConnectAccountsPage() {
         {SocialPanel}
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {loading && accounts.length === 0 && [0, 1].map((item) => (
+            <div key={item} aria-hidden="true" className="h-44 animate-pulse rounded-lg bg-(--color-surface-2)" />
+          ))}
           {accounts.length === 0 && !loading && (
-            <div className="sm:col-span-2 xl:col-span-3 bg-(--color-surface-1) border border-(--color-border) border-dashed rounded-2xl p-12 flex flex-col items-center text-center">
+            <div className="sm:col-span-2 xl:col-span-3 flex flex-col items-center rounded-lg bg-(--color-surface-2) p-8 text-center sm:p-12">
               <GlobeAltIcon className="w-12 h-12 text-(--color-muted) mb-4 opacity-50" />
-              <h3 className="text-lg font-bold text-(--color-white)">No Active Analysis</h3>
-              <p className="text-xs text-(--color-muted) max-w-sm mt-2">Connect social accounts (e.g. YouTube) to unlock Yepper intelligence.</p>
+              <h3 className="text-lg font-bold text-(--color-white)">Connect a social account</h3>
+              <p className="mt-2 max-w-sm text-sm text-(--color-muted)">Connect YouTube or TikTok to see your audience and campaign performance.</p>
             </div>
           )}
 
@@ -715,16 +716,14 @@ export default function ConnectAccountsPage() {
               <div
                 key={account.provider}
                 id={`acc-${account.provider}`}
-                style={{ borderColor: `${platform.color}88` }}
-                className={`overflow-hidden rounded-2xl border bg-(--color-surface-1) ${isExpanded ? 'sm:col-span-2 xl:col-span-3' : ''}`}
+                className={`overflow-hidden rounded-lg bg-(--color-surface-2) ${isExpanded ? 'sm:col-span-2 xl:col-span-3' : ''}`}
               >
                 <button
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => setExpandedProvider(isExpanded ? null : account.provider)}
-                  className="relative flex min-h-44 w-full flex-col justify-between overflow-hidden bg-[#242424] p-5 text-left transition-colors hover:bg-[#2b2b2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                  className="flex min-h-44 w-full flex-col justify-between overflow-hidden bg-(--color-surface-2) p-5 text-left transition-colors hover:bg-(--color-surface-3) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-coral"
                 >
-                  <span className="absolute inset-x-0 top-0 h-0.5" style={{ backgroundColor: platform.color }} />
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="flex items-center gap-2.5">
                       <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-white">
@@ -732,20 +731,20 @@ export default function ConnectAccountsPage() {
                       </span>
                       <span className="text-sm font-bold text-white">{platform.label}</span>
                     </span>
-                    <span className="rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[10px] font-semibold text-white/65">
+                    <span className="rounded-full bg-(--color-surface-3) px-2.5 py-1 text-xs font-semibold text-white">
                       {isExpanded ? 'Close' : 'Open'}
                     </span>
                   </span>
                   <span className="flex w-full items-center gap-3">
                     {account.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={account.avatar} alt="" className="h-11 w-11 rounded-full border border-white/15 object-cover" />
+                      <img src={account.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
                     ) : account.provider === 'tiktok' ? (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#25F4EE]/15 text-sm font-bold text-white">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-(--color-surface-3) text-sm font-bold text-white">
                         {account.username.trim().replace(/^@+/, '').charAt(0).toUpperCase() || 'T'}
                       </span>
                     ) : (
-                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white">
+                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white">
                         <Image src={platform.logo} alt="" width={44} height={44} className="h-full w-full object-cover" />
                       </span>
                     )}
@@ -755,7 +754,7 @@ export default function ConnectAccountsPage() {
                         {formatCount(account.followers)} {account.provider === 'youtube' ? 'subscribers' : 'followers'}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-xs font-bold text-white">
+                    <span className="shrink-0 rounded-lg bg-(--color-surface-3) px-2.5 py-1.5 text-xs font-semibold text-white">
                       {adCount} Ads
                     </span>
                   </span>
@@ -772,7 +771,7 @@ export default function ConnectAccountsPage() {
                     {account.provider === 'youtube' && isLocalhost && (
                       <button
                         onClick={() => openPostAdModal(account.provider)}
-                        className="flex max-w-64 items-center gap-1.5 rounded-lg bg-(--color-surface-3) px-3 py-2 text-left text-xs font-bold leading-snug text-(--color-white) transition-colors hover:bg-(--color-surface-2)"
+                        className="flex max-w-64 items-center gap-1.5 rounded-lg bg-(--color-surface-3) px-3 py-2 text-left text-sm font-semibold leading-snug text-(--color-white) transition-colors duration-150 hover:bg-(--color-surface-2)"
                       >
                         <CloudArrowUpIcon className="w-3.5 h-3.5" />
                         Inject ads into your video
@@ -784,7 +783,7 @@ export default function ConnectAccountsPage() {
                         setConfirmText('');
                         setDisconnectingProvider(account.provider);
                       }}
-                      className="flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs font-bold text-red-400 transition-colors hover:border-red-500/50 hover:bg-red-500/10"
+                      className="flex items-center gap-1.5 rounded-lg bg-(--color-surface-3) px-3 py-2 text-sm font-semibold text-(--color-white) transition-colors duration-150 hover:bg-(--color-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
                     >
                       <XMarkIcon className="h-3.5 w-3.5" />
                       Disconnect
@@ -792,26 +791,22 @@ export default function ConnectAccountsPage() {
                   </div>
                 </div>
                 {/* Stats grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 border-b border-(--color-border)">
+              <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-(--color-border)">
                 <div className="p-5 border-r border-(--color-border)">
-                  <span className="text-[10px] font-bold text-(--color-muted) uppercase">{platform.statLabel || 'Followers'}</span>
-                  <p className="text-xl font-bold text-(--color-white)">{formatCount(account.followers)}</p>
+                  <span className="text-xs font-medium text-(--color-muted)">{platform.statLabel || 'Followers'}</span>
+                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount(account.followers)}</p>
                 </div>
                 <div className="p-5 border-r border-(--color-border)">
-                  <span className="text-[10px] font-bold text-(--color-muted) uppercase">Total Views</span>
-                  <p className="text-xl font-bold text-(--color-white)">{formatCount(account.analysis?.total_views)}</p>
+                  <span className="text-xs font-medium text-(--color-muted)">Total views</span>
+                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount(account.analysis?.total_views)}</p>
                 </div>
                 <div className="p-5 border-r border-(--color-border)">
-                  <span className="text-[10px] font-bold text-(--color-muted) uppercase">Total Posts</span>
-                  <p className="text-xl font-bold text-(--color-white)">{formatCount((account.analysis as any)?.total_posts ?? 0)}</p>
+                  <span className="text-xs font-medium text-(--color-muted)">Total posts</span>
+                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount((account.analysis as any)?.total_posts ?? 0)}</p>
                 </div>
                 <div className="p-5 border-r border-(--color-border)">
-                  <span className="text-[10px] font-bold text-(--color-muted) uppercase">Est. Views/Post</span>
-                  <p className="text-xl font-bold text-(--color-white)">{formatCount(estimateViewsPerPost(account))}</p>
-                </div>
-                <div className="p-5">
-                  <span className="text-[10px] font-bold text-(--color-muted) uppercase">Yepper Ads</span>
-                  <p className="text-xl font-bold text-emerald-400">{adPostCounts[account.provider] ?? 0}</p>
+                  <span className="text-xs font-medium text-(--color-muted)">Est. views / post</span>
+                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount(estimateViewsPerPost(account))}</p>
                 </div>
               </div>
 
@@ -819,22 +814,22 @@ export default function ConnectAccountsPage() {
               {account.provider === 'youtube' && (
                 <div className="p-5 space-y-3">
                   {/* Ad spaces: advertisers claim these via "Collaborate with you" on Explore/Advertise */}
-                  <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) p-4">
-                    <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-2">YouTube ad format</p>
-                    <div className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-1) p-2">
+                  <div className="rounded-lg bg-(--color-surface-3) p-4">
+                    <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide mb-2">YouTube ad format</p>
+                    <div className="flex items-center gap-3 rounded-lg bg-(--color-surface-1) p-2">
                       <AdFormatPreview />
                       <span>
                         <span className="text-xs font-semibold">Squeezeback</span>
-                        <span className="mt-0.5 block text-[10px] text-(--color-muted)">A branded banner across the left edge and bottom of the video.</span>
+                        <span className="mt-0.5 block text-xs text-(--color-muted)">A branded banner across the left edge and bottom of the video.</span>
                       </span>
                     </div>
 
-                    <div className="mb-3 rounded-xl border border-(--color-border) bg-(--color-surface-1) px-3 py-2">
-                      <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-1">Posting frequency</p>
+                    <div className="mb-3 rounded-lg bg-(--color-surface-1) px-3 py-2">
+                      <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide mb-1">Posting frequency</p>
                       <p className="text-xs font-semibold text-(--color-white)">{postingFrequency?.label || 'Not enough posting history yet'}</p>
                       {postingFrequency?.source === 'none' && (
                         <div className="mt-3 space-y-2">
-                          <p className="text-[10px] text-(--color-muted)">How often do you usually post?</p>
+                          <p className="text-xs text-(--color-muted)">How often do you usually post?</p>
                           <div className="flex flex-wrap gap-2">
                             {[
                               { value: 'daily', label: 'Daily' },
@@ -847,7 +842,7 @@ export default function ConnectAccountsPage() {
                                 type="button"
                                 onClick={() => handlePostingPaceSave(option.value as any)}
                                 disabled={savingPostingPace}
-                                className="px-2 py-1 rounded-full border border-(--color-border) bg-(--color-surface-2) text-[10px] font-bold text-(--color-white) disabled:opacity-50"
+                                className="px-2 py-1 rounded-full border border-(--color-border) bg-(--color-surface-2) text-xs font-bold text-(--color-white) disabled:opacity-50"
                               >
                                 {option.label}
                               </button>
@@ -858,8 +853,8 @@ export default function ConnectAccountsPage() {
                     </div>
 
                     <div className="mb-3">
-                      <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-2">Available Insert Slots</p>
-                      <p className="text-[10px] text-(--color-muted) mb-2">Select a percentage to enable or disable that ad position. The timeline shows where it falls in the video.</p>
+                      <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide mb-2">Available Insert Slots</p>
+                      <p className="text-xs text-(--color-muted) mb-2">Select a percentage to enable or disable that ad position. The timeline shows where it falls in the video.</p>
                       <VideoSlotSelector
                         activeSlots={activeSlots}
                         disabled={slotSaving}
@@ -869,70 +864,68 @@ export default function ConnectAccountsPage() {
 
                     <section className="mb-4 space-y-2.5">
                       <div>
-                        <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide">Paid advertiser ads</p>
-                        <p className="mt-1 text-[10px] text-(--color-muted)">Download each image, add it to your YouTube edit, copy its tracking ID into the description, then save the published video link.</p>
+                        <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide">Paid advertiser ads</p>
+                        <p className="mt-1 text-xs text-(--color-muted)">Download each image, add it to your YouTube edit, copy its tracking ID into the description, then save the published video link.</p>
                       </div>
                       {paidYoutubeClaims.length === 0 ? (
-                        <p className="rounded-lg border border-dashed border-(--color-border) px-3 py-3 text-xs text-(--color-muted)">Paid advertiser images will appear here.</p>
+                        <p className="rounded-lg bg-(--color-surface-1) px-3 py-3 text-sm text-(--color-muted)">No advertiser has claimed an ad slot yet.</p>
                       ) : (
-                        paidYoutubeClaims.map((claim, index) => {
+                        paidYoutubeClaims.map((claim) => {
                           const claimKey = youtubeClaimKey(claim);
                           const manualPost = manualYoutubePosts[claimKey];
                           const busy = manualYoutubeBusySlot === claim.slotType;
                           return (
-                            <div key={claim.id} className="rounded-lg border border-(--color-border) bg-(--color-surface-1) p-3">
+                            <div key={claim.id} className="rounded-lg bg-(--color-surface-1) p-3">
                               <div className="flex items-start gap-3">
-                                {index < 3 ? (
-                                  <div className="h-20 w-28 shrink-0 overflow-hidden rounded-md border border-(--color-border) bg-(--color-surface-2)">
+                                {claim.imageUrl && (
+                                  <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-(--color-surface-2)">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img src={claim.imageUrl} alt={`Paid ${claim.slotType} ad creative`} className="h-full w-full object-contain" />
-                                  </div>
-                                ) : (
-                                  <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-md border border-(--color-border) bg-(--color-surface-2)">
-                                    <span className="text-2xl font-bold text-(--color-muted)">#{index + 1}</span>
                                   </div>
                                 )}
                                 <div className="min-w-0 flex-1">
                                   <p className="text-xs font-semibold text-(--color-white)">{claim.slotType.replace('pct', '%')} slot ad</p>
-                                  <p className="mt-0.5 text-[10px] text-(--color-muted)">Squeezeback · {claim.adSize}</p>
+                                  <p className="mt-0.5 text-xs text-(--color-muted)">Squeezeback · {claim.adSize}</p>
                                   {claim.campaignUntil && (
-                                    <p className="mt-0.5 text-[10px] text-(--color-muted)">
+                                    <p className="mt-0.5 text-xs text-(--color-muted)">
                                       Active until {new Date(claim.campaignUntil).toLocaleDateString()}
                                     </p>
                                   )}
-                                  <button
-                                    type="button"
-                                    onClick={() => downloadPaidAdImage(claim.imageUrl)}
-                                    className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-(--color-border) bg-(--color-surface-2) px-2.5 py-1.5 text-[10px] font-semibold text-(--color-white) hover:bg-(--color-surface-3)"
-                                  >
-                                    <ArrowDownTrayIcon className="h-3.5 w-3.5" />
-                                    Download image
-                                  </button>
+                                  {claim.imageUrl && (
+                                    <button
+                                      type="button"
+                                      onClick={() => downloadPaidAdImage(claim.imageUrl)}
+                                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-(--color-surface-3) px-2.5 py-1.5 text-sm font-semibold text-(--color-white) transition-colors duration-150 hover:bg-(--color-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                                    >
+                                      <ArrowDownTrayIcon className="h-3.5 w-3.5" />
+                                      Download image
+                                    </button>
+                                  )}
                                 </div>
                               </div>
 
                               <div className="mt-3 space-y-2 border-t border-(--color-border) pt-3">
                                 <div>
-                                  <label className="mb-1 block text-[10px] font-bold uppercase text-(--color-muted)">Tracking ID for the video description</label>
+                                  <label className="mb-1 block text-xs font-semibold text-(--color-muted)">Your tracking ID appears once this ad is approved</label>
                                   <div className="flex gap-2">
                                     <input
                                       readOnly
                                       value={manualPost?.trackingCode ?? ''}
-                                      placeholder={manualYoutubeLoading ? 'Creating tracking ID…' : 'Tracking ID unavailable'}
+                                      placeholder={manualYoutubeLoading ? 'Creating tracking ID…' : 'Available after ad approval'}
                                       className="min-w-0 flex-1 rounded-md border border-(--color-border) bg-(--color-surface-2) px-2.5 py-2 font-mono text-xs text-(--color-white) placeholder:text-(--color-muted)"
                                     />
                                     <button
                                       type="button"
                                       onClick={() => manualPost && navigator.clipboard?.writeText(manualPost.trackingCode)}
                                       disabled={!manualPost}
-                                      className="rounded-md border border-(--color-border) bg-(--color-surface-2) px-2.5 text-[10px] font-semibold text-(--color-white) disabled:opacity-40"
+                                      className="rounded-lg bg-(--color-surface-3) px-2.5 text-sm font-semibold text-(--color-white) transition-colors duration-150 hover:bg-(--color-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-40"
                                     >
                                       Copy ID
                                     </button>
                                   </div>
                                 </div>
                                 <div>
-                                  <label htmlFor={`manual-youtube-link-${claim.id}`} className="mb-1 block text-[10px] font-bold uppercase text-(--color-muted)">Published YouTube video link</label>
+                                  <label htmlFor={`manual-youtube-link-${claim.id}`} className="mb-1 block text-xs font-bold uppercase text-(--color-muted)">Published YouTube video link</label>
                                   <div className="flex gap-2">
                                     <input
                                       id={`manual-youtube-link-${claim.id}`}
@@ -947,7 +940,7 @@ export default function ConnectAccountsPage() {
                                       <button
                                         type="button"
                                         onClick={() => setManualYoutubeEditing((current) => ({ ...current, [claimKey]: true }))}
-                                        className="rounded-md border border-(--color-border) bg-(--color-surface-2) px-3 text-[10px] font-bold text-(--color-white)"
+                                        className="rounded-lg bg-(--color-surface-3) px-3 text-sm font-semibold text-(--color-white) transition-colors duration-150 hover:bg-(--color-hover)"
                                       >
                                         Edit
                                       </button>
@@ -956,7 +949,7 @@ export default function ConnectAccountsPage() {
                                       type="button"
                                       onClick={() => saveManualYoutubePost(claim)}
                                       disabled={busy || !manualPost || !manualYoutubeLinks[claimKey]?.trim()}
-                                      className="rounded-md bg-emerald-600 px-3 text-[10px] font-bold text-white disabled:opacity-40"
+                                      className="rounded-lg bg-coral px-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-40"
                                     >
                                       {busy ? 'Saving…' : manualPost?.saved ? 'Save changes' : 'Save video'}
                                     </button>
@@ -968,14 +961,14 @@ export default function ConnectAccountsPage() {
                                     type="button"
                                     onClick={() => startManualYoutubePost(claim)}
                                     disabled={busy}
-                                    className="text-[10px] font-semibold text-emerald-400 underline underline-offset-2 disabled:opacity-50"
+                                    className="text-xs font-semibold text-(--color-white) underline underline-offset-2 disabled:opacity-50"
                                   >
-                                    Retry tracking ID
+                                    Retry
                                   </button>
                                 )}
                               </div>
                               {manualYoutubeMessage[claimKey] && (
-                                <p className={`mt-2 text-[10px] ${manualPost?.saved ? (manualPost.trackingCodeVerified === false ? 'text-amber-300' : 'text-emerald-400') : 'text-red-400'}`}>
+                                <p className={`mt-2 text-xs ${manualPost?.saved ? (manualPost.trackingCodeVerified === false ? 'text-amber-300' : 'text-emerald-400') : 'text-red-400'}`}>
                                   {manualYoutubeMessage[claimKey]}
                                 </p>
                               )}
@@ -986,10 +979,10 @@ export default function ConnectAccountsPage() {
                     </section>
 
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide">Ad Spaces</p>
+                      <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide">Ad Spaces</p>
                       <button
                         onClick={() => setInviteModalOpen(true)}
-                        className="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors"
+                        className="text-sm font-semibold text-(--color-white) underline underline-offset-2 transition-colors duration-150 hover:text-(--color-muted)"
                       >
                         Send Ad Invite
                       </button>
@@ -997,7 +990,7 @@ export default function ConnectAccountsPage() {
                     {adSpacesLoading ? (
                       <p className="text-xs text-(--color-muted)">Loading…</p>
                     ) : adSpacesError ? (
-                      <p className="text-xs text-red-400">{adSpacesError}</p>
+                      <p role="alert" className="text-sm text-(--color-muted)">Slot availability couldn’t be loaded. Refresh the page to try again.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {adSpaces.map((slot) => {
@@ -1006,7 +999,7 @@ export default function ConnectAccountsPage() {
                             <div key={slot.slotType} className="flex items-center gap-3 text-xs">
                               <div className="w-16 shrink-0"><SlotPositionPreview percent={slotPercent} size="sm" /></div>
                               <span className="text-(--color-white) flex-1">{slot.label}</span>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${slot.status === 'claimed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-(--color-surface-3) text-(--color-muted)'}`}>
+                              <span className={`px-2 py-1 rounded-full text-xs font-semibold ${slot.status === 'claimed' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-(--color-surface-3) text-(--color-muted)'}`}>
                                 {slot.status === 'claimed' ? 'Claimed' : 'Open'}
                               </span>
                             </div>
@@ -1014,7 +1007,7 @@ export default function ConnectAccountsPage() {
                         })}
                       </div>
                     )}
-                    <p className="text-[10px] text-(--color-muted) mt-2">Advertisers can claim a slot by clicking "Collaborate with {account.username}" on the Explore or Advertise feed. Claimed ads are available for your sponsored posts.</p>
+                    <p className="text-xs text-(--color-muted) mt-2">Advertisers can claim a slot by clicking "Collaborate with {account.username}" on the Explore or Advertise feed. Claimed ads are available for your sponsored posts.</p>
                   </div>
 
                   <SendAdInviteModal
@@ -1025,15 +1018,15 @@ export default function ConnectAccountsPage() {
 
                   {/* Tier pricing table: tier is based purely on subscriber count */}
                   {ytPricing && (
-                    <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) overflow-hidden">
+                    <div className="overflow-hidden rounded-lg bg-(--color-surface-2)">
                       <div className="flex items-center justify-between px-4 py-3 border-b border-(--color-border)">
                         <div>
-                          <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide">Ad Pricing</p>
-                          <p className="text-[11px] text-(--color-muted) mt-0.5">
+                          <p className="text-sm font-bold text-(--color-white)">Ad pricing</p>
+                          <p className="text-xs text-(--color-muted) mt-0.5">
                             Based on {formatCount(account.followers)} {account.provider === 'youtube' ? 'subscribers' : 'followers'}
                           </p>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${TIER_BADGE[ytPricing.tier] ?? 'bg-zinc-700/60 text-zinc-300'}`}>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${TIER_BADGE[ytPricing.tier] ?? 'bg-surface-3 text-white'}`}>
                           {ytPricing.tier}
                         </span>
                       </div>
@@ -1042,23 +1035,25 @@ export default function ConnectAccountsPage() {
                         <table className="w-full text-xs">
                           <thead>
                             <tr className="border-b border-(--color-border)">
-                              <th className="px-4 py-2 text-left text-[10px] font-bold text-(--color-muted) uppercase">Commitment</th>
-                              <th className="px-4 py-2 text-right text-[10px] font-bold text-(--color-muted) uppercase">Price / month (RWF)</th>
-                              <th className="px-4 py-2 text-right text-[10px] font-bold text-(--color-muted) uppercase">Contract total (RWF)</th>
+                              <th className="px-4 py-2 text-left text-xs font-semibold text-(--color-muted)">Commitment</th>
+                              <th className="px-4 py-2 text-right text-xs font-semibold text-(--color-muted)">Price per month</th>
+                              <th className="px-4 py-2 text-right text-xs font-semibold text-(--color-muted)">Savings</th>
                             </tr>
                           </thead>
                           <tbody>
                             {ytPricing.rows.map(row => (
                               <tr key={row.commitmentMonths} className="border-b border-(--color-border) last:border-0">
-                                <td className="px-4 py-2.5 font-mono text-[11px] text-(--color-muted)">{row.commitmentMonths} month{row.commitmentMonths === 1 ? '' : 's'}</td>
-                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.monthlyPrice.toLocaleString()}</td>
-                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.totalPrice.toLocaleString()}</td>
+                                <td className="px-4 py-2.5 text-sm text-(--color-muted)">{row.commitmentMonths} month{row.commitmentMonths === 1 ? '' : 's'}</td>
+                                <td className="px-4 py-2.5 text-right text-sm font-semibold tabular-nums text-(--color-white)">RWF {row.monthlyPrice.toLocaleString()}</td>
+                                <td className="px-4 py-2.5 text-right text-sm text-(--color-muted)">
+                                  {row.commitmentMonths === 1 ? '—' : `Save ${Math.round((1 - row.monthlyPrice / (ytPricing.rows.find((item) => item.commitmentMonths === 1)?.monthlyPrice ?? row.monthlyPrice)) * 100)}%`}
+                                </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       </div>
-                      <p className="px-4 py-2 text-[10px] text-(--color-muted) border-t border-(--color-border)">
+                      <p className="px-4 py-3 text-xs text-(--color-muted) border-t border-(--color-border)">
                         Squeezeback placement · Creator earns 70% · Yepper takes 30%
                       </p>
                     </div>
@@ -1498,9 +1493,9 @@ export default function ConnectAccountsPage() {
 //               <div className="min-w-0 flex-1">
 //                 <div className="flex items-center gap-2">
 //                   <p className={`text-sm font-bold ${connected ? 'text-emerald-400' : 'text-(--color-white)'}`}>{platform.label}</p>
-//                   {platform.comingSoon && <span className="rounded bg-(--color-surface-3) px-1.5 py-0.5 text-[9px] font-bold uppercase text-(--color-muted)">Coming soon</span>}
+//                   {platform.comingSoon && <span className="rounded bg-(--color-surface-3) px-1.5 py-0.5 text-xs font-bold uppercase text-(--color-muted)">Coming soon</span>}
 //                 </div>
-//                 <p className="text-[11px] text-(--color-muted)">
+//                 <p className="text-xs text-(--color-muted)">
 //                   {connected ? 'View analysis' : platform.comingSoon ? ' ' : socialLocked ? 'Locked for web developer flow' : `Connect ${platform.label}`}
 //                 </p>
 //               </div>
@@ -1605,7 +1600,7 @@ export default function ConnectAccountsPage() {
 //                       <CloudArrowUpIcon className="w-3.5 h-3.5" />
 //                       Post Ad
 //                     </button>
-//                     <button onClick={() => setDisconnectingProvider(account.provider)} className="text-[10px] font-bold text-red-500/70 hover:text-red-500 uppercase tracking-widest">
+//                     <button onClick={() => setDisconnectingProvider(account.provider)} className="text-xs font-bold text-red-500/70 hover:text-red-500 uppercase tracking-widest">
 //                       Disconnect
 //                     </button>
 //                   </div>
@@ -1613,23 +1608,23 @@ export default function ConnectAccountsPage() {
 //                 {/* Stats grid */}
 //               <div className="grid grid-cols-2 sm:grid-cols-5 border-b border-(--color-border)">
 //                 <div className="p-5 border-r border-(--color-border)">
-//                   <span className="text-[10px] font-bold text-(--color-muted) uppercase">Subscribers</span>
+//                   <span className="text-xs font-bold text-(--color-muted) uppercase">Subscribers</span>
 //                   <p className="text-xl font-bold text-(--color-white)">{formatCount(account.followers)}</p>
 //                 </div>
 //                 <div className="p-5 border-r border-(--color-border)">
-//                   <span className="text-[10px] font-bold text-(--color-muted) uppercase">Total Views</span>
+//                   <span className="text-xs font-bold text-(--color-muted) uppercase">Total Views</span>
 //                   <p className="text-xl font-bold text-(--color-white)">{formatCount(account.analysis?.total_views)}</p>
 //                 </div>
 //                 <div className="p-5 border-r border-(--color-border)">
-//                   <span className="text-[10px] font-bold text-(--color-muted) uppercase">Total Posts</span>
+//                   <span className="text-xs font-bold text-(--color-muted) uppercase">Total Posts</span>
 //                   <p className="text-xl font-bold text-(--color-white)">{formatCount((account.analysis as any)?.total_posts ?? 0)}</p>
 //                 </div>
 //                 <div className="p-5 border-r border-(--color-border)">
-//                   <span className="text-[10px] font-bold text-(--color-muted) uppercase">Est. Views/Post</span>
+//                   <span className="text-xs font-bold text-(--color-muted) uppercase">Est. Views/Post</span>
 //                   <p className="text-xl font-bold text-(--color-white)">{formatCount(estimateViewsPerPost(account))}</p>
 //                 </div>
 //                 <div className="p-5">
-//                   <span className="text-[10px] font-bold text-(--color-muted) uppercase">Yepper Ads</span>
+//                   <span className="text-xs font-bold text-(--color-muted) uppercase">Yepper Ads</span>
 //                   <p className="text-xl font-bold text-emerald-400">{adPostCounts[account.provider] ?? 0}</p>
 //                 </div>
 //               </div>
@@ -1639,8 +1634,8 @@ export default function ConnectAccountsPage() {
 //                 <div className="p-5 space-y-3">
 //                   {/* Ad spaces: advertisers claim these via "Collaborate with you" on Explore/Advertise */}
 //                   <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) p-4">
-//                     <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-2">Ad Type</p>
-//                     <p className="text-[10px] text-(--color-muted) mb-2">Pick one format for your channel: advertisers can only choose a size, not the type.</p>
+//                     <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide mb-2">Ad Type</p>
+//                     <p className="text-xs text-(--color-muted) mb-2">Pick one format for your channel: advertisers can only choose a size, not the type.</p>
 //                     <div className="space-y-1.5 mb-4">
 //                       {adFormatCatalog.map((t) => (
 //                         <label key={t.type} className="flex items-start gap-2 text-xs text-(--color-white) cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface-1) p-2 hover:bg-(--color-surface-3)">
@@ -1654,17 +1649,17 @@ export default function ConnectAccountsPage() {
 //                           />
 //                           <span>
 //                             <span className="font-semibold">{t.label}</span>
-//                             <span className="block text-[10px] text-(--color-muted) mt-0.5">{t.description}</span>
+//                             <span className="block text-xs text-(--color-muted) mt-0.5">{t.description}</span>
 //                           </span>
 //                         </label>
 //                       ))}
 //                     </div>
 
 //                     <div className="flex items-center justify-between mb-2">
-//                       <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide">Ad Spaces</p>
+//                       <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide">Ad Spaces</p>
 //                       <button
 //                         onClick={() => setInviteModalOpen(true)}
-//                         className="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors"
+//                         className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors"
 //                       >
 //                         Send Ad Invite
 //                       </button>
@@ -1678,14 +1673,14 @@ export default function ConnectAccountsPage() {
 //                         {adSpaces.map((slot) => (
 //                           <div key={slot.slotType} className="flex items-center justify-between text-xs">
 //                             <span className="text-(--color-white)">{slot.label}</span>
-//                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${slot.status === 'claimed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-(--color-surface-3) text-(--color-muted)'}`}>
+//                             <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase ${slot.status === 'claimed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-(--color-surface-3) text-(--color-muted)'}`}>
 //                               {slot.status === 'claimed' ? 'Claimed' : 'Open'}
 //                             </span>
 //                           </div>
 //                         ))}
 //                       </div>
 //                     )}
-//                     <p className="text-[10px] text-(--color-muted) mt-2">Advertisers claim a slot by clicking "Collaborate with {account.username}" on the Explore or Advertise feed; once claimed, their ad is offered automatically next time you hit Post Ad.</p>
+//                     <p className="text-xs text-(--color-muted) mt-2">Advertisers claim a slot by clicking "Collaborate with {account.username}" on the Explore or Advertise feed; once claimed, their ad is offered automatically next time you hit Post Ad.</p>
 //                   </div>
 
 //                   <SendAdInviteModal
@@ -1699,12 +1694,12 @@ export default function ConnectAccountsPage() {
 //                     <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) overflow-hidden">
 //                       <div className="flex items-center justify-between px-4 py-3 border-b border-(--color-border)">
 //                         <div>
-//                           <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide">Ad Pricing</p>
-//                           <p className="text-[11px] text-(--color-muted) mt-0.5">
+//                           <p className="text-xs font-bold text-(--color-muted) uppercase tracking-wide">Ad Pricing</p>
+//                           <p className="text-xs text-(--color-muted) mt-0.5">
 //                             Based on {formatCount(account.followers)} subscribers
 //                           </p>
 //                         </div>
-//                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${TIER_BADGE[ytPricing.tier] ?? 'bg-zinc-700/60 text-zinc-300'}`}>
+//                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${TIER_BADGE[ytPricing.tier] ?? 'bg-zinc-700/60 text-zinc-300'}`}>
 //                           {ytPricing.tier}
 //                         </span>
 //                       </div>
@@ -1713,11 +1708,11 @@ export default function ConnectAccountsPage() {
 //                         <table className="w-full text-xs">
 //                           <thead>
 //                             <tr className="border-b border-(--color-border)">
-//                               <th className="px-4 py-2 text-left text-[10px] font-bold text-(--color-muted) uppercase">Duration</th>
-//                               <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'corner' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
+//                               <th className="px-4 py-2 text-left text-xs font-bold text-(--color-muted) uppercase">Duration</th>
+//                               <th className={`px-4 py-2 text-right text-xs font-bold uppercase ${adType === 'corner' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
 //                                 Squeezeback
 //                               </th>
-//                               <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'lbar' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
+//                               <th className={`px-4 py-2 text-right text-xs font-bold uppercase ${adType === 'lbar' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
 //                                 Monthly contract total
 //                               </th>
 //                             </tr>
@@ -1725,7 +1720,7 @@ export default function ConnectAccountsPage() {
 //                           <tbody>
 //                             {ytPricing.rows.map(row => (
 //                               <tr key={row.duration} className="border-b border-(--color-border) last:border-0">
-//                                 <td className="px-4 py-2.5 font-mono text-[11px] text-(--color-muted)">{row.duration}</td>
+//                                 <td className="px-4 py-2.5 font-mono text-xs text-(--color-muted)">{row.duration}</td>
 //                                 <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.corner.toLocaleString()}</td>
 //                                 <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.lbar.toLocaleString()}</td>
 //                               </tr>
@@ -1733,7 +1728,7 @@ export default function ConnectAccountsPage() {
 //                           </tbody>
 //                         </table>
 //                       </div>
-//                       <p className="px-4 py-2 text-[10px] text-(--color-muted) border-t border-(--color-border)">
+//                       <p className="px-4 py-2 text-xs text-(--color-muted) border-t border-(--color-border)">
 //                         Creator earns 70% · Yepper takes 30% · All prices in RWF · Advertisers pay whichever column matches your chosen ad format
 //                       </p>
 //                     </div>

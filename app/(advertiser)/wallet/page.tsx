@@ -103,7 +103,7 @@ export default function WalletPage() {
       });
       await fetchWallet();
     } catch {
-      setError('Failed to cancel withdrawal request.');
+      setError("We couldn't cancel the withdrawal. Try again or refresh the wallet.");
     } finally {
       setCancelling(false);
     }
@@ -130,6 +130,7 @@ export default function WalletPage() {
   const currency = wallet?.currency ?? 'RWF';
   const balance  = wallet?.balance  ?? 0;
   const canWithdraw = Boolean(wallet?.canWithdraw) && balance > 0 && !pendingWithdrawal;
+  const retryCancellation = error.startsWith("We couldn't cancel");
 
   return (
     <div>
@@ -140,30 +141,39 @@ export default function WalletPage() {
         align="left"
         action={
           <button
-            onClick={fetchWallet}
+            onClick={retryCancellation ? cancelPendingWithdrawal : fetchWallet}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] text-sm font-medium text-[color:var(--color-white)] disabled:opacity-50 shrink-0"
+            className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[var(--yp-divider)] bg-surface-2 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] disabled:opacity-50"
           >
             <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {retryCancellation ? 'Try again' : 'Refresh'}
           </button>
         }
       />
 
       {error && (
-        <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">{error}</div>
+        <div role="alert" className="mb-6 flex items-center justify-between gap-4 rounded-lg bg-surface-2 px-4 py-3 text-sm text-error">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={fetchWallet}
+            className="shrink-0 font-semibold text-white underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+          >
+            Refresh
+          </button>
+        </div>
       )}
 
       {pendingWithdrawal && (
-        <div className="mb-6 flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
-          <p className="text-sm text-amber-300">
+        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg bg-surface-2 px-4 py-3">
+          <p className="text-sm text-warning">
             Withdrawal of <span className="font-semibold">{fmt(pendingWithdrawal.amount)} {currency}</span> pending since{' '}
             {new Date(pendingWithdrawal.createdAt).toLocaleString()}, awaiting admin review.
           </p>
           <button
             onClick={cancelPendingWithdrawal}
             disabled={cancelling}
-            className="ml-4 shrink-0 text-xs font-semibold text-amber-300 hover:text-amber-200 underline disabled:opacity-50"
+            className="ml-4 shrink-0 text-sm font-semibold text-warning underline underline-offset-2 transition-opacity duration-150 hover:opacity-80 disabled:opacity-50"
           >
             {cancelling ? 'Cancelling…' : 'Cancel'}
           </button>
@@ -171,18 +181,18 @@ export default function WalletPage() {
       )}
 
       {/* Balance card */}
-      <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-1)] p-8 mb-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)]">
-            <BanknotesIcon className="h-6 w-6 text-emerald-400" />
+      <div className="mb-6 rounded-lg bg-surface-2 p-5 sm:p-8">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-surface-3">
+            <BanknotesIcon className="h-6 w-6 text-muted" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-[color:var(--color-muted)] uppercase tracking-wide">Available Balance</p>
+            <p className="text-sm font-medium text-muted">Available balance</p>
             {loading ? (
-              <div className="mt-1 h-8 w-36 rounded-lg bg-[color:var(--color-surface-2)] animate-pulse" />
+              <div className="mt-2 h-8 w-36 animate-pulse rounded-lg bg-surface-3" aria-label="Loading balance" />
             ) : (
-              <p className="text-3xl font-bold text-[color:var(--color-white)]">
-                {fmt(balance)} <span className="text-lg font-medium text-[color:var(--color-muted)]">{currency}</span>
+              <p className="mt-1 text-3xl font-bold tabular-nums text-white">
+                {fmt(balance)} <span className="text-lg font-medium text-muted">{currency}</span>
               </p>
             )}
           </div>
@@ -191,7 +201,7 @@ export default function WalletPage() {
         <button
           onClick={() => setWithdrawOpen(true)}
           disabled={!canWithdraw}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-background text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--yp-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)] disabled:cursor-not-allowed disabled:opacity-40"
           title={
             pendingWithdrawal
               ? 'You already have a pending withdrawal request'
@@ -203,43 +213,43 @@ export default function WalletPage() {
           <ArrowUpTrayIcon className="w-4 h-4" />
           Withdraw
           {withdrawCountdown && (
-            <span className="ml-1 text-[10px] font-semibold bg-black/10 px-1.5 py-0.5 rounded">{withdrawCountdown}</span>
+            <span className="ml-1 rounded-full bg-black/15 px-2 py-1 text-xs font-semibold">{withdrawCountdown}</span>
           )}
         </button>
       </div>
 
       {/* Transactions */}
-      <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-1)] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[color:var(--color-border)]">
-          <h2 className="text-sm font-bold text-[color:var(--color-white)]">Recent Transactions</h2>
+      <div className="overflow-hidden rounded-lg bg-surface-2">
+        <div className="border-b border-[var(--yp-divider)] px-4 py-4 sm:px-6">
+          <h2 className="text-lg font-bold text-white">Recent transactions</h2>
         </div>
 
         {loading ? (
-          <div className="divide-y divide-[color:var(--color-border)]">
+          <div className="divide-y divide-[var(--yp-divider)]">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center justify-between px-6 py-4">
-                <div className="h-4 w-32 rounded bg-[color:var(--color-surface-2)] animate-pulse" />
-                <div className="h-4 w-20 rounded bg-[color:var(--color-surface-2)] animate-pulse" />
+              <div key={i} className="flex items-center justify-between px-4 py-4 sm:px-6">
+                <div className="h-4 w-32 animate-pulse rounded bg-surface-3" />
+                <div className="h-4 w-20 animate-pulse rounded bg-surface-3" />
               </div>
             ))}
           </div>
         ) : txns.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <BanknotesIcon className="w-10 h-10 text-[color:var(--color-muted)] opacity-30 mx-auto mb-3" />
-            <p className="text-sm text-[color:var(--color-muted)]">No transactions yet.</p>
-            <p className="text-xs text-[color:var(--color-muted)] mt-1 opacity-60">Earnings from ads and campaigns will appear here.</p>
+            <BanknotesIcon className="mx-auto mb-3 h-10 w-10 text-muted" />
+            <p className="text-sm text-muted">No transactions yet.</p>
+            <p className="mt-1 text-sm text-muted">Earnings from ads and campaigns will appear here.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[color:var(--color-border)]">
+          <div className="divide-y divide-[var(--yp-divider)]">
             {txns.map((tx) => (
-              <div key={tx.id} className="flex items-center justify-between px-6 py-4">
+              <div key={tx.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
                 <div>
-                  <p className="text-sm font-medium text-[color:var(--color-white)]">
+                  <p className="text-sm font-medium text-white">
                     {tx.note ?? (tx.direction === 'in' ? 'Earnings' : 'Withdrawal')}
                   </p>
-                  <p className="text-xs text-[color:var(--color-muted)] mt-0.5">{relativeTime(tx.created_at)}</p>
+                  <p className="mt-1 text-sm text-muted">{relativeTime(tx.created_at)}</p>
                 </div>
-                <span className={`text-sm font-bold ${tx.direction === 'in' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`shrink-0 text-sm font-bold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-white'}`}>
                   {tx.direction === 'in' ? '+' : '-'}{fmt(tx.amount)} {currency}
                 </span>
               </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { FireIcon } from '@heroicons/react/24/solid';
+import { FireIcon } from "@/app/_components/shared/flaticon-icons";
 import type { HotDeal, PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
 import HotDealsSection from '@/app/_components/home/HotDealsSection';
 import PageHeader from '@/app/_components/dashboard/PageHeader';

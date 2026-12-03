@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft, AlertTriangle, Loader,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 import api, { websiteAPI } from '@/app/_lib/adsense-api';
 import CategoryCard from '@/app/_components/shared/CategoryCard';

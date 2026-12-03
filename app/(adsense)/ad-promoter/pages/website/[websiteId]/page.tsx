@@ -17,7 +17,7 @@ import {
     Activity,
     Radio,
     CheckCircle,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { MasterIntegration } from '../../../_components/codeDisplay';
 import WebsitePagesPanel from '../../../_components/WebsitePagesPanel';
 import AddNewCategory from '../../../_components/AddNewCategory';
@@ -627,7 +627,7 @@ export default WebsiteDetails;
 //     Activity,
 //     Radio,
 //     CheckCircle,
-// } from 'lucide-react';
+// } from "@/app/_components/shared/flaticon-icons";
 // import { MasterIntegration } from '../../../_components/codeDisplay';
 // import WebsitePagesPanel from '../../../_components/WebsitePagesPanel';
 // import AddNewCategory from '../../../_components/AddNewCategory';

@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   Eye,
   Wallet,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { Button, Text, Heading, Container, Badge } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 

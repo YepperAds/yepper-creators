@@ -6,7 +6,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { ArrowLeft, Building2, Tag, MapPin, FileText, X } from 'lucide-react';
+import { ArrowLeft, Building2, Tag, MapPin, FileText, X } from "@/app/_components/shared/flaticon-icons";
 import { Container, Badge, Input, Button, TextArea } from '@/app/(adsense)/components/components';
 import api from '@/app/_lib/adsense-api';
 import CategoryCard from '@/app/_components/shared/CategoryCard';

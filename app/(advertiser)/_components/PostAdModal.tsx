@@ -7,7 +7,7 @@ import {
   CloudArrowUpIcon,
   FilmIcon,
   XMarkIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import { getToken } from '@/app/(adsense)/utils/token';
 import TikTokSponsoredPosts from './TikTokSponsoredPosts';
 
@@ -1075,7 +1075,7 @@ export default function PostAdModal({
 //   CloudArrowUpIcon,
 //   FilmIcon,
 //   XMarkIcon,
-// } from '@heroicons/react/24/outline';
+// } from "@/app/_components/shared/flaticon-icons";
 // import { getToken } from '@/app/(adsense)/utils/token';
 
 // // Video uploads go straight to the Render backend, bypassing the Next.js API

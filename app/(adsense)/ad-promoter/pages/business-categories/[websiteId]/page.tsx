@@ -5,7 +5,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 // BusinessCategorySelection.js - Modified version
 import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { ArrowLeft, Building2, Loader } from 'lucide-react';
+import { ArrowLeft, Building2, Loader } from "@/app/_components/shared/flaticon-icons";
 import { Button, Grid, Badge, Container } from '@/app/(adsense)/components/components';
 import api from '@/app/_lib/adsense-api';
 import CategoryCard from '@/app/_components/shared/CategoryCard';

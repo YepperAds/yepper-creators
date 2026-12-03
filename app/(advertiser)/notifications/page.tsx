@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, BASE_URL } from '../../_lib/api';
 import PageHeader from '@/app/_components/dashboard/PageHeader';
+import { BellIcon, CheckIcon, TrashIcon } from '@/app/_components/shared/flaticon-icons';
 
 interface Notification {
   id: string;
@@ -113,7 +114,7 @@ export default function NotificationsPage({ onBack }: { onBack?: () => void } = 
         {!loading && notifications.length === 0 && (
           <div className="flex flex-col items-center gap-4 py-16">
             <div className="w-24 h-24 rounded-full bg-(--color-surface-2) flex items-center justify-center">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22c1.1046 0 2-.8954 2-2H10c0 1.1046.8954 2 2 2z" fill="#9CA3AF"/><path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" fill="#9CA3AF"/></svg>
+              <BellIcon className="h-9 w-9 text-(--color-muted)" />
             </div>
             <div className="text-sm text-(--color-muted)">You're all caught up. No notifications yet.</div>
           </div>
@@ -149,11 +150,11 @@ export default function NotificationsPage({ onBack }: { onBack?: () => void } = 
               <div className="flex items-center gap-1 rounded-lg bg-(--color-surface-2) p-1 shrink-0">
                 {!n.is_read && (
                   <button onClick={() => markRead(n.id)} title="Mark read" className="w-8 h-8 rounded-md flex items-center justify-center text-(--color-muted) hover:text-(--color-white) hover:bg-(--color-surface-3) transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.704 5.29a1 1 0 010 1.415l-7.5 7.5a1 1 0 01-1.415 0l-3.5-3.5a1 1 0 111.415-1.414L8.5 12.086l6.79-6.795a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                    <CheckIcon className="h-4 w-4" />
                   </button>
                 )}
                 <button onClick={() => deleteNotification(n.id)} title="Delete" className="w-8 h-8 rounded-md flex items-center justify-center text-(--color-muted) hover:text-red-500 hover:bg-(--color-surface-3) transition-colors">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H3a1 1 0 100 2h14a1 1 0 100-2h-2V3a1 1 0 00-1-1H6zm2 6a1 1 0 00-2 0v6a1 1 0 102 0V8zm4 0a1 1 0 10-2 0v6a1 1 0 102 0V8z" clipRule="evenodd"/></svg>
+                  <TrashIcon className="h-4 w-4" />
                 </button>
               </div>
             </article>

@@ -5,7 +5,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 // AvailableAdsForWebOwners.js - Page for web owners to find rejected/available ads
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { Search, Eye, Plus, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Search, Eye, Plus, Clock, CheckCircle, XCircle } from "@/app/_components/shared/flaticon-icons";
 import api from '@/app/_lib/adsense-api';
 
 

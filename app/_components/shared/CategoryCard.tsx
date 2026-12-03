@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { CheckIcon } from '@heroicons/react/24/solid';
+import { CheckIcon } from "@/app/_components/shared/flaticon-icons";
 import { getBusinessCategory } from '@/app/_lib/business-categories';
 
 // Renders a business category as a real photo (see /public/category-photos):

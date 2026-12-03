@@ -3,7 +3,7 @@
 import VideoEmbed from '@/app/_components/home/VideoEmbed';
 import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import type { PublicCreator } from '@/app/_lib/public-home';
-import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
+import { ArrowUpRightIcon } from "@/app/_components/shared/flaticon-icons";
 
 function formatCount(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;

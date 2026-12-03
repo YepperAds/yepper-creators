@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightIcon, PlayIcon } from '@heroicons/react/24/solid';
+import { ArrowRightIcon, PlayIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicCreator } from '@/app/_lib/public-home';
 
 function startCreatorBooking(creator: PublicCreator) {

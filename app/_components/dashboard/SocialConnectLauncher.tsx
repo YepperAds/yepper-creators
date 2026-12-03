@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRightIcon, CheckIcon, DollarSign, Link2Icon, XIcon } from 'lucide-react';
+import { ArrowRightIcon, CheckIcon, DollarSign, Link2Icon, XIcon } from "@/app/_components/shared/flaticon-icons";
+import { FlaticonIcon } from '@/app/_components/shared/flaticon-icons';
 
 const SOCIALS = [
-  { name: 'YouTube', src: '/socials-icon/youtube-icon.png' },
-  { name: 'TikTok', src: '/socials-icon/tiktok-icon.png' },
+  { name: 'YouTube', icon: 'YouTube' },
+  { name: 'TikTok', icon: 'TikTok' },
 ];
 
 const SOCIAL_POSITIONS = [
@@ -89,8 +90,7 @@ export default function SocialConnectLauncher() {
         <span className="flex -space-x-2" aria-hidden="true">
           {SOCIALS.map((social) => (
             <span key={social.name} className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-[#171717] bg-white sm:h-8 sm:w-8">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={social.src} alt="" className="h-full w-full object-cover" />
+              <FlaticonIcon name={social.icon} aria-hidden="true" className="text-sm text-black" />
             </span>
           ))}
         </span>
@@ -147,8 +147,7 @@ export default function SocialConnectLauncher() {
                     }}
                     className={`absolute ${position.className} flex h-10 w-10 items-center justify-center overflow-visible rounded-full border border-white/10 bg-white shadow-lg shadow-black/30 ${isSending ? 'ring-2 ring-coral/70 ring-offset-2 ring-offset-[#111]' : ''}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={social.src} alt={social.name} className="h-full w-full rounded-full object-cover" />
+                    <FlaticonIcon name={social.icon} aria-label={social.name} className="text-base text-black" />
                     {isConnected && (
                       <motion.span
                         initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}

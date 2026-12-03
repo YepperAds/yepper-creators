@@ -18,7 +18,7 @@ import {
   Cog6ToothIcon as OutlineSettings,
   Bars3Icon,
   ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import {
   HomeIcon as SolidHome,
   FireIcon as SolidFire,
@@ -29,7 +29,7 @@ import {
   MegaphoneIcon as SolidMegaphone,
   GlobeAltIcon as SolidGlobe,
   FilmIcon as SolidFilm,
-} from '@heroicons/react/24/solid';
+} from "@/app/_components/shared/flaticon-icons";
 import SidebarToggleIcon from './SidebarToggleIcon';
 
 const NAV_ITEMS = [

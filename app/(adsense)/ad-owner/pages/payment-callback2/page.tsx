@@ -5,7 +5,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Text, Heading, Container } from '@/app/(adsense)/components/components';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical } from "@/app/_components/shared/flaticon-icons";
 import api from '@/app/_lib/adsense-api';
 
 function PaymentCallback2Content() {

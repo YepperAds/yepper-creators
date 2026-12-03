@@ -16,7 +16,7 @@ import {
   BanknotesIcon as OutlineBanknotes,
   FireIcon as OutlineFire,
   FilmIcon as OutlineFilm,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 
 import {
   GlobeAltIcon as SolidGlobe,
@@ -31,10 +31,11 @@ import {
   BanknotesIcon as SolidBanknotes,
   FireIcon as SolidFire,
   FilmIcon as SolidFilm,
-} from '@heroicons/react/24/solid';
+} from "@/app/_components/shared/flaticon-icons";
 
 import { api, AUTH_ENDPOINTS, BASE_URL } from '@/app/_lib/api';
 import { useState, useEffect } from 'react';
+import { FlaticonIcon } from '@/app/_components/shared/flaticon-icons';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -284,9 +285,7 @@ export default function Sidebar() {
                               {(subItem as any).divider && <div className="h-px bg-(--color-border) my-2 opacity-50" />}
                               <div className="px-4 py-1.5 flex items-center gap-1.5 text-[10px] font-bold text-(--color-muted) uppercase tracking-wider">
                                 {subItem.label === 'Tutorials' && (
-                                  <svg className="w-4 h-4 text-[#FF0000]" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.498 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.377.55 9.377.55s7.505 0 9.377-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                  </svg>
+                                  <FlaticonIcon name="YouTube" className="h-4 w-4 text-(--color-muted)" />
                                 )}
                                 {subItem.label}
                               </div>

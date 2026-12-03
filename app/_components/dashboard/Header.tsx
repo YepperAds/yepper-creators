@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FilmIcon, UserIcon } from '@heroicons/react/24/outline';
+import { FilmIcon, UserIcon } from "@/app/_components/shared/flaticon-icons";
 
 // Just the account avatar, top-right. The logo now lives in the sidebar
 // (LeftRail), so this no longer needs to be a full-width bar.

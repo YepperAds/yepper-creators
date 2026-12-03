@@ -20,7 +20,7 @@ import {
     PieChart,
     Maximize,
     Search
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { Button, Grid, Input, TextArea, Badge, Container } from '@/app/(adsense)/components/components';
 import PricingTiers from '../../../_components/PricingTiers';
 import CategoryInfoModal from '../../../_components/CategoryInfoModal';

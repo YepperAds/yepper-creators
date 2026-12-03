@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChatBubbleLeftRightIcon, CheckCircleIcon, ExclamationCircleIcon, PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { ChatBubbleLeftRightIcon, CheckCircleIcon, ExclamationCircleIcon, PaperAirplaneIcon, XMarkIcon } from "@/app/_components/shared/flaticon-icons";
 
 type Settings = { phoneNumber: string; enabled: boolean };
 type Props = {

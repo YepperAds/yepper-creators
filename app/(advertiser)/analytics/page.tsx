@@ -9,7 +9,7 @@ import {
   EyeIcon,
   CursorArrowRaysIcon,
   MegaphoneIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import PanelHeader from '@/app/_components/dashboard/PanelHeader';
 
 interface WebsiteSelection {

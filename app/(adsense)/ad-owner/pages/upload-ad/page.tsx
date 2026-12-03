@@ -5,7 +5,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 // UploadAdForWeb.js
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Cloud, FileText, ArrowLeft, Upload, Loader } from 'lucide-react';
+import { Cloud, FileText, ArrowLeft, Upload, Loader } from "@/app/_components/shared/flaticon-icons";
 import { Button, Alert, Container, Badge } from '@/app/(adsense)/components/components';
 import api from '@/app/_lib/adsense-api';
 

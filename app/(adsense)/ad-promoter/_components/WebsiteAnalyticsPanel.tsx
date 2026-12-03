@@ -13,7 +13,7 @@ import {
   Smartphone,
   Tablet,
   Gift,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import api from '@/app/_lib/adsense-api';
 import { buildDailySeries } from '@/app/_lib/daily-series';
 import AudienceMap from './AudienceMap';

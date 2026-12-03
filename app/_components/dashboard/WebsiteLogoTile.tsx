@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { GlobeAltIcon } from '@heroicons/react/24/solid';
+import { GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicWebsite } from '@/app/_lib/public-home';
 import TierBadge from '@/app/_components/shared/TierBadge';
 

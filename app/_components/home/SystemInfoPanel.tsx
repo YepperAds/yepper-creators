@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRightIcon, BuildingStorefrontIcon, MegaphoneIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, BuildingStorefrontIcon, MegaphoneIcon, ShieldCheckIcon } from "@/app/_components/shared/flaticon-icons";
 import Reveal from '@/app/_components/shared/Reveal';
 
 const AUDIENCES = [

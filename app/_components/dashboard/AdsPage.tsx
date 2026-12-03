@@ -15,7 +15,7 @@ import {
   GlobeAltIcon,
   MapPinIcon,
   XMarkIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import PageHeader from './PageHeader';
 import AudienceMap from '@/app/(adsense)/ad-promoter/_components/AudienceMap';
 import DailyBarChart from '@/app/(adsense)/ad-promoter/_components/DailyBarChart';

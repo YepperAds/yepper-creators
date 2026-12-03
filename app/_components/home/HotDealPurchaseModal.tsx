@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { GlobeAltIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { FlaticonIcon, GlobeAltIcon, XMarkIcon } from "@/app/_components/shared/flaticon-icons";
 import type { HotDeal } from '@/app/_lib/public-home';
 import { getToken } from '@/app/(adsense)/utils/token';
 
@@ -14,22 +14,8 @@ const primaryButtonClass =
   'h-12 w-full rounded-lg bg-[var(--yp-accent)] px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)] disabled:cursor-not-allowed disabled:opacity-45';
 
 function PlatformLogo({ platform }: { platform: HotDeal['items'][number]['itemType'] }) {
-  if (platform === 'youtube') {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 18" className="h-5 w-6 shrink-0">
-        <rect x="1" y="1" width="22" height="16" rx="5" fill="#ff0000" />
-        <path d="M10 5.2 16 9l-6 3.8z" fill="#fff" />
-      </svg>
-    );
-  }
-  if (platform === 'tiktok') {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
-        <path d="M14 2h3.2c.2 2.2 1.4 4.1 3.8 4.8v3.4a9.3 9.3 0 0 1-3.8-1.3v6.2a6.1 6.1 0 1 1-6.1-6.1c.5 0 1 0 1.4.2v3.6a2.7 2.7 0 1 0 1.5 2.4z" fill="#111" />
-        <path d="M13.2 3.5h2.1c.4 2.4 1.6 4.1 3.8 5v1.7a9.3 9.3 0 0 1-3.8-1.3v6.2a6.1 6.1 0 0 1-6.1 6.1 5.8 5.8 0 0 1-2.8-.7 6.2 6.2 0 0 0 8.3-5.8V8.5a8.6 8.6 0 0 0 3.7 1.4V8.2c-2.8-.8-4.6-2.7-5.2-5.6z" fill="#25f4ee" opacity=".8" />
-      </svg>
-    );
-  }
+  if (platform === 'youtube') return <FlaticonIcon name="YouTube" aria-hidden="true" className="h-5 w-6 shrink-0" />;
+  if (platform === 'tiktok') return <FlaticonIcon name="TikTok" aria-hidden="true" className="h-5 w-5 shrink-0" />;
   return <GlobeAltIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-subtle" />;
 }
 

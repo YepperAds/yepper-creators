@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { ReactNode } from 'react';
-import { Loader2, LucideIcon } from 'lucide-react';
+import { Loader2, LucideIcon } from "@/app/_components/shared/flaticon-icons";
 import Loading from './LoadingSpinner';
 
 interface ButtonProps {

@@ -4,7 +4,7 @@
 // pendingWebAds.js
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowLeft, Loader } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Loader } from "@/app/_components/shared/flaticon-icons";
 import { useSession } from '@/app/_hooks/useSession';
 import { Button, Grid, Badge, Container } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';

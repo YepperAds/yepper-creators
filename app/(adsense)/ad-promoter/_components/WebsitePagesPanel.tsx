@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import { Plus, X, ChevronDown, ChevronRight, FileText } from 'lucide-react';
+import { Plus, X, ChevronDown, ChevronRight, FileText } from "@/app/_components/shared/flaticon-icons";
 import { websiteAPI } from '@/app/_lib/adsense-api';
 
 // Registers the real pages/URLs of a site (label + path, e.g. "Home" → "/",

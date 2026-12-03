@@ -7,7 +7,7 @@ import {
   MagnifyingGlassIcon,
   Squares2X2Icon,
   ChevronDownIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 
 export default function TopNav() {
   const [user, setUser] = useState<User | null>(null);

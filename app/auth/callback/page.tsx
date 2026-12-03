@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse } from '@/app/_types/auth';
+import { XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 
 // ─────────────────────────────────────────────────────────────
 // Google OAuth callback page
@@ -60,11 +61,7 @@ function CallbackContent() {
         <>
           <div className="w-10 h-10 rounded-full flex items-center justify-center"
             style={{ background: '#1A0A0A', border: '1px solid #E8472B33' }}>
-            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5"
-              stroke="#E8472B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <XMarkIcon className="h-5 w-5 text-[#E8472B]" />
           </div>
           <p className="text-sm" style={{ color: '#E8472B' }}>{error}</p>
           <p className="text-xs" style={{ color: '#444' }}>Redirecting to sign in…</p>

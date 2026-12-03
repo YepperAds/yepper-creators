@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from "@/app/_components/shared/flaticon-icons";
 
 const PauseContainer = () => {
   const features = [

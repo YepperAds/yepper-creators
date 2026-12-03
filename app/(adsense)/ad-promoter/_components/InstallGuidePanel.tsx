@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import { X, Copy, Check, BookOpen, Folder, FileCode2, ChevronRight } from 'lucide-react';
+import { X, Copy, Check, BookOpen, Folder, FileCode2, ChevronRight } from "@/app/_components/shared/flaticon-icons";
 
 // A right-side drawer (not a full page, not a centered popup) so the ad
 // space list stays visible right next to it — the owner asked for this

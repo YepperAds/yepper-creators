@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Image from 'next/image';
-import { ArrowRightIcon, GlobeAltIcon, PlayIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, GlobeAltIcon, PlayIcon, CheckCircleIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
 
 function startCollaborate(id: string) {

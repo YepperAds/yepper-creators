@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@flaticon/flaticon-uicons/css/regular/rounded.css";
+@import "@flaticon/flaticon-uicons/css/brands/all.css";
 @import "./styles/tokens.css";
 
 /* Marketing site palette: fixed, literal values on purpose. The public

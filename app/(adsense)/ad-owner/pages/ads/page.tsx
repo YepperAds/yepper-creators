@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Plus, ArrowLeft } from 'lucide-react';
+import { Search, Plus, ArrowLeft } from "@/app/_components/shared/flaticon-icons";
 import { useSession } from '@/app/_hooks/useSession';
 import { Button, Grid, Badge, Container } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';

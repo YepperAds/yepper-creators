@@ -11,7 +11,7 @@ import {
   ExclamationCircleIcon,
   ArrowPathIcon,
   CameraIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import PanelHeader from '@/app/_components/dashboard/PanelHeader';
 
 export default function ProfilePage() {

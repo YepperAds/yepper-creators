@@ -5,7 +5,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 // WebsiteCreation.js - Modified version
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { Upload, ArrowLeft, AlertTriangle } from "@/app/_components/shared/flaticon-icons";
 import { Button, Input, Alert, Container, Badge } from '@/app/(adsense)/components/components';
 import api from '@/app/_lib/adsense-api';
 

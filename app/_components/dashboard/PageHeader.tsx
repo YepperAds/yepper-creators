@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon } from "@/app/_components/shared/flaticon-icons";
 
 // Quiet, centered page label, not a bold title block, just enough to
 // orient you. `shrink-0` so it never compresses when the scrollable body

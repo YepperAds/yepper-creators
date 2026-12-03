@@ -13,7 +13,7 @@ import {
   MapPinIcon,
   UsersIcon,
   XMarkIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import PlatformCreatorCard from '@/app/_components/dashboard/PlatformCreatorCard';
 import type { PublicCreator } from '@/app/_lib/public-home';
 import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';

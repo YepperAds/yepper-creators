@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon } from "@/app/_components/shared/flaticon-icons";
 import AdvertiseBrowser from './AdvertiseBrowser';
 import HomeExplore from './HomeExplore';
 import AdsPage from './AdsPage';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { EnvelopeIcon, ExclamationTriangleIcon, XMarkIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, ExclamationTriangleIcon, XMarkIcon, CheckCircleIcon } from "@/app/_components/shared/flaticon-icons";
 
 // Lets a creator email one specific person a direct link into claiming an ad
 // slot on their own channel: clicking it (see sendAdSpaceInvite in

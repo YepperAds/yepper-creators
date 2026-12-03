@@ -10,7 +10,7 @@ import {
   Search,
   Download,
   History
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { Button, Grid, Container, Badge } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 import api from '@/app/_lib/adsense-api';

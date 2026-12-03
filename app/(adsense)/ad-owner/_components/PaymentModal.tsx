@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from "@/app/_components/shared/flaticon-icons";
 import { useSession } from '@/app/_hooks/useSession';
 import { Button, Input, Alert, Heading, Text } from '@/app/(adsense)/components/components';
 import api from '@/app/_lib/adsense-api';

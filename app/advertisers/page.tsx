@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRightIcon, GlobeAltIcon, PlayCircleIcon, UserGroupIcon, CheckCircleIcon, SparklesIcon, CurrencyDollarIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, GlobeAltIcon, PlayCircleIcon, UserGroupIcon, CheckCircleIcon, SparklesIcon, CurrencyDollarIcon } from "@/app/_components/shared/flaticon-icons";
 import MarketingPageLayout from '@/app/_components/home/MarketingPageLayout';
 import MarketingPageHero from '@/app/_components/home/MarketingPageHero';
 import Reveal from '@/app/_components/shared/Reveal';

@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   ArrowLeft,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { Button, Container, Badge } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 import api from '@/app/_lib/adsense-api';

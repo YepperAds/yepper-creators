@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 // CategoryInfoModal.js
-import { X } from 'lucide-react';
+import { X } from "@/app/_components/shared/flaticon-icons";
 
 import AboveTheFoldContainer from '../_descriptions/aboveTheFold';
 import BeneathTitleContainer from '../_descriptions/beneathTitle';

@@ -3,7 +3,7 @@
 
 // AdModalData.js
 import React, { useEffect } from 'react';
-import { Globe, ExternalLink, X } from 'lucide-react';
+import { Globe, ExternalLink, X } from "@/app/_components/shared/flaticon-icons";
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/app/_hooks/useSession';
 import { Button } from '@/app/(adsense)/components/components';

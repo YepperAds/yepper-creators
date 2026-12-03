@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon } from "@/app/_components/shared/flaticon-icons";
 import CategoryCard from '@/app/_components/shared/CategoryCard';
 import WebsiteLogoTile from '@/app/_components/dashboard/WebsiteLogoTile';
 import type { PublicWebsite } from '@/app/_lib/public-home';

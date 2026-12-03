@@ -6,7 +6,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/app/_hooks/useSession';
-import { LogOut, User, Mail, ChevronDown } from 'lucide-react';
+import { LogOut, User, Mail, ChevronDown } from "@/app/_components/shared/flaticon-icons";
 import { Button } from './components';
 
 const Navbar = () => {

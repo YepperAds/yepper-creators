@@ -6,7 +6,7 @@ import {
     Trash2, 
     AlertTriangle,
     X 
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 
 const DeleteCategoryModal = ({  
     categoryId, 

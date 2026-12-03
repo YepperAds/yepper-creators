@@ -10,7 +10,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowRight, Loader } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Loader, Loader2 } from "@/app/_components/shared/flaticon-icons";
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 import { websiteAPI, authAPI } from '@/app/_lib/adsense-api';
 import { useSession } from '@/app/_hooks/useSession';
@@ -158,10 +158,7 @@ export default function ClaimProspectPage() {
               className="w-full flex items-center justify-center px-4 py-3.5 rounded-xl border-2 border-border bg-surface-2 hover:bg-surface-3 transition-all duration-200 font-semibold text-white text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isGoogleLoading ? (
-                <svg className="animate-spin w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                </svg>
+                <Loader2 className="mr-3 h-5 w-5 animate-spin" />
               ) : (
                 <GoogleIcon />
               )}

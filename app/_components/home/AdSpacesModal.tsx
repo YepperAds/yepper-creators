@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircleIcon, PhotoIcon, XMarkIcon, ChevronLeftIcon } from '@heroicons/react/24/outline';
-import { PlayIcon, ArrowRightIcon } from '@heroicons/react/24/solid';
+import { CheckCircleIcon, PhotoIcon, XMarkIcon, ChevronLeftIcon } from "@/app/_components/shared/flaticon-icons";
+import { PlayIcon, ArrowRightIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicCreator } from '@/app/_lib/public-home';
 import { getToken } from '@/app/(adsense)/utils/token';
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRightIcon, CheckIcon, GlobeAltIcon, MagnifyingGlassIcon, PlusCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, CheckIcon, GlobeAltIcon, MagnifyingGlassIcon, PlusCircleIcon, XMarkIcon } from "@/app/_components/shared/flaticon-icons";
 import HotDealsSection from '@/app/_components/home/HotDealsSection';
 import DashboardFeed from './DashboardFeed';
 import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
@@ -293,8 +293,8 @@ function ShelfHeading({ title, onShowAll }: { title: string; onShowAll: () => vo
 
 // import { useState } from 'react';
 // import Link from 'next/link';
-// import { FireIcon } from '@heroicons/react/24/solid';
-// import { MegaphoneIcon, PlusCircleIcon } from '@heroicons/react/24/outline';
+// import { FireIcon } from "@/app/_components/shared/flaticon-icons";
+// import { MegaphoneIcon, PlusCircleIcon } from "@/app/_components/shared/flaticon-icons";
 // import HotDealsSection from '@/app/_components/home/HotDealsSection';
 // import DashboardFeed from './DashboardFeed';
 // import PageHeader from './PageHeader';

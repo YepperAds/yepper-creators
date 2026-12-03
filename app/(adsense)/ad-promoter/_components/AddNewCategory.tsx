@@ -15,7 +15,7 @@ import {
   PieChart,
   Maximize,
   Search,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { Button, Grid, Input, TextArea } from '@/app/(adsense)/components/components';
 import PricingTiers, { getPriceForTier, getTierLabel } from './PricingTiers';
 import CategoryInfoModal from './CategoryInfoModal';

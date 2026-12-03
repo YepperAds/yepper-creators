@@ -4,7 +4,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 
 // AdCustomizationModal.js
 import React, { useState, useEffect } from 'react';
-import { X, Save, Monitor, Smartphone, Tablet, RotateCcw } from 'lucide-react';
+import { X, Save, Monitor, Smartphone, Tablet, RotateCcw } from "@/app/_components/shared/flaticon-icons";
 import CSSEditor from './CSSEditor'
 import api from '@/app/_lib/adsense-api';
 

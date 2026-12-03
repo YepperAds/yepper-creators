@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, ShieldCheckIcon, FilmIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, ShieldCheckIcon, FilmIcon } from "@/app/_components/shared/flaticon-icons";
 import { startDemoSession } from '@/app/_lib/demo-session';
 import WhatsAppReportsSettings from './WhatsAppReportsSettings';
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowPathIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
-import { BanknotesIcon } from '@heroicons/react/24/solid';
+import { ArrowPathIcon, ArrowUpTrayIcon } from "@/app/_components/shared/flaticon-icons";
+import { BanknotesIcon } from "@/app/_components/shared/flaticon-icons";
 import WithdrawModal from '../_components/WithdrawModal';
 import PanelHeader from '@/app/_components/dashboard/PanelHeader';
 

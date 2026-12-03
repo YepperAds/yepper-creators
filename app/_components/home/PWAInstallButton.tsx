@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon } from "@/app/_components/shared/flaticon-icons";
 
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;

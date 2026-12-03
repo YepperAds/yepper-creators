@@ -1,7 +1,7 @@
 'use client';
 // AboveTheFoldContainer.js
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from "@/app/_components/shared/flaticon-icons";
 
 const AboveTheFoldContainer = () => {  
   const features = [

@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Sparkles,
   Upload,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { getToken } from '@/app/(adsense)/utils/token';
 import styles from './VideoStudio.module.css';
 

@@ -1,4 +1,4 @@
-import { GlobeAltIcon } from '@heroicons/react/24/outline';
+import { GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicWebsite, PublicCreator, HotDealItem } from '@/app/_lib/public-home';
 
 function formatCount(value: number): string {

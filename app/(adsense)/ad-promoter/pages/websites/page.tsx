@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useState, useEffect } from 'react';
-import { Globe, Search, Edit, Check, X, Plus, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Globe, Search, Edit, Check, X, Plus, AlertTriangle, ArrowLeft } from "@/app/_components/shared/flaticon-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeftIcon, ArrowRightIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
-import { CheckIcon } from '@heroicons/react/24/solid';
+import { ArrowLeftIcon, ArrowRightIcon, GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
+import { CheckIcon } from "@/app/_components/shared/flaticon-icons";
 import { categoryAPI } from '@/app/_lib/adsense-api';
 import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
 import HotDealsSection from '@/app/_components/home/HotDealsSection';

@@ -1,4 +1,4 @@
-import { CheckBadgeIcon } from '@heroicons/react/24/solid';
+import { CheckBadgeIcon } from "@/app/_components/shared/flaticon-icons";
 
 // Rank badge for a website's traffic tier — grey for Unverified up through
 // gold for Elite, same six tiers earningsController/PricingTiers already

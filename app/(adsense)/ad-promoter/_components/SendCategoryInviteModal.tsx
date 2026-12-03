@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import { Mail, AlertTriangle, X, CheckCircle2 } from 'lucide-react';
+import { Mail, AlertTriangle, X, CheckCircle2 } from "@/app/_components/shared/flaticon-icons";
 import { categoryAPI } from '@/app/_lib/adsense-api';
 
 // Lets a website owner email one specific person a direct link into booking

@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Check, Move } from 'lucide-react';
+import { X, Check, Move } from "@/app/_components/shared/flaticon-icons";
 
 // A Canva/Figma-style crop-and-resize step for an ad image that didn't fit
 // the ad space's required size: instead of just rejecting it with a text

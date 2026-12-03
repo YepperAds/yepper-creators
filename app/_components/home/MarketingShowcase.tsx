@@ -7,7 +7,7 @@ import {
   GlobeAltIcon,
   MagnifyingGlassIcon,
   MegaphoneIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import Reveal from '@/app/_components/shared/Reveal';
 
 const channels = [

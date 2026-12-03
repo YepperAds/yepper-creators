@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRightIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
+import { ArrowUpRightIcon, GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
 import YoutubeChannelPackagePicker from './YoutubeChannelPackagePicker';
 import type { PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
 import PlatformCreatorCard from './PlatformCreatorCard';

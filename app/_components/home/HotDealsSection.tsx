@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon } from "@/app/_components/shared/flaticon-icons";
 import type { HotDeal, PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
 import { getBusinessCategory } from '@/app/_lib/business-categories';
 import HotDealPurchaseModal from './HotDealPurchaseModal';

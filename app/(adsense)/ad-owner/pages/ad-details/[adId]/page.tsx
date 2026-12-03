@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { Volume2, VolumeX, Play, ArrowLeft } from 'lucide-react';
+import { Volume2, VolumeX, Play, ArrowLeft } from "@/app/_components/shared/flaticon-icons";
 import { Button, Badge, Text, Heading, Container } from '@/app/(adsense)/components/components';
 import LoadingSpinner from '@/app/(adsense)/components/LoadingSpinner';
 import api from '@/app/_lib/adsense-api';

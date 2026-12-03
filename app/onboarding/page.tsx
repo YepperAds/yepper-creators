@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse, User, UsernameCheckResponse } from '@/app/_types/auth';
 import CampaignMosaic from '@/app/_components/auth/CampaignMosaic';
+import { CheckCircleIcon, ExclamationTriangleIcon, XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // "What best describes you?" options
@@ -36,18 +37,14 @@ function UsernameIndicator({ status, reason }: { status: UsernameStatus; reason:
   if (status === 'available') {
     return (
       <span className="flex items-center gap-1.5 text-xs text-emerald-400">
-        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
+        <CheckCircleIcon className="h-3.5 w-3.5" />
         Username is available
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1.5 text-xs text-rose-400">
-      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
+      <XMarkIcon className="h-3.5 w-3.5" />
       {reason}
     </span>
   );
@@ -188,9 +185,7 @@ export default function OnboardingPage() {
             {done ? (
               <div className="flex flex-col items-center gap-4 text-center">
                 <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                  <svg className="w-7 h-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
+                  <CheckCircleIcon className="h-7 w-7 text-emerald-400" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-white">Welcome, @{username}!</h2>
@@ -290,9 +285,7 @@ export default function OnboardingPage() {
                   {/* ── Error ─────────────────────────────────────────────── */}
                   {error && (
                     <div className="flex items-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/8 px-3 py-2.5">
-                      <svg className="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                      </svg>
+                      <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-rose-400" />
                       <p className="text-sm text-rose-400">{error}</p>
                     </div>
                   )}

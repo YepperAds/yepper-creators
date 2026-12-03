@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { EyeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { EyeIcon, UsersIcon } from "@/app/_components/shared/flaticon-icons";
 import api from '@/app/_lib/adsense-api';
 import { buildDailySeries } from '@/app/_lib/daily-series';
 import AudienceMap from './AudienceMap';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BanknotesIcon, ExclamationTriangleIcon, XMarkIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, ExclamationTriangleIcon, XMarkIcon, CheckCircleIcon } from "@/app/_components/shared/flaticon-icons";
 
 const fieldLabelClass = 'mb-2 block text-sm font-medium text-white';
 const inputClass =

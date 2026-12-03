@@ -13,7 +13,7 @@ import {
   PencilIcon,
   CheckIcon,
   LockClosedIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import WebsiteDetails from '@/app/(adsense)/ad-promoter/pages/website/[websiteId]/page';
 import PanelHeader from '@/app/_components/dashboard/PanelHeader';
 

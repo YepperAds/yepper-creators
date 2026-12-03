@@ -6,7 +6,7 @@ import {
   Copy, Check, Plus, Code,
   Trash2, X, ChevronDown, Mail, Files, Link2, Palette, Eye, BookOpen,
   Power, PowerOff,
-} from 'lucide-react';
+} from "@/app/_components/shared/flaticon-icons";
 import { categoryAPI } from '@/app/_lib/adsense-api';
 import { getAdSpaceImage } from '@/app/_lib/ad-spaces';
 import { getLanguageFlagUrl, getLanguageLabel } from '@/app/_lib/languages';
@@ -663,7 +663,7 @@ export default CodeDisplay;
 // import {
 //   Copy, Check, Plus, Code,
 //   Trash2, X, ChevronDown, Mail, Files, Link2, Palette, Eye, BookOpen,
-// } from 'lucide-react';
+// } from "@/app/_components/shared/flaticon-icons";
 // import { categoryAPI } from '@/app/_lib/adsense-api';
 // import { getAdSpaceImage } from '@/app/_lib/ad-spaces';
 // import { getLanguageFlagUrl, getLanguageLabel } from '@/app/_lib/languages';

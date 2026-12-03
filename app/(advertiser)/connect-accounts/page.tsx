@@ -14,7 +14,7 @@ import {
   LockClosedIcon,
   PlusCircleIcon,
   XMarkIcon,
-} from '@heroicons/react/24/outline';
+} from "@/app/_components/shared/flaticon-icons";
 import PostAdModal from '@/app/(advertiser)/_components/PostAdModal';
 import SendAdInviteModal from '@/app/(advertiser)/_components/SendAdInviteModal';
 import AdFormatPreview from '@/app/_components/shared/AdFormatPreview';
@@ -1098,7 +1098,7 @@ export default function ConnectAccountsPage() {
 //   LockClosedIcon,
 //   PlusCircleIcon,
 //   XMarkIcon,
-// } from '@heroicons/react/24/outline';
+// } from "@/app/_components/shared/flaticon-icons";
 // import PostAdModal from '@/app/(advertiser)/_components/PostAdModal';
 // import SendAdInviteModal from '@/app/(advertiser)/_components/SendAdInviteModal';
 

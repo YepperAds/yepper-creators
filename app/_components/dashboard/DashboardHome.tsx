@@ -3,6 +3,7 @@ import Header from './Header';
 import LeftRail from './LeftRail';
 import RightRail from './RightRail';
 import CenterPanel from './CenterPanel';
+import SocialConnectLauncher from './SocialConnectLauncher';
 import WhatsAppReportsSetupPrompt from './WhatsAppReportsSetupPrompt';
 import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
 
@@ -55,6 +56,7 @@ export default function DashboardHome({
       <Suspense fallback={null}>
         <WhatsAppReportsSetupPrompt />
       </Suspense>
+      <SocialConnectLauncher />
     </div>
   );
 }

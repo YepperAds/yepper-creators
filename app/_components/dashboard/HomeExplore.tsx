@@ -10,14 +10,13 @@ import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
 import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
 
-type Tab = 'all' | 'websites' | 'youtube' | 'tiktok' | 'instagram';
+type Tab = 'all' | 'websites' | 'youtube' | 'tiktok';
 type Budget = 'any' | 'under-50k' | '50k-150k' | '150k-plus';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'all',      label: 'All' },
   { id: 'youtube',  label: 'YouTube' },
   { id: 'tiktok',   label: 'TikTok' },
-  { id: 'instagram', label: 'Instagram' },
   { id: 'websites', label: 'Websites' },
 ];
 
@@ -88,9 +87,11 @@ export default function HomeExplore({
   };
   const allMatchingCreators = creators.filter(matchesCreator);
   const allMatchingWebsites = websites.filter(matchesWebsite);
-  const filteredCreators = tab === 'all' || tab === 'websites' || tab === 'instagram'
+  const filteredCreators = tab === 'all'
     ? allMatchingCreators
-    : allMatchingCreators.filter((creator) => creator.provider === tab);
+    : tab === 'websites'
+      ? []
+      : allMatchingCreators.filter((creator) => creator.provider === tab);
   const filteredWebsites = tab === 'all' || tab === 'websites' ? allMatchingWebsites : [];
   const restaurantAndSalonCreators = allMatchingCreators.filter((creator) => /restaurant|salon/i.test(creator.whatTheyDo ?? ''));
   const restaurantAndSalonWebsites = allMatchingWebsites.filter((website) =>
@@ -196,12 +197,10 @@ export default function HomeExplore({
           <div className="space-y-8">
             <DashboardFeed websites={filteredWebsites} creators={filteredCreators} onCreatorClick={setSelectedCreator} />
           </div>
-        ) : tab === 'instagram' ? (
-          <p className="py-12 text-center text-sm text-subtle">Instagram listings will appear here when creators connect their accounts.</p>
         ) : (
           <DashboardFeed websites={filteredWebsites} creators={filteredCreators} onCreatorClick={setSelectedCreator} />
         )}
-        {filteredCreators.length === 0 && filteredWebsites.length === 0 && tab !== 'all' && tab !== 'instagram' && (
+        {filteredCreators.length === 0 && filteredWebsites.length === 0 && tab !== 'all' && (
           <p className="py-12 text-center text-sm text-subtle">No listings match these filters. Try another platform or budget.</p>
         )}
       </div>

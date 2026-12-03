@@ -72,14 +72,15 @@ export default function DashboardFeed({
     <>
       <div className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-3">
         {creators.map((creator) => (
-          <PlatformCreatorCard
-            key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`}
-            creator={creator}
-            onClick={() => openCreator(creator)}
-            className="w-52 shrink-0"
-            actionText={creator.isPartnerChannel ? 'View packages' : `Choose a ${creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'} ad space`}
-            enablePartnerSelection={creator.isPartnerChannel}
-          />
+          <div key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`} className="w-52 shrink-0">
+            <PlatformCreatorCard
+              creator={creator}
+              onClick={() => openCreator(creator)}
+              className="w-full"
+              actionText={creator.isPartnerChannel ? 'View packages' : `Choose a ${creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'} ad space`}
+              enablePartnerSelection={creator.isPartnerChannel}
+            />
+          </div>
         ))}
         {websites.map((website) => (
           <WebsiteCard key={website.id} website={website} onOpen={openWebsite} />

@@ -599,7 +599,7 @@ export default function ConnectAccountsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {PLATFORMS.map((platform) => {
+        {PLATFORMS.filter((platform) => !platform.comingSoon).map((platform) => {
           const connected = accounts.some((account) => account.provider === platform.id);
           const disabled = loading || platform.comingSoon || socialLocked;
           return (

@@ -485,7 +485,7 @@ export default function AdSpacesModal({
               </div>
             </div>
             <p className="text-sm text-(--color-muted)">These figures are self-reported by the creator. Confirm the exact number of sponsored posts and dates with them before booking.</p>
-            <div className="grid gap-5 border-t border-(--color-border) pt-5 lg:grid-cols-[1fr_0.9fr]">
+            <div className="grid gap-5 border-t border-(--color-border) pt-5">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-base font-bold text-(--color-white)">Book a sponsored post</h3>
@@ -512,7 +512,7 @@ export default function AdSpacesModal({
                   {!tiktokQuoteIsCurrent
                     ? <p className="text-sm text-(--color-muted)">{tiktokQuoteError ? "We couldn't load current prices. Close and reopen this package to try again." : 'Calculating package prices…'}</p>
                     : tiktokQuote?.packages.map((item) => (
-                    <label key={item.code} className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg p-3 transition-colors duration-150 ${tiktokPackageCode === item.code ? 'bg-coral/10 ring-1 ring-coral' : 'bg-(--color-surface-2)'}`}>
+                    <label key={item.code} className={`block cursor-pointer rounded-lg p-3 transition-colors duration-150 ${tiktokPackageCode === item.code ? 'bg-coral/10 ring-1 ring-coral' : 'bg-(--color-surface-2)'}`}>
                       <span className="flex min-w-0 items-start gap-2">
                         <input
                           type="radio"
@@ -523,24 +523,20 @@ export default function AdSpacesModal({
                             setTikTokPackageCode(item.code);
                             if (item.code !== 'advertiser_image_post') setTikTokCreative(null);
                           }}
-                          className="mt-0.5 accent-[#E8472B]"
+                          className="mt-0.5 shrink-0 accent-[#E8472B]"
                         />
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-(--color-white)">{item.name}</span>
                           <span className="mt-1 block text-sm text-(--color-muted)">{item.description}</span>
                         </span>
                       </span>
-                      <span className="shrink-0 text-right text-sm font-semibold text-(--color-white) tabular-nums">
-                        <span className="block">
-                          {item.commitmentMonths === 1
-                            ? 'One month · no discount'
-                            : `RWF ${item.monthlyPrice.toLocaleString()} / month`}
-                        </span>
-                        {item.commitmentMonths > 1 && (
-                          <span className="mt-1 block text-xs font-normal text-(--color-muted)">
-                            {item.commitmentMonths} months · save {Math.round(item.commitmentDiscountRate * 100)}%
-                          </span>
-                        )}
+                      <span className="mt-2 block pl-6 text-sm font-semibold text-(--color-white) tabular-nums">
+                        RWF {item.monthlyPrice.toLocaleString()} / month
+                      </span>
+                      <span className="mt-1 block pl-6 text-sm text-(--color-muted)">
+                        {item.commitmentMonths === 1
+                          ? '1 month · no discount'
+                          : `${item.commitmentMonths} months · save ${Math.round(item.commitmentDiscountRate * 100)}%`}
                       </span>
                     </label>
                   ))}

@@ -100,18 +100,18 @@ export default function YoutubeChannelPackagePicker({
         ) : (
           <>
             <h5 className="mb-3 text-sm font-bold">Select one package</h5>
-            <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+            <div className="grid gap-4">
               <div className="grid gap-2">
                 {CHANNEL_PACKAGES.map((option) => {
                   const pricing = getYoutubePricingForCommitment(channel.subscribers, option.months);
                   return (
                     <label
                       key={option.code}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
+                      className={`block cursor-pointer rounded-lg border p-3 transition-colors ${
                         packageCode === option.code ? 'border-coral bg-coral/10' : 'border-white/10 hover:border-white/25'
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex min-w-0 items-start gap-2">
                         <input
                           type="radio"
                           name={`youtube-package-${channel.id}`}
@@ -121,21 +121,23 @@ export default function YoutubeChannelPackagePicker({
                             setPackageCode(option.code);
                             setError('');
                           }}
-                          className="mt-0.5 accent-[#e8472b]"
+                          className="mt-0.5 shrink-0 accent-[#e8472b]"
                         />
-                        <span className="block text-xs font-bold text-white">Squeezeback · {option.name}</span>
+                        <span className="min-w-0 text-sm font-bold text-white">Squeezeback · {option.name}</span>
                       </span>
-                      <span className="shrink-0 text-right text-xs font-semibold text-white tabular-nums">
-                        <span className="block">{formatRwf(pricing.monthlyPrice)} / month</span>
-                        <span className="mt-1 block font-normal text-subtle">
-                          {option.months === 1 ? '1 month' : `${option.months} months · save ${option.months === 3 ? '5' : '10'}%`}
-                        </span>
+                      <span className="mt-2 block pl-6 text-sm font-semibold text-white tabular-nums">
+                        {formatRwf(pricing.monthlyPrice)} / month
+                      </span>
+                      <span className="mt-1 block pl-6 text-sm text-subtle">
+                        {option.months === 1 ? '1 month' : `${option.months} months · save ${option.months === 3 ? '5' : '10'}%`}
                       </span>
                     </label>
                   );
                 })}
               </div>
-              <SqueezebackPreview />
+              <div className="w-full max-w-sm">
+                <SqueezebackPreview />
+              </div>
             </div>
             {error && <p role="alert" className="mt-3 text-xs text-coral-text">{error}</p>}
             {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Your request has been recorded. The Yepper team will follow up.</p>}

@@ -48,7 +48,7 @@ test('overlay filter keeps the ad visible for 15 seconds at its selected timesta
   assert.match(filter, /enable='between\(t,30,45\)'/);
 });
 
-test('Cloudinary video transformation places the claimed image at the selected slot time', () => {
+test('legacy corner claims are rendered as Squeezeback banner strips', () => {
   const transformations = buildVideoTransformations({
     activeSlots: [{
       key: '25pct',
@@ -60,30 +60,21 @@ test('Cloudinary video transformation places the claimed image at the selected s
     sourceWidth: 3840,
   });
 
-  assert.deepStrictEqual(transformations, [
-    { overlay: 'authenticated:yepper:jobs:1:creative-0' },
-    { width: 1075, crop: 'scale' },
-    {
-      start_offset: '30',
-      duration: '15',
-      gravity: 'south_east',
-      x: 20,
-      y: 20,
-      flags: 'layer_apply',
-    },
-  ]);
-
+  assert.equal(transformations.length, 6);
+  assert.equal(transformations[1].width, 307);
+  assert.equal(transformations[2].start_offset, '30');
+  assert.equal(transformations[2].duration, '15');
+  assert.equal(transformations[2].gravity, 'west');
+  assert.equal(transformations[4].width, 538);
+  assert.equal(transformations[5].gravity, 'south');
   const cloudinary = require('cloudinary').v2;
   const transformationString = cloudinary.utils.generate_transformation_string(transformations);
-  assert.match(transformationString, /l_authenticated:yepper:jobs:1:creative-0/);
-  assert.match(transformationString, /du_15,fl_layer_apply,g_south_east,so_30,x_20,y_20/);
-  assert.equal(
-    cloudinary.utils.build_eager([`${transformationString}/mp4`]),
-    `${transformationString}/mp4`,
-  );
+  assert.match(transformationString, /du_15,fl_layer_apply,g_west,so_30/);
+  assert.match(transformationString, /du_15,fl_layer_apply,g_south,so_30/);
+  assert.equal(cloudinary.utils.build_eager([`${transformationString}/mp4`]), `${transformationString}/mp4`);
 });
 
-test('Cloudinary L-bar transformation creates both timed banner strips', () => {
+test('legacy alternate-format claims also use Squeezeback', () => {
   const transformations = buildVideoTransformations({
     activeSlots: [{
       key: '85pct',

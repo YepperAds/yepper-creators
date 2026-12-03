@@ -204,7 +204,7 @@ async function buildMediaConvertInsertableImages({ claims, duration, width, heig
 
   for (let index = 0; index < slots.length; index += 1) {
     const slot = slots[index];
-    const format = AD_FORMATS[slot.claim.adType] || AD_FORMATS.corner;
+    const format = AD_FORMATS.squeezeback;
     const sizes = format.sizes[slot.claim.adSize] || format.sizes.medium;
     const startMilliseconds = Math.round(slot.time * 1000);
     const durationMilliseconds = Math.round(Math.min(AD_WINDOW_SEC, duration - slot.time) * 1000);
@@ -217,53 +217,36 @@ async function buildMediaConvertInsertableImages({ claims, duration, width, heig
       Layer: index,
     };
 
-    if (slot.claim.adType === 'lbar') {
-      const vertical = await uploadPngOverlay({
-        bucket,
-        key: `yepper/ad-video-overlays/${creatorId}/${jobId}/overlay-${index}-vertical.png`,
-        imageUrl: slot.claim.imageUrl,
-        width: width * sizes.vRatio,
-      });
-      overlays.push({
-        ...common,
-        ImageInserterInput: getObjectUrl(bucket, vertical.key),
-        ImageX: 0,
-        ImageY: Math.max(0, Math.round((height - vertical.height) / 2)),
-        Width: vertical.width,
-        Height: vertical.height,
-      });
+    const vertical = await uploadPngOverlay({
+      bucket,
+      key: `yepper/ad-video-overlays/${creatorId}/${jobId}/overlay-${index}-vertical.png`,
+      imageUrl: slot.claim.imageUrl,
+      width: width * sizes.vRatio,
+    });
+    overlays.push({
+      ...common,
+      ImageInserterInput: getObjectUrl(bucket, vertical.key),
+      ImageX: 0,
+      ImageY: Math.max(0, Math.round((height - vertical.height) / 2)),
+      Width: vertical.width,
+      Height: vertical.height,
+    });
 
-      const horizontal = await uploadPngOverlay({
-        bucket,
-        key: `yepper/ad-video-overlays/${creatorId}/${jobId}/overlay-${index}-horizontal.png`,
-        imageUrl: slot.claim.imageUrl,
-        width: width * sizes.hRatio,
-      });
-      overlays.push({
-        ...common,
-        Layer: index + slots.length,
-        ImageInserterInput: getObjectUrl(bucket, horizontal.key),
-        ImageX: Math.max(0, Math.round((width - horizontal.width) / 2)),
-        ImageY: Math.max(0, height - horizontal.height),
-        Width: horizontal.width,
-        Height: horizontal.height,
-      });
-    } else {
-      const corner = await uploadPngOverlay({
-        bucket,
-        key: `yepper/ad-video-overlays/${creatorId}/${jobId}/overlay-${index}.png`,
-        imageUrl: slot.claim.imageUrl,
-        width: width * sizes.ratio,
-      });
-      overlays.push({
-        ...common,
-        ImageInserterInput: getObjectUrl(bucket, corner.key),
-        ImageX: Math.max(0, width - corner.width - 20),
-        ImageY: Math.max(0, height - corner.height - 20),
-        Width: corner.width,
-        Height: corner.height,
-      });
-    }
+    const horizontal = await uploadPngOverlay({
+      bucket,
+      key: `yepper/ad-video-overlays/${creatorId}/${jobId}/overlay-${index}-horizontal.png`,
+      imageUrl: slot.claim.imageUrl,
+      width: width * sizes.hRatio,
+    });
+    overlays.push({
+      ...common,
+      Layer: index + slots.length,
+      ImageInserterInput: getObjectUrl(bucket, horizontal.key),
+      ImageX: Math.max(0, Math.round((width - horizontal.width) / 2)),
+      ImageY: Math.max(0, height - horizontal.height),
+      Width: horizontal.width,
+      Height: horizontal.height,
+    });
   }
 
   return {

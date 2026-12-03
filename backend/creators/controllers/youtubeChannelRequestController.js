@@ -1,25 +1,9 @@
 'use strict';
 
 const { query } = require('../../config/db');
+const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 
-const PACKAGE_CODES = new Set(['corner_ad', 'daily_30_days', 'five_monthly']);
-const PACKAGE_PRICES_BY_TIER = {
-  test: { corner_ad: 10_000, daily_30_days: 61_830, five_monthly: 150_000 },
-  nano: { corner_ad: 200_000, daily_30_days: 51_510, five_monthly: 150_000 },
-  micro: { corner_ad: 200_000, daily_30_days: 82_410, five_monthly: 150_000 },
-  mid: { corner_ad: 200_000, daily_30_days: 154_560, five_monthly: 150_000 },
-  macro: { corner_ad: 200_000, daily_30_days: 236_970, five_monthly: 150_000 },
-  mega: { corner_ad: 1_000_000, daily_30_days: 330_000, five_monthly: 400_000 },
-};
-
-function getChannelTier(subscribers) {
-  if (subscribers < 1_000) return 'test';
-  if (subscribers < 5_000) return 'nano';
-  if (subscribers < 20_000) return 'micro';
-  if (subscribers < 50_000) return 'mid';
-  if (subscribers < 150_000) return 'macro';
-  return 'mega';
-}
+const PACKAGE_MONTHS = { month_1: 1, month_3: 3, month_6: 6 };
 
 exports.createInterest = async (req, res) => {
   const advertiserId = String(req.user?.userId || '');
@@ -28,7 +12,7 @@ exports.createInterest = async (req, res) => {
   if (typeof channelId !== 'string') {
     return res.status(400).json({ success: false, message: 'Select a YouTube channel' });
   }
-  if (typeof packageCode !== 'string' || !PACKAGE_CODES.has(packageCode)) {
+  if (typeof packageCode !== 'string' || !Object.hasOwn(PACKAGE_MONTHS, packageCode)) {
     return res.status(400).json({ success: false, message: 'Select a valid advertising package' });
   }
 
@@ -45,8 +29,13 @@ exports.createInterest = async (req, res) => {
     const channel = channelRes.rows[0];
     if (!channel) return res.status(400).json({ success: false, message: 'Selected channel is invalid' });
 
-    const tier = getChannelTier(Number(channel.subscribers || 0));
-    const packagePrice = PACKAGE_PRICES_BY_TIER[tier][packageCode];
+    const pricing = getYoutubeChannelCampaignPricing(
+      Number(channel.subscribers || 0),
+      PACKAGE_MONTHS[packageCode],
+    );
+    if (!pricing) {
+      return res.status(400).json({ success: false, message: 'Select a valid YouTube commitment' });
+    }
     await query(
       `INSERT INTO youtube_channel_requests
          (channel_id, channel_name, advertiser_id, request_group_id, package_code, package_price_rwf)
@@ -56,7 +45,7 @@ exports.createInterest = async (req, res) => {
              package_code = EXCLUDED.package_code,
              package_price_rwf = EXCLUDED.package_price_rwf,
              updated_at = NOW()`,
-      [channelId, channel.name, advertiserId, packageCode, packagePrice]
+      [channelId, channel.name, advertiserId, packageCode, pricing.totalCost]
     );
     res.status(201).json({ success: true });
   } catch (error) {

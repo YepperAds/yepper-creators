@@ -37,9 +37,9 @@ async function initCreatorsDatabase() {
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_tracking_started_at TIMESTAMP WITH TIME ZONE`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_actual_stats_available_at TIMESTAMP WITH TIME ZONE`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_verified_at TIMESTAMP WITH TIME ZONE`,
-    // The creator picks ONE ad format for their channel (corner badge or L-bar) —
-    // advertisers claiming a slot just see and use whichever the creator has set.
-    `ALTER TABLE creators ADD COLUMN IF NOT EXISTS ad_type_preference VARCHAR(20) NOT NULL DEFAULT 'corner'`,
+    `ALTER TABLE creators ADD COLUMN IF NOT EXISTS ad_type_preference VARCHAR(20) NOT NULL DEFAULT 'squeezeback'`,
+    `ALTER TABLE creators ALTER COLUMN ad_type_preference SET DEFAULT 'squeezeback'`,
+    `UPDATE creators SET ad_type_preference = 'squeezeback' WHERE ad_type_preference <> 'squeezeback'`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS active_ad_slots JSONB NOT NULL DEFAULT '["8pct","25pct","45pct","65pct","85pct"]'`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS posting_pace_days NUMERIC(4,1)`,
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS posting_pace VARCHAR(20)`,
@@ -173,12 +173,12 @@ async function initCreatorsDatabase() {
        ALTER COLUMN business_link DROP NOT NULL,
        ALTER COLUMN business_location DROP NOT NULL,
        ALTER COLUMN ad_description DROP NOT NULL`,
-    // Visual format the advertiser picked for their creative (corner badge vs L-bar) and its size (small/medium/large).
-    `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_type VARCHAR(20) NOT NULL DEFAULT 'corner'`,
+    `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_type VARCHAR(20) NOT NULL DEFAULT 'squeezeback'`,
+    `ALTER TABLE youtube_ad_claims ALTER COLUMN ad_type SET DEFAULT 'squeezeback'`,
+    `UPDATE youtube_ad_claims SET ad_type = 'squeezeback' WHERE ad_type <> 'squeezeback'`,
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_size VARCHAR(20) NOT NULL DEFAULT 'medium'`,
-    // Pricing: which (duration, ad kind) the advertiser is paying for, the tier
-    // it was priced at, and the resulting RWF split — separate from the
-    // ad_type/ad_size columns above, which only describe the overlay creative.
+    // Pricing commitment, tier, and RWF split, separate from the ad format
+    // and size that describe the overlay creative.
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS duration_band VARCHAR(10)`,
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS tier VARCHAR(20)`,
     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS amount NUMERIC(12,2)`,
@@ -386,9 +386,7 @@ module.exports = { initCreatorsDatabase };
 //     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_tracking_started_at TIMESTAMP WITH TIME ZONE`,
 //     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_actual_stats_available_at TIMESTAMP WITH TIME ZONE`,
 //     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS website_verified_at TIMESTAMP WITH TIME ZONE`,
-//     // The creator picks ONE ad format for their channel (corner badge or L-bar) —
-//     // advertisers claiming a slot just see and use whichever the creator has set.
-//     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS ad_type_preference VARCHAR(20) NOT NULL DEFAULT 'corner'`,
+//     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS ad_type_preference VARCHAR(20) NOT NULL DEFAULT 'squeezeback'`,
 //     `CREATE UNIQUE INDEX IF NOT EXISTS creators_website_domain_unique ON creators (LOWER(website_domain)) WHERE website_domain IS NOT NULL`,
 //     `CREATE TABLE IF NOT EXISTS website_traffic_events (
 //        id               BIGSERIAL PRIMARY KEY,
@@ -484,12 +482,10 @@ module.exports = { initCreatorsDatabase };
 //        created_at    TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
 //        used_at       TIMESTAMP WITH TIME ZONE
 //      )`,
-//     // Visual format the advertiser picked for their creative (corner badge vs L-bar) and its size (small/medium/large).
-//     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_type VARCHAR(20) NOT NULL DEFAULT 'corner'`,
+//     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_type VARCHAR(20) NOT NULL DEFAULT 'squeezeback'`,
 //     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS ad_size VARCHAR(20) NOT NULL DEFAULT 'medium'`,
-//     // Pricing: which (duration, ad kind) the advertiser is paying for, the tier
-//     // it was priced at, and the resulting RWF split — separate from the
-//     // ad_type/ad_size columns above, which only describe the overlay creative.
+//     // Pricing commitment, tier, and RWF split, separate from the ad format
+//     // and size that describe the overlay creative.
 //     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS duration_band VARCHAR(10)`,
 //     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS tier VARCHAR(20)`,
 //     `ALTER TABLE youtube_ad_claims ADD COLUMN IF NOT EXISTS amount NUMERIC(12,2)`,

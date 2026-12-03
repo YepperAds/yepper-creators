@@ -17,7 +17,7 @@ const {
   upsertWallet,
   generateUniqueTransactionRef,
 } = require('../../AdOwner/controllers/PaymentController');
-const { getYoutubeChannelPackagePricing, priceFor } = require('../utils/youtubeTierPricing');
+const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { AD_SIZES } = require('../utils/adOverlay');
 const { CREATOR_SHARE } = require('../utils/processingBudget');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('./adSpaceController');
@@ -29,7 +29,7 @@ exports.initiateClaimPayment = async (req, res) => {
   if (!advertiserId) return res.status(401).json({ success: false, message: 'Log in to claim an ad space' });
 
   const { creatorId } = req.params;
-  const { slotType, durationBand, package_code: packageCode } = req.body;
+  const { slotType, durationBand } = req.body;
   const adSize = AD_SIZES.includes(req.body.adSize) ? req.body.adSize : 'medium';
   if (!SLOT_TYPES.includes(slotType)) return res.status(400).json({ success: false, message: 'Invalid slot type' });
   if (!req.file) return res.status(400).json({ success: false, message: 'No ad image uploaded' });
@@ -38,9 +38,9 @@ exports.initiateClaimPayment = async (req, res) => {
   const businessCategoryOther = null;
 
   try {
-    const creatorRes = await query(`SELECT ad_type_preference FROM creators WHERE id = $1`, [creatorId]);
+    const creatorRes = await query(`SELECT id FROM creators WHERE id = $1`, [creatorId]);
     if (!creatorRes.rowCount) return res.status(404).json({ success: false, message: 'Creator not found' });
-    const adType = creatorRes.rows[0].ad_type_preference || 'corner';
+    const adType = 'squeezeback';
 
     // Leaving Flutterwave before payment verification means its callback never
     // runs, so the unpaid row would otherwise hold the slot's unique lock
@@ -62,20 +62,9 @@ exports.initiateClaimPayment = async (req, res) => {
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
-    // Price follows the creator's own fixed ad_type (corner/lbar) — the
-    // advertiser doesn't get a separate "ad kind" choice.
-    let priced;
-    if (adType === 'corner') {
-      if (packageCode !== 'corner_ad' || durationBand !== '60 seconds') {
-        return res.status(400).json({ success: false, message: 'Select the 60-second Corner ad package' });
-      }
-      const channelPricing = getYoutubeChannelPackagePricing(subscribers);
-      priced = { tier: channelPricing.tier, amount: channelPricing.cornerAd };
-    } else {
-      priced = priceFor(subscribers, durationBand, adType);
-    }
-    if (!priced) return res.status(400).json({ success: false, message: 'Invalid duration' });
-    const { tier, amount: totalCost } = priced;
+    const priced = getYoutubeChannelCampaignPricing(subscribers, 1);
+    if (!priced) return res.status(400).json({ success: false, message: 'Invalid YouTube commitment' });
+    const { tier, totalCost } = priced;
 
     const advertiser = await Creator.findById(advertiserId);
     const wallet = await Wallet.findByOwner(String(advertiserId), 'advertiser');

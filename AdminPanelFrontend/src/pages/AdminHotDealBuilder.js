@@ -87,7 +87,7 @@ export default function AdminHotDealBuilder() {
             ...base, itemType: 'youtube', creatorId: it.creatorId, creatorLabel,
             commitmentMonths: Number(it.commitmentMonths || 1),
             monthlyPrice: Number(it.systemPrice || 0) / Number(it.commitmentMonths || 1),
-            packageCode: it.packageCode || 'daily_30_days',
+            packageCode: it.packageCode || 'month_1',
             tier: it.tier,
           };
         }
@@ -224,7 +224,7 @@ export default function AdminHotDealBuilder() {
     setItems((prev) => [...prev, {
       key: nextKey++, itemType: 'youtube',
       creatorId: ytPicked._id, creatorLabel: ytPicked.channelName || ytPicked.name,
-      packageCode: 'daily_30_days', commitmentMonths: ytPreview.commitmentMonths,
+      packageCode: 'month_1', commitmentMonths: ytPreview.commitmentMonths,
       monthlyPrice: ytPreview.monthlyPrice, tier: ytPreview.tier,
       systemPrice: ytPreview.systemPrice, dealPrice: ytPreview.systemPrice,
     }]);

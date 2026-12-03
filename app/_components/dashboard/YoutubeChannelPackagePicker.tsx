@@ -2,40 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { youtubeChannelAPI } from '@/app/_lib/adsense-api';
+import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import type { PublicCreator } from '@/app/_lib/public-home';
 
-const CHANNEL_TIERS = [
-  { name: 'Test', minSubscribers: 0, maxSubscribers: 999, cornerAd: 10_000, dailyRate: 2_061, fiveAdRate: 30_000 },
-  { name: 'Nano', minSubscribers: 1_000, maxSubscribers: 4_999, cornerAd: 200_000, dailyRate: 1_717, fiveAdRate: 30_000 },
-  { name: 'Micro', minSubscribers: 5_000, maxSubscribers: 19_999, cornerAd: 200_000, dailyRate: 2_747, fiveAdRate: 30_000 },
-  { name: 'Mid', minSubscribers: 20_000, maxSubscribers: 49_999, cornerAd: 200_000, dailyRate: 5_152, fiveAdRate: 30_000 },
-  { name: 'Macro', minSubscribers: 50_000, maxSubscribers: 149_999, cornerAd: 200_000, dailyRate: 7_899, fiveAdRate: 30_000 },
-  { name: 'Mega', minSubscribers: 150_000, maxSubscribers: Infinity, cornerAd: 1_000_000, dailyRate: 11_000, fiveAdRate: 80_000 },
-] as const;
-
 const CHANNEL_PACKAGES = [
-  {
-    code: 'corner_ad',
-    name: 'One Corner ad',
-    total: (tier: (typeof CHANNEL_TIERS)[number]) => tier.cornerAd,
-  },
-  {
-    code: 'daily_30_days',
-    name: 'Daily Corner ads for 30 days',
-    total: (tier: (typeof CHANNEL_TIERS)[number]) => tier.dailyRate * 30,
-  },
-  {
-    code: 'five_monthly',
-    name: '5 Corner ads per month',
-    total: (tier: (typeof CHANNEL_TIERS)[number]) => tier.fiveAdRate * 5,
-  },
+  { code: 'month_1', name: '1 month', months: 1 },
+  { code: 'month_3', name: '3 months', months: 3 },
+  { code: 'month_6', name: '6 months', months: 6 },
 ] as const;
 
 function formatRwf(amount: number): string {
   return `RWF ${amount.toLocaleString('en-US')}`;
 }
 
-function CornerAdPreview() {
+function SqueezebackPreview() {
   return (
     <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,9 +24,13 @@ function CornerAdPreview() {
         alt="Video preview"
         className="absolute inset-0 h-full w-full object-contain"
       />
-      <div className="absolute bottom-[15%] right-[5%] w-[32%] overflow-hidden border border-white bg-white shadow-lg">
+      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-white bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/youtube-ad-preview/ad.png" alt="Example Corner ad" className="block h-auto w-full" />
+        <img src="/youtube-ad-preview/ad.png" alt="Squeezeback placement preview" className="h-full w-full object-cover" />
+      </div>
+      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-white bg-white shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/youtube-ad-preview/ad.png" alt="" aria-hidden="true" className="h-full w-full object-cover" />
       </div>
     </div>
   );
@@ -72,7 +56,6 @@ export default function YoutubeChannelPackagePicker({
   }, [channel?.id]);
 
   if (!channel) return null;
-  const tier = CHANNEL_TIERS.find((item) => channel.subscribers >= item.minSubscribers && channel.subscribers <= item.maxSubscribers)!;
 
   const submitRequest = async () => {
     if (!packageCode || submitting || submitted) return;
@@ -119,32 +102,38 @@ export default function YoutubeChannelPackagePicker({
             <h5 className="mb-3 text-sm font-bold">Select one package</h5>
             <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
               <div className="grid gap-2">
-                {CHANNEL_PACKAGES.map((option) => (
-                  <label
-                    key={option.code}
-                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
-                      packageCode === option.code ? 'border-coral bg-coral/10' : 'border-white/10 hover:border-white/25'
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <input
-                        type="radio"
-                        name={`youtube-package-${channel.id}`}
-                        value={option.code}
-                        checked={packageCode === option.code}
-                        onChange={() => {
-                          setPackageCode(option.code);
-                          setError('');
-                        }}
-                        className="mt-0.5 accent-[#e8472b]"
-                      />
-                      <span className="block text-xs font-bold text-white">{option.name}</span>
-                    </span>
-                    <span className="shrink-0 text-xs font-bold text-coral-text">{formatRwf(option.total(tier))}</span>
-                  </label>
-                ))}
+                {CHANNEL_PACKAGES.map((option) => {
+                  const pricing = getYoutubePricingForCommitment(channel.subscribers, option.months);
+                  return (
+                    <label
+                      key={option.code}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
+                        packageCode === option.code ? 'border-coral bg-coral/10' : 'border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`youtube-package-${channel.id}`}
+                          value={option.code}
+                          checked={packageCode === option.code}
+                          onChange={() => {
+                            setPackageCode(option.code);
+                            setError('');
+                          }}
+                          className="mt-0.5 accent-[#e8472b]"
+                        />
+                        <span className="block text-xs font-bold text-white">Squeezeback · {option.name}</span>
+                      </span>
+                      <span className="shrink-0 text-right text-xs font-bold text-coral-text">
+                        <span className="block">{formatRwf(pricing.monthlyPrice)} / month</span>
+                        <span className="block">{formatRwf(pricing.totalPrice)} total</span>
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
-              <CornerAdPreview />
+              <SqueezebackPreview />
             </div>
             {error && <p role="alert" className="mt-3 text-xs text-coral-text">{error}</p>}
             {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Your request has been recorded. The Yepper team will follow up.</p>}

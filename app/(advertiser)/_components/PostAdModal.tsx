@@ -964,7 +964,7 @@ export default function PostAdModal({
                             className="accent-emerald-500"
                           />
                           {slot.label}
-                          {claim ? `: ${claim.adType === 'lbar' ? 'L-Bar' : 'Corner Badge'}, ${claim.adSize}` : ''}
+                          {claim ? `: Squeezeback, ${claim.adSize}` : ''}
                           {!available && <span className="text-[10px] text-amber-300">Already used</span>}
                         </label>
                         {claim && (
@@ -1405,7 +1405,7 @@ export default function PostAdModal({
 //                     <div key={claim.slotType} className="flex items-center justify-between gap-2 text-xs text-(--color-white) bg-(--color-surface-2) rounded-lg px-3 py-2">
 //                       <span className="truncate">
 //                         {claim.slotType.charAt(0).toUpperCase() + claim.slotType.slice(1)} slot
-//                         <span className="text-(--color-muted)">: {claim.adType === 'lbar' ? 'L-Bar' : 'Corner Badge'}, {claim.adSize}</span>
+//                         <span className="text-(--color-muted)">: Squeezeback, {claim.adSize}</span>
 //                       </span>
 //                       <button
 //                         onClick={() => downloadImage(claim.imageUrl)}
@@ -1463,7 +1463,7 @@ export default function PostAdModal({
 //                           className="accent-emerald-500"
 //                         />
 //                         {slot.label}
-//                         {claim ? `: ${claim.adType === 'lbar' ? 'L-Bar' : 'Corner Badge'}, ${claim.adSize}` : ''}
+//                         {claim ? `: Squeezeback, ${claim.adSize}` : ''}
 //                       </label>
 //                     );
 //                   })}

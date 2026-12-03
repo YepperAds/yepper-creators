@@ -11,13 +11,6 @@ import { getToken } from '@/app/(adsense)/utils/token';
 // instead, same as the video upload in PostAdModal.tsx.
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
-const DURATION_BANDS = ['30 seconds'] as const;
-const CORNER_AD_DURATION = '60 seconds';
-const CORNER_PACKAGE_OPTIONS = [
-  { code: 'corner_ad', title: 'One Corner ad' },
-  { code: 'daily_30_days', title: 'Daily Corner ad · 30 days' },
-  { code: 'five_monthly', title: '5 Corner ads per month' },
-] as const;
 const CAMPAIGN_PACKAGE_OPTIONS = [
   { value: '1 month', months: 1, days: 30 },
   { value: '3 months', months: 3, days: 90 },
@@ -31,18 +24,14 @@ interface AdSlot {
 }
 
 interface PricingRow {
-  duration: string;
-  corner: number;
-  lbar: number;
+  commitmentMonths: 1 | 3 | 6;
+  monthlyPrice: number;
+  totalPrice: number;
 }
 
 interface ChannelPackagePricing {
   tier: string;
-  cornerAd: number;
-  dailyRate: number;
-  dailyTotal: number;
-  fiveAdRate: number;
-  fiveMonthlyTotal: number;
+  plans: PricingRow[];
 }
 
 interface TikTokPackageQuote {
@@ -99,9 +88,13 @@ function VideoPreviewPanel({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/youtube-ad-preview/creator.png" alt="Illustrated video preview" className="absolute inset-0 h-full w-full object-contain" />
 
-      <div className="absolute bottom-[15%] right-[5%] w-[32%] overflow-hidden border border-white bg-white shadow-lg">
+      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-white bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={adImageUrl || '/youtube-ad-preview/ad.png'} alt="Ad placement preview" className="block h-auto w-full" />
+        <img src={adImageUrl || '/youtube-ad-preview/ad.png'} alt="Squeezeback placement preview" className="h-full w-full object-cover" />
+      </div>
+      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-white bg-white shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={adImageUrl || '/youtube-ad-preview/ad.png'} alt="" aria-hidden="true" className="h-full w-full object-cover" />
       </div>
 
       {showPosition && (
@@ -126,16 +119,14 @@ function VideoPreviewPanel({
   );
 }
 
-// Lets an advertiser claim one of a creator's video-placement slots, either
-// as a single insertion or as a campaign (1/3/6 months) that auto-fulfills
-// on every future upload, up to an estimated insertion count based on the
-// creator's posting pace. Shown as a full-screen two-step flow: a preview
+// Lets an advertiser book a creator's video-placement slot for 1, 3, or 6
+// months, auto-fulfilling on future uploads up to the selected insertion
+// count. Shown as a full-screen two-step flow: a preview
 // step introducing the channel, then a configure step for the purchase
-// itself. Price (and the visual overlay format, corner badge vs L-bar)
-// follows the creator's own fixed choice; the advertiser picks slot
-// position and duration. Once claimed, the slot is automatically
-// offered to the creator next time they post a video through Yepper (see
-// PostAdModal.tsx).
+// itself. Price follows the creator's tier and commitment duration. The
+// advertiser picks a Squeezeback slot and insertion count. Once booked, the
+// slot is automatically offered to the creator next time they post a video
+// through Yepper (see PostAdModal.tsx).
 export default function AdSpacesModal({
   creator,
   open,
@@ -148,9 +139,6 @@ export default function AdSpacesModal({
   const [step, setStep] = useState<'preview' | 'configure'>('preview');
 
   const [slots, setSlots]       = useState<AdSlot[]>([]);
-  const [adType, setAdType]     = useState('corner');
-  const [adTypeLabel, setAdTypeLabel] = useState('');
-  const [adTypeDescription, setAdTypeDescription] = useState('');
   const [tier, setTier]         = useState('');
   const [pricingRows, setPricingRows] = useState<PricingRow[]>([]);
   const [channelPackagePricing, setChannelPackagePricing] = useState<ChannelPackagePricing | null>(null);
@@ -161,10 +149,7 @@ export default function AdSpacesModal({
   const [claimedJustNow, setClaimedJustNow] = useState<string | null>(null);
 
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [adSize, setAdSize] = useState('medium');
-  const [durationBand, setDurationBand] = useState<string>(DURATION_BANDS[0]);
-  const [purchaseMode, setPurchaseMode] = useState<'single' | 'campaign'>('campaign');
-  const [cornerPackageCode, setCornerPackageCode] = useState<'corner_ad' | 'daily_30_days' | 'five_monthly'>('corner_ad');
+  const adSize = 'medium';
   const [packageLength, setPackageLength] = useState<'1 month' | '3 months' | '6 months'>('3 months');
   const [campaignInsertionsByPackage, setCampaignInsertionsByPackage] = useState<Record<'1 month' | '3 months' | '6 months', number>>({
     '1 month': 20,
@@ -199,8 +184,7 @@ export default function AdSpacesModal({
     setSelectedSlot(null);
     setPendingFile(null);
     setPendingFileUrl(null);
-    setPurchaseMode('campaign');
-    setCornerPackageCode('corner_ad');
+    setPackageLength('3 months');
     if (creator.provider === 'tiktok') {
       setTikTokQuote(null);
       setTikTokPackageCode('');
@@ -231,14 +215,9 @@ export default function AdSpacesModal({
         setSlots(spacesJson?.data?.slots ?? []);
         const firstOpenSlot = (spacesJson?.data?.slots ?? []).find((slot: AdSlot) => slot.status === 'open');
         setSelectedSlot(firstOpenSlot?.slotType ?? null);
-        const type = spacesJson?.data?.adType ?? 'corner';
-        setAdType(type);
-        setAdTypeLabel(spacesJson?.data?.adTypeLabel ?? '');
-        setAdTypeDescription(spacesJson?.data?.adTypeDescription ?? '');
         setTier(spacesJson?.data?.tier ?? '');
         setPricingRows(spacesJson?.data?.pricingRows ?? []);
         setChannelPackagePricing(spacesJson?.data?.channelPackagePricing ?? null);
-        setDurationBand((spacesJson?.data?.adType ?? 'corner') === 'corner' ? CORNER_AD_DURATION : DURATION_BANDS[0]);
         setPostingFrequency(spacesJson?.data?.postingFrequency ?? null);
         const estimate = spacesJson?.data?.postingEstimate ?? null;
         setPostingEstimate(estimate);
@@ -300,21 +279,10 @@ export default function AdSpacesModal({
 
   if (!open || !creator) return null;
 
-  const priceForSelection = (): number | null => {
-    const row = pricingRows.find((r) => r.duration === durationBand);
-    if (!row) return null;
-    return (row as any)[adType] ?? null;
-  };
-
-  const price = priceForSelection();
-  const isCornerPackageFlow = adType === 'corner';
-  const cornerPackageTotal = !channelPackagePricing
-    ? null
-    : cornerPackageCode === 'corner_ad'
-      ? channelPackagePricing.cornerAd
-      : cornerPackageCode === 'daily_30_days'
-        ? channelPackagePricing.dailyTotal
-        : channelPackagePricing.fiveMonthlyTotal;
+  const commitmentMonths = CAMPAIGN_PACKAGE_OPTIONS.find((option) => option.value === packageLength)?.months ?? 3;
+  const selectedPlan = channelPackagePricing?.plans.find((plan) => plan.commitmentMonths === commitmentMonths)
+    ?? pricingRows.find((row) => row.commitmentMonths === commitmentMonths)
+    ?? null;
 
   const submitTikTokBooking = async () => {
     const needsAdvertiserImage = tiktokPackageCode === 'advertiser_image_post';
@@ -377,19 +345,10 @@ export default function AdSpacesModal({
   );
   const estimatedInsertions = selectedPackageInsertions || 0;
 
-  const campaignTotal = price !== null ? price * estimatedInsertions : null;
+  const campaignTotal = selectedPlan?.totalPrice ?? null;
   const selectedSlotPosition = selectedSlot ? Number.parseInt(selectedSlot.replace('pct', ''), 10) || 0 : 0;
-  const canSubmit = isCornerPackageFlow
-    ? !!(pendingFile && selectedSlot && cornerPackageTotal !== null)
-    : purchaseMode === 'campaign'
-      ? !!(pendingFile && selectedSlot && campaignTotal !== null && estimatedInsertions > 0)
-      : !!(pendingFile && selectedSlot);
-
-  const displayTotal = isCornerPackageFlow
-    ? cornerPackageTotal
-    : purchaseMode === 'campaign'
-      ? campaignTotal
-      : price;
+  const canSubmit = !!(pendingFile && selectedSlot && campaignTotal !== null && estimatedInsertions > 0);
+  const displayTotal = campaignTotal;
 
   const previewPosition = selectedSlot ? selectedSlotPosition : 45;
   const selectedTikTokPackage = tiktokQuote?.packages.find((item) => item.code === tiktokPackageCode) ?? null;
@@ -407,24 +366,14 @@ export default function AdSpacesModal({
       formData.append('image', pendingFile);
       formData.append('slotType', slotType);
       formData.append('adSize', adSize);
-      formData.append('durationBand', isCornerPackageFlow ? CORNER_AD_DURATION : durationBand);
-      const isCampaign = isCornerPackageFlow
-        ? cornerPackageCode !== 'corner_ad'
-        : purchaseMode === 'campaign';
-      if (isCornerPackageFlow) {
-        formData.append('package_code', cornerPackageCode);
-      } else if (isCampaign) {
-        formData.append('package_months', String(CAMPAIGN_PACKAGE_OPTIONS.find((option) => option.value === packageLength)?.months ?? 3));
-        formData.append('total_insertions', String(Math.max(1, Math.round(estimatedInsertions))));
-      }
+      formData.append('package_months', String(commitmentMonths));
+      formData.append('total_insertions', String(Math.max(1, Math.round(estimatedInsertions))));
 
       // The login cookie is SameSite=Lax and scoped to this site, not the
       // backend's; it won't ride along on this cross-origin request, so
       // send the same JWT explicitly via the non-httpOnly yepper_token cookie.
       const token = getToken();
-      const endpoint = isCampaign
-        ? `${BACKEND_URL}/api/social/youtube/ad-spaces/${creator.id}/campaign/initiate`
-        : `${BACKEND_URL}/api/social/youtube/ad-spaces/${creator.id}/claim/initiate`;
+      const endpoint = `${BACKEND_URL}/api/social/youtube/ad-spaces/${creator.id}/campaign/initiate`;
       const res = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include',
@@ -436,7 +385,7 @@ export default function AdSpacesModal({
       if (res.status === 401) {
         setNeedsLogin(true);
       } else if (!json.success) {
-        setError(json.message || (isCampaign ? 'Failed to start campaign' : 'Failed to claim ad space'));
+        setError(json.message || 'Failed to start campaign');
       } else if (json.allPaid === true) {
         setSlots((prev) => prev.map((s) => (s.slotType === slotType ? { ...s, status: 'claimed' } : s)));
         setClaimedJustNow(slotType);
@@ -652,13 +601,11 @@ export default function AdSpacesModal({
               <VideoPreviewPanel adImageUrl={null} position={previewPosition} showPosition={false} />
 
               <div className="space-y-3">
-                {adTypeLabel && (
-                  <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5">
-                    <p className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wide">This channel's ad format</p>
-                    <p className="text-sm font-bold text-(--color-white) mt-1">{adTypeLabel}</p>
-                    <p className="text-xs text-(--color-muted) mt-1">{adTypeDescription}</p>
-                  </div>
-                )}
+                <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5">
+                  <p className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wide">Ad format</p>
+                  <p className="text-sm font-bold text-(--color-white) mt-1">Squeezeback</p>
+                  <p className="text-xs text-(--color-muted) mt-1">A banner across the left edge and bottom of the video.</p>
+                </div>
 
                 {postingFrequency && (
                   <div className="rounded-xl bg-(--color-surface-2) px-4 py-3.5">
@@ -697,114 +644,54 @@ export default function AdSpacesModal({
             <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
               {/* Controls */}
               <div className="space-y-5">
-                {isCornerPackageFlow ? (
-                  <div>
-                    <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-1">Choose a Corner ad plan</p>
-                    <div className="grid gap-2">
-                      {CORNER_PACKAGE_OPTIONS.map((plan) => {
-                        const selected = cornerPackageCode === plan.code;
-                        return (
-                          <label
-                            key={plan.code}
-                            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
-                              selected ? 'border-white bg-white text-black' : 'border-(--color-border) bg-[#303030] text-white'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={`youtube-corner-plan-${creator.id}`}
-                              value={plan.code}
-                              checked={selected}
-                              onChange={() => setCornerPackageCode(plan.code)}
-                              className="mt-1 accent-red-600"
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-xs font-bold">{plan.title}</span>
+                <div>
+                  <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-1">Squeezeback commitment</p>
+                  <p className="text-xs text-(--color-muted) mb-3">Longer commitments have a lower monthly price.</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {CAMPAIGN_PACKAGE_OPTIONS.map((option) => {
+                      const plan = channelPackagePricing?.plans.find((item) => item.commitmentMonths === option.months);
+                      const isSelected = packageLength === option.value;
+                      const defaultCount = getDefaultInsertionsForPackage(option.value);
+                      const value = Number(campaignInsertionsByPackage[option.value] ?? defaultCount) || defaultCount || 0;
+                      return (
+                        <div
+                          key={option.value}
+                          className={`rounded-lg border p-2.5 transition-colors ${isSelected ? 'border-white bg-white text-black' : 'border-(--color-border) bg-[#303030] text-white'}`}
+                        >
+                          <button type="button" onClick={() => setPackageLength(option.value)} className="w-full text-left">
+                            <span className="block text-xs font-bold">{option.value}</span>
+                            <span className="mt-1 block text-[10px] opacity-70">
+                              {plan ? `RWF ${plan.monthlyPrice.toLocaleString('en-US')} / month` : 'Loading price…'}
                             </span>
-                            <span className="shrink-0 text-xs font-extrabold">
-                              {cornerPackageTotal !== null ? `RWF ${(
-                                plan.code === 'corner_ad'
-                                  ? channelPackagePricing?.cornerAd
-                                  : plan.code === 'daily_30_days'
-                                    ? channelPackagePricing?.dailyTotal
-                                    : channelPackagePricing?.fiveMonthlyTotal
-                              )?.toLocaleString('en-US')}` : '—'}
+                            <span className="mt-1 block text-xs font-extrabold">
+                              {plan ? `RWF ${plan.totalPrice.toLocaleString('en-US')} total` : '—'}
                             </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div>
-                      <div className="flex gap-2 p-1 rounded-xl bg-(--color-surface-2)">
-                        {(['campaign', 'single'] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => setPurchaseMode(mode)}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-bold ${purchaseMode === mode ? 'bg-white text-black' : 'text-(--color-muted)'}`}
-                          >
-                            {mode === 'single' ? 'Single insertion' : 'Campaign (1 / 3 / 6 months)'}
                           </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {purchaseMode === 'campaign' && (!postingEstimate || postingEstimate.source === 'none') ? (
-                      <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-200">
-                        This creator has no posting pace yet, so campaign purchase is unavailable. Switch to Single insertions.
-                      </div>
-                    ) : purchaseMode === 'campaign' ? (
-                      <div>
-                        <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-1">Package length</p>
-                        <p className="text-xs text-(--color-muted) mb-3">Choose your campaign period and how many times you want your ads to come up in that period</p>
-                        <div className="grid max-w-md grid-cols-2 gap-2">
-                          {CAMPAIGN_PACKAGE_OPTIONS.map((option) => {
-                            const isSelected = packageLength === option.value;
-                            const defaultCount = getDefaultInsertionsForPackage(option.value);
-                            const value = Number(campaignInsertionsByPackage[option.value] ?? defaultCount) || defaultCount || 0;
-                            return (
-                              <div
-                                key={option.value}
-                                className={`rounded-lg border p-2.5 transition-colors ${isSelected ? 'border-white bg-white text-black' : 'border-(--color-border) bg-[#303030] text-white'}`}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => setPackageLength(option.value)}
-                                  className="flex w-full items-center justify-between gap-2 text-left"
-                                >
-                                  <span className="text-xs font-bold">{option.value}</span>
-                                </button>
-                                <div className="mt-2 flex items-center justify-between gap-1.5">
-                                  <label htmlFor={`campaign-insertions-${option.months}`} className={`text-[10px] ${isSelected ? 'text-black/60' : 'text-(--color-muted)'}`}>Insertions</label>
-                                  <input
-                                    id={`campaign-insertions-${option.months}`}
-                                    type="number"
-                                    min={1}
-                                    max={100000}
-                                    value={value}
-                                    onFocus={() => setPackageLength(option.value)}
-                                    onChange={(e) => {
-                                      const nextValue = Number(e.target.value) || 0;
-                                      setCampaignInsertionsByPackage((prev) => ({
-                                        ...prev,
-                                        [option.value]: Math.max(1, nextValue),
-                                      }));
-                                      setPackageLength(option.value);
-                                    }}
-                                    className={`w-14 rounded border px-1.5 py-1 text-right text-xs font-bold ${isSelected ? 'border-black/20 bg-black text-white' : 'border-black bg-black text-white'}`}
-                                  />
-                                </div>
-                              </div>
-                            );
-                          })}
+                          <div className="mt-2 flex items-center justify-between gap-1.5">
+                            <label htmlFor={`campaign-insertions-${option.months}`} className={`text-[10px] ${isSelected ? 'text-black/60' : 'text-(--color-muted)'}`}>Insertions</label>
+                            <input
+                              id={`campaign-insertions-${option.months}`}
+                              type="number"
+                              min={1}
+                              max={100000}
+                              value={value}
+                              onFocus={() => setPackageLength(option.value)}
+                              onChange={(event) => {
+                                const nextValue = Number(event.target.value) || 0;
+                                setCampaignInsertionsByPackage((previous) => ({
+                                  ...previous,
+                                  [option.value]: Math.max(1, nextValue),
+                                }));
+                                setPackageLength(option.value);
+                              }}
+                              className={`w-14 rounded border px-1.5 py-1 text-right text-xs font-bold ${isSelected ? 'border-black/20 bg-black text-white' : 'border-black bg-black text-white'}`}
+                            />
+                          </div>
                         </div>
-                      </div>
-                    ) : null}
-                  </>
-                )}
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <div>
                   <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-2">Slot position</p>
@@ -832,23 +719,6 @@ export default function AdSpacesModal({
                   </div>
                 </div>
 
-                {!isCornerPackageFlow && (
-                  <div>
-                    <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-2">Duration</p>
-                    <div className="flex gap-2">
-                      {DURATION_BANDS.map((band) => (
-                      <button
-                        key={band}
-                        onClick={() => setDurationBand(band)}
-                        className={`flex-1 py-2.5 rounded-xl text-sm font-bold font-mono ${durationBand === band ? 'bg-white text-black' : 'bg-(--color-surface-2) text-(--color-muted)'}`}
-                      >
-                        {band}
-                      </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
               </div>
 
               {/* Preview */}
@@ -873,11 +743,7 @@ export default function AdSpacesModal({
               >
                 {!!selectedSlot && claimingSlot === selectedSlot
                   ? 'Processing…'
-                  : isCornerPackageFlow
-                    ? 'Continue to payment'
-                    : purchaseMode === 'campaign'
-                      ? `Start Campaign · ${displayTotal?.toLocaleString() ?? '—'} RWF`
-                      : `Claim Slot · ${displayTotal?.toLocaleString() ?? '—'} RWF`}
+                  : `Start Squeezeback Campaign · ${displayTotal?.toLocaleString() ?? '—'} RWF`}
               </button>
             </div>
           </div>

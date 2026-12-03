@@ -91,35 +91,19 @@ function buildVideoTransformations({ activeSlots, duration, sourceWidth }) {
   const transformations = [];
 
   for (const slot of activeSlots) {
-    const format = AD_FORMATS[slot.claim.adType] || AD_FORMATS.corner;
+    const format = AD_FORMATS.squeezeback;
     const sizes = format.sizes[slot.claim.adSize] || format.sizes.medium;
     const start = Number(slot.time.toFixed(3));
     const windowLength = Number(Math.min(AD_WINDOW_SEC, duration - slot.time).toFixed(3));
     const imageId = `authenticated:${slot.imagePublicId.replace(/\//g, ':')}`;
 
-    if (slot.claim.adType === 'lbar') {
-      transformations.push(
-        { overlay: imageId },
-        { width: Math.max(1, Math.round(sourceWidth * sizes.vRatio)), crop: 'scale' },
-        { start_offset: String(start), duration: String(windowLength), gravity: 'west', flags: 'layer_apply' },
-        { overlay: imageId },
-        { width: Math.max(1, Math.round(sourceWidth * sizes.hRatio)), crop: 'scale' },
-        { start_offset: String(start), duration: String(windowLength), gravity: 'south', flags: 'layer_apply' },
-      );
-      continue;
-    }
-
     transformations.push(
       { overlay: imageId },
-      { width: Math.max(1, Math.round(sourceWidth * sizes.ratio)), crop: 'scale' },
-      {
-        start_offset: String(start),
-        duration: String(windowLength),
-        gravity: 'south_east',
-        x: 20,
-        y: 20,
-        flags: 'layer_apply',
-      },
+      { width: Math.max(1, Math.round(sourceWidth * sizes.vRatio)), crop: 'scale' },
+      { start_offset: String(start), duration: String(windowLength), gravity: 'west', flags: 'layer_apply' },
+      { overlay: imageId },
+      { width: Math.max(1, Math.round(sourceWidth * sizes.hRatio)), crop: 'scale' },
+      { start_offset: String(start), duration: String(windowLength), gravity: 'south', flags: 'layer_apply' },
     );
   }
 

@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import PlatformCreatorCard from '@/app/_components/dashboard/PlatformCreatorCard';
 import type { PublicCreator } from '@/app/_lib/public-home';
+import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import { getToken } from '@/app/(adsense)/utils/token';
 import {
   clearDemoSession,
@@ -45,9 +46,9 @@ interface TikTokQuote {
 }
 
 const PACKAGE_OPTIONS = [
-  { code: 'corner_ad', name: 'One Corner ad', summary: 'One ad placement in a creator video.' },
-  { code: 'daily_30_days', name: 'Daily Corner ads for 30 days', summary: 'A daily placement for 30 days.' },
-  { code: 'five_monthly', name: '5 Corner ads per month', summary: 'Five placements during one month.' },
+  { code: 'month_1', name: '1 month', months: 1 },
+  { code: 'month_3', name: '3 months', months: 3 },
+  { code: 'month_6', name: '6 months', months: 6 },
 ] as const;
 
 const VIEWER_SAMPLES: Omit<DemoViewer, 'viewedAt'>[] = [
@@ -66,22 +67,14 @@ function formatRwf(amount: number): string {
   return `RWF ${amount.toLocaleString('en-US')}`;
 }
 
-function getPackagePrice(subscribers: number, code: (typeof PACKAGE_OPTIONS)[number]['code']): number {
-  const tier = subscribers < 1_000
-    ? { corner: 10_000, daily: 2_061, five: 30_000 }
-    : subscribers < 5_000
-      ? { corner: 200_000, daily: 1_717, five: 30_000 }
-      : subscribers < 20_000
-        ? { corner: 200_000, daily: 2_747, five: 30_000 }
-        : subscribers < 50_000
-          ? { corner: 200_000, daily: 5_152, five: 30_000 }
-          : subscribers < 150_000
-            ? { corner: 200_000, daily: 7_899, five: 30_000 }
-            : { corner: 1_000_000, daily: 11_000, five: 80_000 };
+function getMonthlyPackagePrice(subscribers: number, code: (typeof PACKAGE_OPTIONS)[number]['code']): number {
+  const packagePlan = PACKAGE_OPTIONS.find((item) => item.code === code)!;
+  return getYoutubePricingForCommitment(subscribers, packagePlan.months).monthlyPrice;
+}
 
-  if (code === 'corner_ad') return tier.corner;
-  if (code === 'daily_30_days') return tier.daily * 30;
-  return tier.five * 5;
+function getPackagePrice(subscribers: number, code: (typeof PACKAGE_OPTIONS)[number]['code']): number {
+  const packagePlan = PACKAGE_OPTIONS.find((item) => item.code === code)!;
+  return getYoutubePricingForCommitment(subscribers, packagePlan.months).totalPrice;
 }
 
 function readImage(file: File): Promise<string> {
@@ -154,10 +147,16 @@ function VideoPlacementPreview({ creativeImage, channelName, videoTitle, provide
         {provider === 'tiktok' ? 'DEMO POST' : 'DEMO VIDEO'} · {channelName}
       </div>
       {provider === 'youtube' && (
-        <div className="absolute bottom-[13%] right-[4%] w-[32%] overflow-hidden rounded border border-white bg-white shadow-xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={creativeImage} alt="Your ad placement preview" className="block h-auto w-full" />
-        </div>
+        <>
+          <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-white bg-white shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={creativeImage} alt="Squeezeback placement preview" className="h-full w-full object-cover" />
+          </div>
+          <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-white bg-white shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={creativeImage} alt="" aria-hidden="true" className="h-full w-full object-cover" />
+          </div>
+        </>
       )}
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/65 px-3 py-2 text-[10px] text-white/75">
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
@@ -184,7 +183,7 @@ export default function DemoExperience() {
   const [view, setView] = useState<View>('channels');
   const [platformFilter, setPlatformFilter] = useState<'all' | 'youtube' | 'tiktok'>('all');
   const [selectedChannel, setSelectedChannel] = useState<PublicCreator | null>(null);
-  const [selectedPackage, setSelectedPackage] = useState<(typeof PACKAGE_OPTIONS)[number]['code']>('corner_ad');
+  const [selectedPackage, setSelectedPackage] = useState<(typeof PACKAGE_OPTIONS)[number]['code']>('month_1');
   const [tiktokQuote, setTiktokQuote] = useState<TikTokQuote | null>(null);
   const [tiktokQuoteError, setTiktokQuoteError] = useState('');
   const [tiktokPackageCode, setTiktokPackageCode] = useState('');
@@ -246,7 +245,7 @@ export default function DemoExperience() {
 
   const chooseChannel = (channel: PublicCreator) => {
     setSelectedChannel(channel);
-    setSelectedPackage('corner_ad');
+    setSelectedPackage('month_1');
     setTiktokQuote(null);
     setTiktokQuoteError('');
     setTiktokPackageCode('');
@@ -548,15 +547,15 @@ export default function DemoExperience() {
               </div>
 
               <fieldset>
-                <legend className="mb-2 text-xs font-bold text-white/80">Choose an advertising package</legend>
+                <legend className="mb-2 text-xs font-bold text-white/80">Choose a Squeezeback commitment</legend>
                 <div className="space-y-2">
                   {PACKAGE_OPTIONS.map((option) => (
                     <label key={option.code} className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3 transition ${selectedPackage === option.code ? 'border-coral bg-coral/10' : 'border-white/10 hover:border-white/25'}`}>
                       <span className="flex gap-2.5">
                         <input type="radio" name="demo-package" checked={selectedPackage === option.code} onChange={() => setSelectedPackage(option.code)} className="mt-0.5 accent-[#e8472b]" />
-                        <span><span className="block text-xs font-bold">{option.name}</span><span className="mt-1 block text-[11px] text-white/45">{option.summary}</span></span>
+                        <span><span className="block text-xs font-bold">{option.name}</span><span className="mt-1 block text-[11px] text-white/45">{formatRwf(getMonthlyPackagePrice(selectedChannelAudience, option.code))} / month</span></span>
                       </span>
-                      <span className="shrink-0 text-xs font-bold text-coral-text">{formatRwf(getPackagePrice(selectedChannelAudience, option.code))}</span>
+                      <span className="shrink-0 text-right text-xs font-bold text-coral-text">{formatRwf(getPackagePrice(selectedChannelAudience, option.code))}<span className="mt-1 block text-[10px] font-normal text-white/45">total</span></span>
                     </label>
                   ))}
                 </div>

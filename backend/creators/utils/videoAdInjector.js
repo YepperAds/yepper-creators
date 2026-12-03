@@ -98,32 +98,22 @@ function buildContinuousOverlayFilter({ activeSlots, duration }) {
     const start = Number(slot.time.toFixed(3));
     const end = Number(Math.min(duration, slot.time + AD_WINDOW_SEC).toFixed(3));
     const fadeOutStart = Math.max(0, end - start - FADE_SEC).toFixed(3);
-    const fmt = AD_FORMATS[slot.claim.adType] || AD_FORMATS.corner;
+    const fmt = AD_FORMATS.squeezeback;
     const sizes = fmt.sizes[slot.claim.adSize] || fmt.sizes.medium;
     const outputLabel = `[overlay${slotIndex}]`;
 
-    if (slot.claim.adType === 'lbar') {
-      const leftLabel = `[left${slotIndex}]`;
-      const bottomLabel = `[bottom${slotIndex}]`;
-      const leftInput = inputIndex++;
-      const bottomInput = inputIndex++;
-      inputs.push({ imagePath: slot.imagePath });
-      inputs.push({ imagePath: slot.imagePath });
-      filters.push(
-        `[${leftInput}:v]scale=iw*${sizes.vRatio}:ih,format=rgba,fade=t=in:st=0:d=${FADE_SEC}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${FADE_SEC}:alpha=1,trim=duration=${end - start},setpts=PTS-STARTPTS+${start}/TB${leftLabel};`,
-        `[${bottomInput}:v]scale=iw:ih*${sizes.hRatio},format=rgba,fade=t=in:st=0:d=${FADE_SEC}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${FADE_SEC}:alpha=1,trim=duration=${end - start},setpts=PTS-STARTPTS+${start}/TB${bottomLabel};`,
-        `${currentVideo}${leftLabel}overlay=x=0:y=0:enable='between(t,${start},${end})':eof_action=pass:repeatlast=0[tmp${slotIndex}];`,
-        `[tmp${slotIndex}]${bottomLabel}overlay=x=0:y=H-h:enable='between(t,${start},${end})':eof_action=pass:repeatlast=0${outputLabel}`,
-      );
-    } else {
-      const badgeLabel = `[badge${slotIndex}]`;
-      const imageInput = inputIndex++;
-      inputs.push({ imagePath: slot.imagePath });
-      filters.push(
-        `[${imageInput}:v]scale=iw*${sizes.ratio}:-1,pad=iw+16:ih+16:8:8:color=white,format=rgba,fade=t=in:st=0:d=${FADE_SEC}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${FADE_SEC}:alpha=1,trim=duration=${end - start},setpts=PTS-STARTPTS+${start}/TB${badgeLabel};`,
-        `${currentVideo}${badgeLabel}overlay=x=W-w-20:y=H-h-20:enable='between(t,${start},${end})':eof_action=pass:repeatlast=0${outputLabel}`,
-      );
-    }
+    const leftLabel = `[left${slotIndex}]`;
+    const bottomLabel = `[bottom${slotIndex}]`;
+    const leftInput = inputIndex++;
+    const bottomInput = inputIndex++;
+    inputs.push({ imagePath: slot.imagePath });
+    inputs.push({ imagePath: slot.imagePath });
+    filters.push(
+      `[${leftInput}:v]scale=iw*${sizes.vRatio}:ih,format=rgba,fade=t=in:st=0:d=${FADE_SEC}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${FADE_SEC}:alpha=1,trim=duration=${end - start},setpts=PTS-STARTPTS+${start}/TB${leftLabel};`,
+      `[${bottomInput}:v]scale=iw:ih*${sizes.hRatio},format=rgba,fade=t=in:st=0:d=${FADE_SEC}:alpha=1,fade=t=out:st=${fadeOutStart}:d=${FADE_SEC}:alpha=1,trim=duration=${end - start},setpts=PTS-STARTPTS+${start}/TB${bottomLabel};`,
+      `${currentVideo}${leftLabel}overlay=x=0:y=0:enable='between(t,${start},${end})':eof_action=pass:repeatlast=0[tmp${slotIndex}];`,
+      `[tmp${slotIndex}]${bottomLabel}overlay=x=0:y=H-h:enable='between(t,${start},${end})':eof_action=pass:repeatlast=0${outputLabel}`,
+    );
     currentVideo = outputLabel;
   });
 

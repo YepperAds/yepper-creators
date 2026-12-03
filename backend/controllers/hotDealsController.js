@@ -358,7 +358,7 @@ async function buildItemRow(item) {
     const commitmentMonths = Number(item.commitmentMonths);
     const { systemPrice, tier } = await resolveYoutubeSystemPrice(item.creatorId, commitmentMonths);
     return {
-      item_type: 'youtube', creator_id: item.creatorId, slot_type: '25pct', package_code: 'daily_30_days',
+      item_type: 'youtube', creator_id: item.creatorId, slot_type: '25pct', package_code: 'month_1',
       duration_band: null, commitment_months: commitmentMonths, ad_type: null, tier, website_id: null, category_id: null,
       system_price: systemPrice, deal_price: item.dealPrice != null ? Number(item.dealPrice) : systemPrice,
     };
@@ -695,7 +695,7 @@ async function finalizeHotDealPurchase({ deal, advertiserId, checkoutInfo, walle
         const packageMonths = Number(item.commitmentMonths || 1);
         if (![1, 3, 6].includes(packageMonths)) throw httpError(409, 'A YouTube package in this deal has an invalid commitment');
         const totalInsertions = packageMonths * 30;
-        const adType = creator.rows[0].ad_type_preference || 'corner';
+        const adType = 'squeezeback';
         const creatorEarnings = Math.round(item.dealPrice * CREATOR_SHARE);
         const yepperCut = item.dealPrice - creatorEarnings;
         const itemTxRef = `${tx_ref}_${item.id}`;

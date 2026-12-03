@@ -1,28 +1,14 @@
 'use strict';
 
 // Creators edit the advertiser's creative into their video themselves before
-// uploading — Render never touches video bytes for ad placement at all. What's
-// left here is just the ad-format catalog (corner badge vs L-bar, sizes)
-// shared by the advertiser-facing claim flow, plus a small memory logger
-// reused by the YouTube-upload relay job.
+// uploading. This catalog defines the single supported YouTube format.
 
-// Visual ad formats an advertiser picks when claiming a slot. Sizes are
-// expressed as ratios of the video's own width/height so they scale to any
-// resolution. Exported so the frontend can render the same labels/descriptions
-// without duplicating them.
+// The supported YouTube placement format. Sizes are expressed as ratios of
+// the video's own width/height so they scale to any resolution.
 const AD_FORMATS = {
-  corner: {
-    label: 'Corner Badge',
-    description: 'A small badge that pops up in a corner of the video and fades in/out without covering the content.',
-    sizes: {
-      small:  { ratio: 0.20 },
-      medium: { ratio: 0.28 },
-      large:  { ratio: 0.36 },
-    },
-  },
-  lbar: {
-    label: 'L-Bar',
-    description: 'An L-shaped banner — a strip down the left edge plus a strip along the bottom — more visible than a corner badge, like on-screen TV branding.',
+  squeezeback: {
+    label: 'Squeezeback',
+    description: 'A branded banner across the left edge and bottom of the video.',
     sizes: {
       small:  { vRatio: 0.06, hRatio: 0.10 },
       medium: { vRatio: 0.08, hRatio: 0.14 },

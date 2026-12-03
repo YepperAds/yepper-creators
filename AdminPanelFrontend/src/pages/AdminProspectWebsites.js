@@ -12,9 +12,12 @@ import { adminFetch } from '../utils/adminApi';
 
 const ALLOWED_ICON_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'image/webp'];
 const YOUTUBE_PACKAGE_NAMES = {
-  corner_ad: 'One 60-second Corner ad',
-  daily_30_days: 'Daily 60-second Corner ads for 30 days',
-  five_monthly: '5 60-second Corner ads per month',
+  month_1: 'Squeezeback · 1 month',
+  month_3: 'Squeezeback · 3 months',
+  month_6: 'Squeezeback · 6 months',
+  corner_ad: 'Squeezeback · legacy 1-month plan',
+  daily_30_days: 'Squeezeback · legacy 30-day plan',
+  five_monthly: 'Squeezeback · legacy 5-insertion plan',
   social_video: 'One video + social media promotion',
   weekly: 'Weekly promotion (5 videos/month)',
   thirty_days: '30-day promotion',

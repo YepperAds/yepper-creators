@@ -454,9 +454,12 @@ export default function AdminYoutubers() {
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {{
-                    corner_ad: 'One 60-second Corner ad',
-                    daily_30_days: 'Daily Corner ads for 30 days',
-                    five_monthly: '5 Corner ads per month',
+                    month_1: 'Squeezeback · 1 month',
+                    month_3: 'Squeezeback · 3 months',
+                    month_6: 'Squeezeback · 6 months',
+                    corner_ad: 'Squeezeback · legacy 1-month plan',
+                    daily_30_days: 'Squeezeback · legacy 30-day plan',
+                    five_monthly: 'Squeezeback · legacy 5-insertion plan',
                     social_video: 'One video + social media promotion',
                     weekly: 'Weekly promotion (5 videos/month)',
                     thirty_days: '30-day promotion',

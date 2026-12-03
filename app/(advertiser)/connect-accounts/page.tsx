@@ -142,9 +142,6 @@ export default function ConnectAccountsPage() {
   const [adSpacesLoading, setAdSpacesLoading] = useState(true);
   const [adSpacesError, setAdSpacesError] = useState('');
   const [slotSaving, setSlotSaving] = useState(false);
-  const [adType, setAdType] = useState('corner');
-  const [adFormatCatalog, setAdFormatCatalog] = useState<{ type: string; label: string; description: string }[]>([]);
-  const [adTypeSaving, setAdTypeSaving] = useState(false);
   const [postingFrequency, setPostingFrequency] = useState<{ label: string; averageDaysBetweenPosts: number; hasHistory: boolean; isEstimated: boolean; source?: 'measured' | 'stated' | 'none' } | null>(null);
   const [savingPostingPace, setSavingPostingPace] = useState(false);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
@@ -355,8 +352,7 @@ export default function ConnectAccountsPage() {
 
   // Read-only status of this creator's 3 placement slots: advertisers claim
   // them via "Collaborate with [you]" from the Explore / Advertise feed.
-  // The ad TYPE (corner badge vs L-bar) is the creator's own choice below;
-  // advertisers only pick a size and upload their creative into it.
+  // YouTube placements use the single Squeezeback format.
   useEffect(() => {
     if (!user?.id) return;
     setAdSpacesLoading(true);
@@ -367,7 +363,6 @@ export default function ConnectAccountsPage() {
         if (json?.success) {
           setAdSpaces(json.data?.slots ?? []);
           setActiveSlots(json.data?.activeSlots ?? []);
-          setAdType(json.data?.adType ?? 'corner');
           setPostingFrequency(json.data?.postingFrequency ?? null);
           setYoutubePricing(
             json.data?.tier && json.data?.pricingRows
@@ -380,11 +375,6 @@ export default function ConnectAccountsPage() {
       })
       .catch(() => setAdSpacesError('Failed to load ad spaces.'))
       .finally(() => setAdSpacesLoading(false));
-
-    fetch('/api/social/youtube/ad-formats', { credentials: 'include', cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => setAdFormatCatalog(json?.data?.types ?? []))
-      .catch(() => {});
 
     fetch('/api/social/youtube/ad-slots', { credentials: 'include', cache: 'no-store' })
       .then((r) => r.json())
@@ -448,23 +438,6 @@ export default function ConnectAccountsPage() {
       });
     return () => { cancelled = true; };
   }, [user?.id, requestManualYoutubePost]);
-
-  const handleAdTypeChange = async (nextType: string) => {
-    if (nextType === adType) return;
-    setAdTypeSaving(true);
-    try {
-      const res = await fetch('/api/social/youtube/ad-type-preference', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adType: nextType }),
-      });
-      const json = await res.json();
-      if (json.success) setAdType(nextType);
-    } finally {
-      setAdTypeSaving(false);
-    }
-  };
 
   const handleSlotToggle = async (slotKey: string) => {
     if (!user?.id) return;
@@ -847,26 +820,13 @@ export default function ConnectAccountsPage() {
                 <div className="p-5 space-y-3">
                   {/* Ad spaces: advertisers claim these via "Collaborate with you" on Explore/Advertise */}
                   <div className="rounded-xl border border-(--color-border) bg-(--color-surface-2) p-4">
-                    <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-2">Ad Type</p>
-                    <p className="text-[10px] text-(--color-muted) mb-2">Pick one format for your channel: advertisers can only choose a size, not the type.</p>
-                    <div className="space-y-1.5 mb-4">
-                      {adFormatCatalog.map((t) => (
-                        <label key={t.type} className="flex items-center gap-3 text-xs text-(--color-white) cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface-1) p-2 hover:bg-(--color-surface-3)">
-                          <input
-                            type="radio"
-                            name="creatorAdType"
-                            checked={adType === t.type}
-                            onChange={() => handleAdTypeChange(t.type)}
-                            disabled={adTypeSaving}
-                            className="accent-emerald-500 shrink-0"
-                          />
-                          <AdFormatPreview type={t.type === 'lbar' ? 'lbar' : 'corner'} />
-                          <span>
-                            <span className="font-semibold">{t.label}</span>
-                            <span className="block text-[10px] text-(--color-muted) mt-0.5">{t.description}</span>
-                          </span>
-                        </label>
-                      ))}
+                    <p className="text-[10px] font-bold text-(--color-muted) uppercase tracking-wide mb-2">YouTube ad format</p>
+                    <div className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-1) p-2">
+                      <AdFormatPreview />
+                      <span>
+                        <span className="text-xs font-semibold">Squeezeback</span>
+                        <span className="mt-0.5 block text-[10px] text-(--color-muted)">A branded banner across the left edge and bottom of the video.</span>
+                      </span>
                     </div>
 
                     <div className="mb-3 rounded-xl border border-(--color-border) bg-(--color-surface-1) px-3 py-2">
@@ -934,7 +894,7 @@ export default function ConnectAccountsPage() {
                                 )}
                                 <div className="min-w-0 flex-1">
                                   <p className="text-xs font-semibold text-(--color-white)">{claim.slotType.replace('pct', '%')} slot ad</p>
-                                  <p className="mt-0.5 text-[10px] text-(--color-muted)">{claim.adType === 'lbar' ? 'L-Bar' : 'Corner Badge'} · {claim.adSize}</p>
+                                  <p className="mt-0.5 text-[10px] text-(--color-muted)">Squeezeback · {claim.adSize}</p>
                                   {claim.campaignUntil && (
                                     <p className="mt-0.5 text-[10px] text-(--color-muted)">
                                       Active until {new Date(claim.campaignUntil).toLocaleDateString()}
@@ -1082,28 +1042,24 @@ export default function ConnectAccountsPage() {
                         <table className="w-full text-xs">
                           <thead>
                             <tr className="border-b border-(--color-border)">
-                              <th className="px-4 py-2 text-left text-[10px] font-bold text-(--color-muted) uppercase">Duration</th>
-                              <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'corner' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
-                                Corner Badge (RWF){adType === 'corner' ? ' (yours)' : ''}
-                              </th>
-                              <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'lbar' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
-                                L-Bar (RWF){adType === 'lbar' ? ' (yours)' : ''}
-                              </th>
+                              <th className="px-4 py-2 text-left text-[10px] font-bold text-(--color-muted) uppercase">Commitment</th>
+                              <th className="px-4 py-2 text-right text-[10px] font-bold text-(--color-muted) uppercase">Price / month (RWF)</th>
+                              <th className="px-4 py-2 text-right text-[10px] font-bold text-(--color-muted) uppercase">Contract total (RWF)</th>
                             </tr>
                           </thead>
                           <tbody>
                             {ytPricing.rows.map(row => (
-                              <tr key={row.duration} className="border-b border-(--color-border) last:border-0">
-                                <td className="px-4 py-2.5 font-mono text-[11px] text-(--color-muted)">{row.duration}</td>
-                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.corner.toLocaleString()}</td>
-                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.lbar.toLocaleString()}</td>
+                              <tr key={row.commitmentMonths} className="border-b border-(--color-border) last:border-0">
+                                <td className="px-4 py-2.5 font-mono text-[11px] text-(--color-muted)">{row.commitmentMonths} month{row.commitmentMonths === 1 ? '' : 's'}</td>
+                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.monthlyPrice.toLocaleString()}</td>
+                                <td className="px-4 py-2.5 text-right font-bold text-(--color-white)">{row.totalPrice.toLocaleString()}</td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       </div>
                       <p className="px-4 py-2 text-[10px] text-(--color-muted) border-t border-(--color-border)">
-                        Creator earns 70% · Yepper takes 30% · 30-second ad prices · Advertisers pay whichever RWF column matches your chosen ad format
+                        Squeezeback placement · Creator earns 70% · Yepper takes 30%
                       </p>
                     </div>
                   )}
@@ -1343,8 +1299,7 @@ export default function ConnectAccountsPage() {
 
 //   // Read-only status of this creator's 3 placement slots: advertisers claim
 //   // them via "Collaborate with [you]" from the Explore / Advertise feed.
-//   // The ad TYPE (corner badge vs L-bar) is the creator's own choice below;
-//   // advertisers only pick a size and upload their creative into it.
+//   // YouTube ad placements use the single Squeezeback format.
 //   useEffect(() => {
 //     if (!user?.id) return;
 //     setAdSpacesLoading(true);
@@ -1760,10 +1715,10 @@ export default function ConnectAccountsPage() {
 //                             <tr className="border-b border-(--color-border)">
 //                               <th className="px-4 py-2 text-left text-[10px] font-bold text-(--color-muted) uppercase">Duration</th>
 //                               <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'corner' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
-//                                 Corner Badge{adType === 'corner' ? ' (yours)' : ''}
+//                                 Squeezeback
 //                               </th>
 //                               <th className={`px-4 py-2 text-right text-[10px] font-bold uppercase ${adType === 'lbar' ? 'text-emerald-400' : 'text-(--color-muted)'}`}>
-//                                 L-Bar{adType === 'lbar' ? ' (yours)' : ''}
+//                                 Monthly contract total
 //                               </th>
 //                             </tr>
 //                           </thead>

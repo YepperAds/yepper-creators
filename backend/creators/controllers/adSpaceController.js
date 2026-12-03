@@ -229,15 +229,14 @@ exports.getAdFormats = (req, res) => {
 };
 
 // GET /api/social/youtube/ad-spaces/:creatorId — public: shows each slot's
-// open/claimed status, plus the creator's fixed ad format (chosen on their
-// own dashboard — advertisers don't get to pick it). No other creative
+// open/claimed status and the single supported Squeezeback format. No other creative
 // details leak to advertisers who didn't make the claim.
 exports.getAdSpaces = async (req, res) => {
   const { creatorId } = req.params;
   try {
     const creatorRes = await query(`SELECT ad_type_preference, active_ad_slots FROM creators WHERE id = $1`, [creatorId]);
     if (!creatorRes.rowCount) return res.status(404).json({ success: false, message: 'Creator not found' });
-    const adType = creatorRes.rows[0].ad_type_preference || 'corner';
+    const adType = 'squeezeback';
     const activeSlots = getActiveSlotConfigValue(creatorRes.rows[0].active_ad_slots);
     const activeSet = new Set(activeSlots);
 
@@ -373,23 +372,22 @@ exports.sendAdSpaceInvite = async (req, res) => {
   }
 };
 
-// GET /api/social/youtube/ad-type-preference — the logged-in creator's own
-// current ad format choice.
+// GET /api/social/youtube/ad-type-preference — returns the supported format.
 exports.getAdTypePreference = async (req, res) => {
   const creatorId = getSessionUserId(req);
   if (!creatorId) return res.status(401).json({ success: false });
   try {
     const result = await query(`SELECT ad_type_preference FROM creators WHERE id = $1`, [creatorId]);
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'Creator not found' });
-    return res.json({ success: true, data: { adType: result.rows[0].ad_type_preference || 'corner' } });
+    return res.json({ success: true, data: { adType: 'squeezeback' } });
   } catch (err) {
     console.error('[adSpaces] getAdTypePreference error:', err);
     return res.status(500).json({ success: false, message: 'Failed to load ad type preference' });
   }
 };
 
-// POST /api/social/youtube/ad-type-preference — the creator sets ONE ad
-// format for their whole channel; every future claim uses it.
+// POST /api/social/youtube/ad-type-preference — retained for compatibility;
+// only Squeezeback is accepted.
 exports.setAdTypePreference = async (req, res) => {
   const creatorId = getSessionUserId(req);
   if (!creatorId) return res.status(401).json({ success: false });

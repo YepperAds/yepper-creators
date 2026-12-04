@@ -115,6 +115,7 @@ export default function DashboardFeed({
         ))}
       </div>
       <YoutubeChannelPackagePicker
+        key={selectedPartnerChannel?.id ?? 'closed'}
         channel={selectedPartnerChannel}
         onClose={() => setSelectedPartnerChannel(null)}
       />

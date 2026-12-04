@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { youtubeChannelAPI } from '@/app/_lib/adsense-api';
-import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import type { PublicCreator } from '@/app/_lib/public-home';
 
 const CHANNEL_PACKAGES = [
@@ -13,6 +12,12 @@ const CHANNEL_PACKAGES = [
 
 function formatRwf(amount: number): string {
   return `RWF ${amount.toLocaleString('en-US')}`;
+}
+
+interface PackagePricing {
+  tier: string;
+  plans: { commitmentMonths: 1 | 3 | 6; monthlyPrice: number; totalPrice: number }[];
+  deliverable_description: string;
 }
 
 function SqueezebackPreview() {
@@ -48,11 +53,21 @@ export default function YoutubeChannelPackagePicker({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [pricing, setPricing] = useState<PackagePricing | null>(null);
+  const [pricingError, setPricingError] = useState('');
   useEffect(() => {
-    setStep('channel');
-    setPackageCode(null);
-    setSubmitted(false);
-    setError('');
+    if (!channel?.id) return;
+    let active = true;
+    fetch(`/api/social/youtube/ad-spaces/${encodeURIComponent(channel.id)}`, { cache: 'no-store' })
+      .then(async (response) => {
+        const json = await response.json();
+        if (!response.ok || !json.success) throw new Error(json.message || 'Could not load package pricing');
+        if (active) setPricing(json.data.channelPackagePricing);
+      })
+      .catch((requestError) => {
+        if (active) setPricingError(requestError instanceof Error ? requestError.message : 'Could not load package pricing');
+      });
+    return () => { active = false; };
   }, [channel?.id]);
 
   if (!channel) return null;
@@ -107,7 +122,8 @@ export default function YoutubeChannelPackagePicker({
             <div className="grid gap-4">
               <div className="grid gap-2">
                 {CHANNEL_PACKAGES.map((option) => {
-                  const pricing = getYoutubePricingForCommitment(channel.subscribers, option.months);
+                  const plan = pricing?.plans.find((item) => item.commitmentMonths === option.months);
+                  const oneMonthPrice = pricing?.plans.find((item) => item.commitmentMonths === 1)?.monthlyPrice;
                   return (
                     <label
                       key={option.code}
@@ -130,20 +146,32 @@ export default function YoutubeChannelPackagePicker({
                         <span className="min-w-0 text-sm font-bold text-white">Squeezeback · {option.name}</span>
                       </span>
                       <span className="mt-2 block pl-6 text-sm font-semibold text-white tabular-nums">
-                        {formatRwf(pricing.monthlyPrice)} / month
+                        {oneMonthPrice !== undefined ? `${formatRwf(oneMonthPrice)} / month` : 'Loading price…'}
                       </span>
                       <span className="mt-1 block pl-6 text-sm text-subtle">
-                        {option.months === 1 ? '1 month' : `${option.months} months · save ${option.months === 3 ? '5' : '10'}%`}
+                        {plan
+                          ? option.months === 1
+                            ? '1 month · no discount'
+                            : `${option.months} months: ${formatRwf(plan.monthlyPrice)} / month, you save ${Math.round((1 - plan.monthlyPrice / (oneMonthPrice || plan.monthlyPrice)) * 100)}%`
+                          : 'Price unavailable'}
                       </span>
                     </label>
                   );
                 })}
+              </div>
+              <p className="text-xs text-subtle">
+                Commitment discounts apply only when you commit and pay upfront.
+              </p>
+              <div className="rounded-lg bg-surface-2 p-3 text-sm">
+                <p className="font-semibold">What you get</p>
+                <p className="mt-1 text-subtle">{pricing?.deliverable_description || 'Deliverable to be defined by Yepper'}</p>
               </div>
               <div className="w-full max-w-sm">
                 <SqueezebackPreview />
               </div>
             </div>
             {error && <p role="alert" className="mt-3 text-xs text-coral-text">{error}</p>}
+            {pricingError && <p role="alert" className="mt-3 text-xs text-coral-text">{pricingError}</p>}
             {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Request Sent. The Yepper team will follow up.</p>}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button type="button" onClick={() => setStep('channel')} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white/75 hover:bg-white/5">

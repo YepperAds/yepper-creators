@@ -19,7 +19,7 @@ const {
 } = require('../../AdOwner/controllers/PaymentController');
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { AD_SIZES } = require('../utils/adOverlay');
-const { CREATOR_SHARE } = require('../utils/processingBudget');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('./adSpaceController');
 
 // POST /api/social/youtube/ad-spaces/:creatorId/claim/initiate
@@ -62,7 +62,8 @@ exports.initiateClaimPayment = async (req, res) => {
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
-    const priced = getYoutubeChannelCampaignPricing(subscribers, 1);
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const priced = getYoutubeChannelCampaignPricing(subscribers, 1, pricingConfig);
     if (!priced) return res.status(400).json({ success: false, message: 'Invalid YouTube commitment' });
     const { tier, totalCost } = priced;
 
@@ -73,7 +74,7 @@ exports.initiateClaimPayment = async (req, res) => {
     const walletToUse = Math.min(walletBalance, totalCost);
     const remainingAmount = totalCost - walletToUse;
 
-    const creatorEarnings = Math.round(totalCost * CREATOR_SHARE);
+    const creatorEarnings = Math.round(totalCost * pricingConfig.creatorShare);
     const yepperCut = totalCost - creatorEarnings;
 
     const imageUrl = await uploadCreativeToCloudinary(req.file);

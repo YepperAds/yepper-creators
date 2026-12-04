@@ -6,6 +6,7 @@ const { query }  = require('../../config/db');
 const cloudinary  = require('../../config/storage');
 const { AD_FORMATS, AD_TYPES, AD_SIZES } = require('../utils/adOverlay');
 const { getYoutubeTierPricing, getYoutubeChannelPackagePricing } = require('../utils/youtubeTierPricing');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const sendEmailNotification = require('../../controllers/emailService');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -276,8 +277,12 @@ exports.getAdSpaces = async (req, res) => {
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
-    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers);
-    const channelPackagePricing = getYoutubeChannelPackagePricing(subscribers);
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers, pricingConfig);
+    const channelPackagePricing = {
+      ...getYoutubeChannelPackagePricing(subscribers, pricingConfig),
+      deliverable_description: pricingConfig.youtube.deliverable_description,
+    };
     const postingEstimate = await getPostingEstimate(creatorId);
     const postingFrequency = await getCreatorPostingFrequency(creatorId);
 

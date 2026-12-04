@@ -293,6 +293,14 @@ async function startServer() {
     console.warn('⚠️  Migration 20261204_mock_booking_modes skipped:', err.message?.split('\n')[0]);
   }
 
+  try {
+    const { up: createCreatorPricingVersions } = require('./migrations/20261205_creator_pricing_versions');
+    await createCreatorPricingVersions();
+    console.log('✓ versioned creator pricing ready');
+  } catch (err) {
+    console.warn('⚠️  Migration 20261205_creator_pricing_versions skipped:', err.message?.split('\n')[0]);
+  }
+
   // Ad post stats are fetched live from YouTube on every getAdPosts call — no cron needed.
 
   function bindPort(port) {

@@ -48,6 +48,7 @@ export interface PublicCreator {
   channelUrl: string | null;
   subscribers: number;
   followers?: number;
+  startingPrice?: number | null;
   totalViews: number;
   videos: PublicVideo[];
   tiktokProfile?: TikTokMediaKit | null;

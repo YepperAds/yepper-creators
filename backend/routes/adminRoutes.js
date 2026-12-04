@@ -5,6 +5,7 @@ const adminAuth      = require('../middleware/adminAuth');
 const authMiddleware = require('../middleware/authmiddleware');
 const ctrl = require('../controllers/adminController');
 const pricing = require('../controllers/pricingController');
+const creatorPricing = require('../creators/controllers/creatorPricingController');
 const hotDeals = require('../controllers/hotDealsController');
 const prospects = require('../controllers/prospectController');
 const videoStudio = require('../creators/controllers/videoStudioController');
@@ -71,6 +72,8 @@ router.get('/pricing',            adminAuth, pricing.getPricing);
 router.put('/pricing',            adminAuth, pricing.updatePricing);
 router.put('/pricing/margin',     adminAuth, pricing.updateMargin);
 router.post('/pricing/apply',     adminAuth, pricing.applyPricingToExisting);
+router.get('/creator-pricing', adminAuth, creatorPricing.getAdminPricing);
+router.put('/creator-pricing', adminAuth, creatorPricing.updatePricing);
 
 router.get('/hot-deals',                       adminAuth, hotDeals.adminListDeals);
 router.post('/hot-deals',                      adminAuth, imageUpload.single('flyer'), hotDeals.adminCreateDeal);

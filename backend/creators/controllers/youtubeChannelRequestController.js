@@ -9,6 +9,7 @@ const {
   generateUniqueTransactionRef,
 } = require('../../AdOwner/controllers/PaymentController');
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 
 const PACKAGE_MONTHS = { month_1: 1, month_3: 3, month_6: 6 };
 
@@ -36,9 +37,12 @@ exports.createInterest = async (req, res) => {
     const channel = channelRes.rows[0];
     if (!channel) return res.status(400).json({ success: false, message: 'Selected channel is invalid' });
 
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const packageMonths = PACKAGE_MONTHS[packageCode];
     const pricing = getYoutubeChannelCampaignPricing(
       Number(channel.subscribers || 0),
-      PACKAGE_MONTHS[packageCode],
+      channel.accepts_payments ? packageMonths : 1,
+      pricingConfig,
     );
     if (!pricing) {
       return res.status(400).json({ success: false, message: 'Select a valid YouTube commitment' });
@@ -55,7 +59,7 @@ exports.createInterest = async (req, res) => {
                status = 'requested',
                tx_ref = NULL,
                updated_at = NOW()`,
-        [channelId, channel.name, advertiserId, packageCode, pricing.totalCost],
+        [channelId, channel.name, advertiserId, packageCode, pricing.totalCost * (channel.accepts_payments ? 1 : packageMonths)],
       );
       return res.status(201).json({ success: true, requestSent: true });
     }

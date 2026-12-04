@@ -666,7 +666,7 @@ export default function AdSpacesModal({
               <div className="space-y-5">
                 <div>
                   <p className="text-xs font-bold text-(--color-white) uppercase tracking-wide mb-1">Squeezeback commitment</p>
-                  <p className="text-xs text-(--color-muted) mb-3">Longer commitments have a lower monthly price.</p>
+                  <p className="text-xs text-(--color-muted) mb-3">Commitment discounts apply only when you commit and pay upfront.</p>
                   <div className="grid gap-2 sm:grid-cols-3">
                     {CAMPAIGN_PACKAGE_OPTIONS.map((option) => {
                       const plan = channelPackagePricing?.plans.find((item) => item.commitmentMonths === option.months);

@@ -23,7 +23,10 @@ test('YouTube monthly rates and commitment totals match the pricing workbook', (
     { subscribers: 49_999, tier: 'Mid', prices: [154_560, 146_832, 139_104] },
     { subscribers: 50_000, tier: 'Macro', prices: [236_970, 225_122, 213_273] },
     { subscribers: 149_999, tier: 'Macro', prices: [236_970, 225_122, 213_273] },
-    { subscribers: 150_000, tier: 'Mega', prices: [360_000, 342_000, 324_000] },
+    { subscribers: 150_000, tier: 'Mega', prices: [300_000, 285_000, 270_000] },
+    { subscribers: 250_000, tier: 'Major', prices: [400_000, 380_000, 360_000] },
+    { subscribers: 500_000, tier: 'Star', prices: [500_000, 475_000, 450_000] },
+    { subscribers: 1_000_000, tier: 'Top Star', prices: [650_000, 617_500, 585_000] },
   ];
 
   for (const expected of tiers) {

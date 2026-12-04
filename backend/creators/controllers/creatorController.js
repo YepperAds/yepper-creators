@@ -16,11 +16,12 @@ const { getWithdrawalCooldown, getEarningsHold } = require('../../AdPromoter/uti
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES, getPostingEstimate } = require('./adSpaceController');
 const { generateFlutterwavePaymentUrl, verifyFlutterwaveTransaction, upsertWallet, generateUniqueTransactionRef } = require('../../AdOwner/controllers/PaymentController');
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const { calculateSocialItemPrice } = require('../utils/socialCampaignPricing');
 const { fetchLatestTikTokVideo } = require('./tiktokSponsorshipController');
 const { TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
 const { AD_SIZES } = require('../utils/adOverlay');
 const {
-  CREATOR_SHARE,
   shouldBypassProcessingBudget,
 } = require('../utils/processingBudget');
 const {
@@ -703,7 +704,8 @@ exports.createAdCampaign = async (req, res) => {
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
-    const channelCampaignPricing = getYoutubeChannelCampaignPricing(subscribers, packageMonths);
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const channelCampaignPricing = getYoutubeChannelCampaignPricing(subscribers, packageMonths, pricingConfig);
     if (!channelCampaignPricing) {
       return res.status(400).json({ success: false, message: 'Invalid YouTube package' });
     }
@@ -719,7 +721,7 @@ exports.createAdCampaign = async (req, res) => {
     const walletBalance = wallet ? parseFloat(wallet.balance) : 0;
     const walletToUse = Math.min(walletBalance, totalCost);
     const remainingAmount = totalCost - walletToUse;
-    const creatorEarnings = Math.round(totalCost * CREATOR_SHARE);
+    const creatorEarnings = Math.round(totalCost * pricingConfig.creatorShare);
     const yepperCut = totalCost - creatorEarnings;
     const imageUrl = await uploadCreativeToCloudinary(req.file);
     const adType = 'squeezeback';
@@ -815,6 +817,7 @@ exports.createAdCampaign = async (req, res) => {
 
 exports.getPublicCreators = async (req, res) => {
   try {
+    const pricingConfig = await getActiveCreatorPricingConfig();
     const result = await query(
       `SELECT
          c.id, c.username AS profile_username, c.what_they_do, c.is_mock, c.accepts_payments,
@@ -891,6 +894,16 @@ exports.getPublicCreators = async (req, res) => {
         embedUrl: video.embedUrl || null,
       }));
       const channelHandle = platformName.replace(/^@+/, '');
+      const startingPrice = r.provider === 'youtube'
+        ? pricingConfig.youtube.tiers.find((tier) => followers >= tier.min && (tier.max === null || followers <= tier.max))?.monthlyPrice ?? null
+        : followers >= 1_000
+          ? calculateSocialItemPrice({
+            platform: 'tiktok',
+            audienceCount: followers,
+            packageCode: 'creator_location_video',
+            pricingConfig,
+          }).monthlyPrice
+          : null;
       return {
         id:          String(r.id),
         provider:    r.provider || 'youtube',
@@ -905,6 +918,7 @@ exports.getPublicCreators = async (req, res) => {
         tiktokProfile: r.provider === 'tiktok' ? tiktokProfile : null,
         subscribers: followers,
         followers,
+        startingPrice,
         totalViews:  Number(r.total_views || 0),
         videos:      publicVideos,
       };

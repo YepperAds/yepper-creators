@@ -1,29 +1,19 @@
 'use strict';
 
-const CREATOR_SHARE = 0.70;
-const BUNDLE_DISCOUNT = 0.15;
-const COMMITMENT_DISCOUNTS = Object.freeze({ 1: 0, 3: 0.05, 6: 0.10 });
-
-const YOUTUBE_TIERS = Object.freeze([
-  { name: 'Test', min: 0, max: 999, monthly: 61_830 },
-  { name: 'Nano', min: 1_000, max: 4_999, monthly: 51_510 },
-  { name: 'Micro', min: 5_000, max: 19_999, monthly: 82_410 },
-  { name: 'Mid', min: 20_000, max: 49_999, monthly: 154_560 },
-  { name: 'Macro', min: 50_000, max: 149_999, monthly: 236_970 },
-  { name: 'Mega', min: 150_000, max: Infinity, monthly: 360_000 },
-]);
-
-const TIKTOK_TIERS = Object.freeze([
-  { name: 'Entry', min: 1_000, max: 4_999, packages: { brand_visit_video: 30_000, creator_location_video: 25_000, creator_captured_photo: 15_000, advertiser_image_post: 8_000, story: 5_000 } },
-  { name: 'Nano', min: 5_000, max: 9_999, packages: { brand_visit_video: 40_000, creator_location_video: 35_000, creator_captured_photo: 20_000, advertiser_image_post: 10_000, story: 7_500 } },
-  { name: 'Micro', min: 10_000, max: 24_999, packages: { brand_visit_video: 55_000, creator_location_video: 45_000, creator_captured_photo: 25_000, advertiser_image_post: 15_000, story: 10_000 } },
-  { name: 'Growing', min: 25_000, max: 49_999, packages: { brand_visit_video: 70_000, creator_location_video: 60_000, creator_captured_photo: 30_000, advertiser_image_post: 18_000, story: 12_000 } },
-  { name: 'Established', min: 50_000, max: 99_999, packages: { brand_visit_video: 90_000, creator_location_video: 75_000, creator_captured_photo: 40_000, advertiser_image_post: 22_000, story: 15_000 } },
-  { name: 'Macro', min: 100_000, max: 249_999, packages: { brand_visit_video: 115_000, creator_location_video: 95_000, creator_captured_photo: 50_000, advertiser_image_post: 28_000, story: 18_000 } },
-  { name: 'Major', min: 250_000, max: 499_999, packages: { brand_visit_video: 140_000, creator_location_video: 115_000, creator_captured_photo: 60_000, advertiser_image_post: 32_000, story: 22_000 } },
-  { name: 'Star', min: 500_000, max: 999_999, packages: { brand_visit_video: 165_000, creator_location_video: 135_000, creator_captured_photo: 70_000, advertiser_image_post: 38_000, story: 25_000 } },
-  { name: 'Top Star', min: 1_000_000, max: Infinity, packages: { brand_visit_video: 200_000, creator_location_video: 165_000, creator_captured_photo: 85_000, advertiser_image_post: 45_000, story: 30_000 } },
-]);
+const { DEFAULT_CREATOR_PRICING } = require('./creatorPricingConfig');
+const CREATOR_SHARE = DEFAULT_CREATOR_PRICING.creatorShare;
+const BUNDLE_DISCOUNT = DEFAULT_CREATOR_PRICING.crossPlatformDiscount;
+const COMMITMENT_DISCOUNTS = Object.freeze(DEFAULT_CREATOR_PRICING.commitmentDiscounts);
+const YOUTUBE_TIERS = Object.freeze(DEFAULT_CREATOR_PRICING.youtube.tiers.map((tier) => ({
+  ...tier,
+  monthly: tier.monthlyPrice,
+  max: tier.max === null ? Infinity : tier.max,
+})));
+const TIKTOK_TIERS = Object.freeze(DEFAULT_CREATOR_PRICING.tiktok.tiers.map((tier) => ({
+  ...tier,
+  max: tier.max === null ? Infinity : tier.max,
+  packages: tier.packagePrices,
+})));
 
 const TIKTOK_PERFORMANCE_LEVELS = Object.freeze([
   { minRatio: 0, level: 'Low', multiplier: 0.80 },
@@ -95,36 +85,51 @@ function retainTikTokPerformanceLevel(reviewLevels, currentLevel = 'Standard') {
   return latest && latest === previous ? latest : currentLevel;
 }
 
-function calculateSocialItemPrice({ platform, audienceCount, packageCode, commitmentMonths = 1, bundled = false, performanceMultiplier = 1 }) {
-  if (!['youtube', 'tiktok'].includes(platform)) throw new TypeError('Platform must be youtube or tiktok');
-  if (!Object.prototype.hasOwnProperty.call(COMMITMENT_DISCOUNTS, commitmentMonths)) {
+function calculateSocialItemPrice({
+  platform,
+  audienceCount,
+  packageCode,
+  commitmentMonths = 1,
+  bundled = false,
+  performanceMultiplier = 1,
+  pricingConfig = DEFAULT_CREATOR_PRICING,
+}) {
+  if (!['youtube', 'tiktok', 'instagram'].includes(platform)) throw new TypeError('Platform must be youtube, tiktok, or instagram');
+  if (!Object.prototype.hasOwnProperty.call(pricingConfig.commitmentDiscounts, commitmentMonths)) {
     throw new TypeError('Commitment must be 1, 3, or 6 months');
   }
   if (!Number.isFinite(performanceMultiplier) || performanceMultiplier <= 0) {
     throw new TypeError('Performance multiplier must be a positive number');
   }
 
-  const tier = findTier(platform === 'youtube' ? YOUTUBE_TIERS : TIKTOK_TIERS, audienceCount);
+  const platformConfig = pricingConfig[platform];
+  if (!platformConfig?.tiers) throw new TypeError(`Pricing is not configured for ${platform}`);
+  const tier = findTier(platformConfig.tiers.map((item) => ({
+    ...item,
+    max: item.max === null ? Infinity : item.max,
+    packages: item.packagePrices || item.packages,
+  })), audienceCount);
   if (!tier) throw new TypeError('No pricing tier found for audience count');
 
   let baseMonthlyPrice;
   if (platform === 'youtube') {
     if (packageCode !== 'youtube_video') throw new TypeError('Invalid YouTube package');
-    baseMonthlyPrice = tier.monthly;
+    baseMonthlyPrice = tier.monthlyPrice;
   } else {
     if (!Object.prototype.hasOwnProperty.call(tier.packages, packageCode)) throw new TypeError('Invalid TikTok package');
     baseMonthlyPrice = Math.round(tier.packages[packageCode] * performanceMultiplier);
   }
 
-  const commitmentDiscountRate = COMMITMENT_DISCOUNTS[commitmentMonths];
+  const commitmentDiscountRate = pricingConfig.commitmentDiscounts[commitmentMonths];
   const commitmentMonthlyPrice = Math.round(baseMonthlyPrice * (1 - commitmentDiscountRate));
-  const bundleDiscountRate = bundled ? BUNDLE_DISCOUNT : 0;
+  const bundleDiscountRate = bundled ? pricingConfig.crossPlatformDiscount : 0;
   const monthlyPrice = Math.round(commitmentMonthlyPrice * (1 - bundleDiscountRate));
   const listSubtotal = baseMonthlyPrice * commitmentMonths;
   const commitmentDiscountAmount = listSubtotal - (commitmentMonthlyPrice * commitmentMonths);
   const totalPrice = monthlyPrice * commitmentMonths;
   const bundleDiscountAmount = (commitmentMonthlyPrice * commitmentMonths) - totalPrice;
-  const creatorEarnings = Math.round(totalPrice * CREATOR_SHARE);
+  const creatorShare = pricingConfig.creatorShare;
+  const creatorEarnings = Math.round(totalPrice * creatorShare);
 
   return {
     platform,
@@ -146,19 +151,32 @@ function calculateSocialItemPrice({ platform, audienceCount, packageCode, commit
   };
 }
 
-function calculateSocialCampaignPrice(selections) {
+function calculateSocialCampaignPrice(selections, pricingConfig = DEFAULT_CREATOR_PRICING) {
   if (!Array.isArray(selections) || selections.length === 0) throw new TypeError('At least one package selection is required');
-  const platforms = new Set(selections.map((selection) => selection.platform));
-  if ([...platforms].some((platform) => !['youtube', 'tiktok'].includes(platform))) {
-    throw new TypeError('Platform must be youtube or tiktok');
+  if (selections.some((selection) => !['youtube', 'tiktok', 'instagram'].includes(selection.platform))) {
+    throw new TypeError('Platform must be youtube, tiktok, or instagram');
   }
-  const bundled = platforms.size === 2;
-  const items = selections.map((selection) => calculateSocialItemPrice({ ...selection, bundled }));
+  const platformsByCreator = new Map();
+  for (const selection of selections) {
+    const creatorKey = selection.creatorId == null ? 'single-creator' : String(selection.creatorId);
+    if (!platformsByCreator.has(creatorKey)) platformsByCreator.set(creatorKey, new Set());
+    platformsByCreator.get(creatorKey).add(selection.platform);
+  }
+  const bundled = [...platformsByCreator.values()].some((platforms) => platforms.size >= 2);
+  const items = selections.map((selection) => {
+    const creatorKey = selection.creatorId == null ? 'single-creator' : String(selection.creatorId);
+    return calculateSocialItemPrice({
+      ...selection,
+      bundled: platformsByCreator.get(creatorKey).size >= 2,
+      pricingConfig,
+    });
+  });
   const summary = items.reduce((result, item) => {
     const current = result[item.platform] || {
       listSubtotal: 0,
       commitmentDiscount: 0,
       bundleDiscount: 0,
+      crossPlatformDiscount: 0,
       total: 0,
       creatorEarnings: 0,
       yepperRevenue: 0,
@@ -166,6 +184,7 @@ function calculateSocialCampaignPrice(selections) {
     current.listSubtotal += item.listSubtotal;
     current.commitmentDiscount += item.commitmentDiscountAmount;
     current.bundleDiscount += item.bundleDiscountAmount;
+    current.crossPlatformDiscount += item.bundleDiscountAmount;
     current.total += item.totalPrice;
     current.creatorEarnings += item.creatorEarnings;
     current.yepperRevenue += item.yepperRevenue;
@@ -174,10 +193,12 @@ function calculateSocialCampaignPrice(selections) {
   }, {});
   return {
     bundled,
-    bundleDiscountRate: bundled ? BUNDLE_DISCOUNT : 0,
+    bundleDiscountRate: bundled ? pricingConfig.crossPlatformDiscount : 0,
+    crossPlatformDiscountRate: bundled ? pricingConfig.crossPlatformDiscount : 0,
     items,
     platforms: summary,
     total: items.reduce((sum, item) => sum + item.totalPrice, 0),
+    crossPlatformDiscount: items.reduce((sum, item) => sum + item.bundleDiscountAmount, 0),
     creatorEarnings: items.reduce((sum, item) => sum + item.creatorEarnings, 0),
     yepperRevenue: items.reduce((sum, item) => sum + item.yepperRevenue, 0),
   };

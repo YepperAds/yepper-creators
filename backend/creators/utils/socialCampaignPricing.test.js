@@ -49,7 +49,10 @@ test('matches workbook YouTube monthly rates and contract totals for every tier'
     { audienceCount: 5_000, name: 'Micro', monthly: [82_410, 78_290, 74_169] },
     { audienceCount: 20_000, name: 'Mid', monthly: [154_560, 146_832, 139_104] },
     { audienceCount: 50_000, name: 'Macro', monthly: [236_970, 225_122, 213_273] },
-    { audienceCount: 150_000, name: 'Mega', monthly: [360_000, 342_000, 324_000] },
+    { audienceCount: 150_000, name: 'Mega', monthly: [300_000, 285_000, 270_000] },
+    { audienceCount: 250_000, name: 'Major', monthly: [400_000, 380_000, 360_000] },
+    { audienceCount: 500_000, name: 'Star', monthly: [500_000, 475_000, 450_000] },
+    { audienceCount: 1_000_000, name: 'Top Star', monthly: [650_000, 617_500, 585_000] },
   ];
 
   for (const tier of tiers) {
@@ -89,14 +92,46 @@ test('applies the bundle discount to each selected platform and removes it when 
   ];
   const combined = calculateSocialCampaignPrice(selections);
   assert.equal(combined.bundled, true);
-  assert.equal(combined.platforms.youtube.total, 43_784);
-  assert.equal(combined.platforms.tiktok.total, 4_250);
-  assert.equal(combined.total, 48_034);
+  assert.equal(combined.platforms.youtube.total, 46_359);
+  assert.equal(combined.platforms.tiktok.total, 4_500);
+  assert.equal(combined.crossPlatformDiscount, 5_651);
+  assert.equal(combined.total, 50_859);
   assert.equal(combined.creatorEarnings + combined.yepperRevenue, combined.total);
 
   const youtubeOnly = calculateSocialCampaignPrice(selections.slice(0, 1));
   assert.equal(youtubeOnly.bundled, false);
   assert.equal(youtubeOnly.total, 51_510);
+});
+
+test('cross-platform discount is limited to the same creator and is reported as a separate amount', () => {
+  const selections = [
+    { creatorId: 'one', platform: 'youtube', audienceCount: 1_000, packageCode: 'youtube_video' },
+    { creatorId: 'two', platform: 'tiktok', audienceCount: 1_000, packageCode: 'story' },
+  ];
+  const priced = calculateSocialCampaignPrice(selections);
+  assert.equal(priced.bundled, false);
+  assert.equal(priced.total, 56_510);
+  assert.equal(priced.crossPlatformDiscount, 0);
+
+  const customConfig = {
+    ...require('./creatorPricingConfig').DEFAULT_CREATOR_PRICING,
+    creatorShare: 0.8,
+    crossPlatformDiscount: 0.1,
+    youtube: {
+      ...require('./creatorPricingConfig').DEFAULT_CREATOR_PRICING.youtube,
+      tiers: require('./creatorPricingConfig').DEFAULT_CREATOR_PRICING.youtube.tiers.map((tier) => (
+        tier.name === 'Nano' ? { ...tier, monthlyPrice: 100_000 } : tier
+      )),
+    },
+  };
+  const changed = calculateSocialItemPrice({
+    platform: 'youtube',
+    audienceCount: 1_000,
+    packageCode: 'youtube_video',
+    pricingConfig: customConfig,
+  });
+  assert.equal(changed.monthlyPrice, 100_000);
+  assert.equal(changed.creatorEarnings, 80_000);
 });
 
 test('applies TikTok performance multipliers and requires enough eligible videos', () => {

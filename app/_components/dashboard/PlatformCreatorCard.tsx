@@ -41,7 +41,9 @@ export default function PlatformCreatorCard({
     ? `@${creator.username.replace(/^@+/, '')}`
     : channelName;
   const video = creator.videos?.[0];
-  const monthlyPrice = isTikTok ? null : getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
+  const monthlyPrice = creator.startingPrice !== undefined
+    ? creator.startingPrice
+    : isTikTok ? null : getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
 
   return (
     <button

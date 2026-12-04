@@ -39,6 +39,7 @@ function TabPill({ active, onClick, children }: { active: boolean; onClick?: () 
 }
 
 function monthlyPriceOf(creator: PublicCreator) {
+  if (creator.startingPrice !== undefined) return creator.startingPrice;
   if (creator.provider === 'tiktok') return null;
   return getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
 }

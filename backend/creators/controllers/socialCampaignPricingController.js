@@ -2,6 +2,7 @@
 
 const { query } = require('../../config/db');
 const { calculateSocialCampaignPrice } = require('../utils/socialCampaignPricing');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 
 exports.quote = async (req, res) => {
   const selections = req.body?.items;
@@ -15,7 +16,7 @@ exports.quote = async (req, res) => {
     if (!Number.isSafeInteger(creatorId) || creatorId <= 0) {
       return res.status(400).json({ success: false, message: 'Each package selection needs a valid creator' });
     }
-    if (!['youtube', 'tiktok'].includes(selection?.platform)) {
+    if (!['youtube', 'tiktok', 'instagram'].includes(selection?.platform)) {
       return res.status(400).json({ success: false, message: 'Each package selection needs a valid platform' });
     }
     normalized.push({
@@ -54,12 +55,15 @@ exports.quote = async (req, res) => {
         audienceCount: audienceByCreatorPlatform.get(key),
       };
     });
-    const pricing = calculateSocialCampaignPrice(items);
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const pricing = calculateSocialCampaignPrice(items, pricingConfig);
     return res.json({
       success: true,
       data: {
         bundled: pricing.bundled,
         bundleDiscountRate: pricing.bundleDiscountRate,
+        crossPlatformDiscount: pricing.crossPlatformDiscount,
+        commitmentDiscountsRequireUpfrontPayment: true,
         platforms: Object.fromEntries(
           Object.entries(pricing.platforms).map(([platform, totals]) => [platform, {
             listSubtotal: totals.listSubtotal,

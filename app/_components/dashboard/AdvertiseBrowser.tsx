@@ -27,6 +27,7 @@ const TIKTOK_CAMPAIGN_PACKAGES = [
 interface SocialCampaignQuote {
   bundled: boolean;
   bundleDiscountRate: number;
+  crossPlatformDiscount: number;
   items: Array<{ platform: 'youtube' | 'tiktok'; bundleDiscountAmount: number }>;
   total: number;
 }
@@ -509,7 +510,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h4 className="text-base font-bold text-white">YouTube + TikTok bundle estimate</h4>
-              <p className="mt-1 text-xs text-white/55">Combine one channel from each platform to see the cross-platform price.</p>
+              <p className="mt-1 text-xs text-white/55">Cross-platform discount applies only when both accounts belong to the same creator. Separate production costs are excluded.</p>
             </div>
             {bundleQuote?.bundled && <span className="text-xs font-bold text-emerald-300">{Math.round(bundleQuote.bundleDiscountRate * 100)}% bundle discount applied</span>}
           </div>
@@ -539,12 +540,22 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
                 <option value={3}>3 months</option>
                 <option value={6}>6 months</option>
               </select>
+              <span className="mt-1 block text-[11px] font-normal text-white/50">Commitment discounts apply only when you commit and pay upfront.</span>
             </label>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] text-white/45">Estimate only. These platform bookings are completed separately.</p>
             <div className="flex items-center gap-3">
-              {bundleQuote && <p className="text-sm font-bold text-white">Combined total: RWF {bundleQuote.total.toLocaleString()}</p>}
+              {bundleQuote && (
+                <div className="text-right">
+                  {bundleQuote.crossPlatformDiscount > 0 && (
+                    <p className="text-xs font-medium text-white/65">
+                      Cross-platform discount ({Math.round(bundleQuote.bundleDiscountRate * 100)}%): −RWF {bundleQuote.crossPlatformDiscount.toLocaleString()}
+                    </p>
+                  )}
+                  <p className="text-sm font-bold text-white">Combined total: RWF {bundleQuote.total.toLocaleString()}</p>
+                </div>
+              )}
               <button type="button" onClick={calculateBundleQuote} disabled={bundleQuoteLoading || !availableBundlePackages.length} className="rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-black disabled:opacity-50">
                 {bundleQuoteLoading ? 'Calculating…' : 'Calculate bundle price'}
               </button>

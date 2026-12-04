@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminFetch } from '../utils/adminApi';
+import AdminCreatorMarketplacePricing from './AdminCreatorMarketplacePricing';
 
 const fmt = (n) => (n === '' || n == null || isNaN(n) ? '' : Number(n).toLocaleString('en-US'));
 
@@ -91,6 +92,7 @@ export default function AdminPricing() {
 
   return (
     <div>
+      <AdminCreatorMarketplacePricing />
       {toast && <div style={S.toast}>{toast}</div>}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>

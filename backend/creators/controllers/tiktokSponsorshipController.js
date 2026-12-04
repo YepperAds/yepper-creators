@@ -16,6 +16,7 @@ const {
   TIKTOK_SPONSORSHIP_PACKAGE_CODE,
   calculateSocialItemPrice,
 } = require('../utils/socialCampaignPricing');
+const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getSessionUserId, uploadCreativeToCloudinary } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 
@@ -220,12 +221,14 @@ exports.getQuote = async (req, res) => {
     if (followerCount < 1_000) {
       return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
     }
+    const pricingConfig = await getActiveCreatorPricingConfig();
     const packagePrices = availablePackages.map((item) => {
       const itemPrice = calculateSocialItemPrice({
         platform: 'tiktok',
         audienceCount: followerCount,
         packageCode: item.code,
         commitmentMonths,
+        pricingConfig,
       });
       return {
         ...item,
@@ -343,11 +346,13 @@ exports.initiate = async (req, res) => {
     if (Number(connection.rows[0].followers_count || 0) < 1_000) {
       return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
     }
+    const pricingConfig = await getActiveCreatorPricingConfig();
     const priced = calculateSocialItemPrice({
       platform: 'tiktok',
       audienceCount: Number(connection.rows[0].followers_count || 0),
       packageCode,
       commitmentMonths,
+      pricingConfig,
     });
     const amount = priced.totalPrice;
     const creatorEarnings = priced.creatorEarnings;
@@ -486,12 +491,25 @@ exports.createRequest = async (req, res) => {
     const followers = Number(connection.followers_count || 0);
     if (followers < 1_000) return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
 
-    const priced = calculateSocialItemPrice({
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const pricedAtOneMonth = calculateSocialItemPrice({
       platform: 'tiktok',
       audienceCount: followers,
       packageCode,
-      commitmentMonths,
+      commitmentMonths: 1,
+      pricingConfig,
     });
+    const requestTotal = pricedAtOneMonth.monthlyPrice * commitmentMonths;
+    const priced = {
+      ...pricedAtOneMonth,
+      commitmentMonths,
+      commitmentDiscountRate: 0,
+      commitmentDiscountAmount: 0,
+      commitmentTotal: requestTotal,
+      totalPrice: requestTotal,
+      creatorEarnings: Math.round(requestTotal * pricingConfig.creatorShare),
+      yepperRevenue: requestTotal - Math.round(requestTotal * pricingConfig.creatorShare),
+    };
     const creativeImageUrl = req.file ? await uploadCreativeToCloudinary(req.file) : null;
     await query(
       `INSERT INTO tiktok_sponsorship_requests

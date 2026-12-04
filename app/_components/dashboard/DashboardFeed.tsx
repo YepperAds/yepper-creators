@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRightIcon, GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
+import { ArrowRightIcon, GlobeAltIcon } from "@/app/_components/shared/flaticon-icons";
 import YoutubeChannelPackagePicker from './YoutubeChannelPackagePicker';
 import type { PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
 import PlatformCreatorCard from './PlatformCreatorCard';
+import TierBadge from '@/app/_components/shared/TierBadge';
+import WebsiteAdPreview from './WebsiteAdPreview';
 
 function WebsiteCard({ website, onOpen }: { website: PublicWebsite; onOpen: (website: PublicWebsite) => void }) {
   const [logoBroken, setLogoBroken] = useState(false);
+  const realCategories = (website.businessCategories ?? []).filter((item) => item !== 'any');
   let domain = website.websiteLink;
   try {
     domain = new URL(website.websiteLink).hostname.replace(/^www\./, '');
@@ -17,29 +20,48 @@ function WebsiteCard({ website, onOpen }: { website: PublicWebsite; onOpen: (web
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(website)}
-      aria-label={`View ad spaces on ${website.websiteName}`}
-      className="group flex w-52 shrink-0 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-    >
-      <span className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-surface-2">
-        {website.imageUrl && !logoBroken ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={website.imageUrl} alt="" className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.02]" onError={() => setLogoBroken(true)} />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center bg-raised text-subtle">
-            <GlobeAltIcon className="h-10 w-10" />
-          </span>
-        )}
-        <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-coral text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-          <ArrowUpRightIcon className="h-5 w-5" />
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface-2 p-4 transition-colors hover:border-white/20 sm:p-5">
+      <div className="mb-4 flex min-w-0 items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white text-slate-500">
+          {website.imageUrl && !logoBroken ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={website.imageUrl} alt="" className="h-full w-full object-contain" onError={() => setLogoBroken(true)} />
+          ) : <GlobeAltIcon className="h-6 w-6" />}
         </span>
-      </span>
-      <span className="mt-3 truncate text-sm font-semibold text-white">{website.websiteName}</span>
-      <span className="mt-1 truncate text-sm text-subtle">{domain}</span>
-      <span className="mt-1 truncate text-sm text-subtle">{website.businessCategories.filter((item) => item !== 'any').slice(0, 2).join(' · ') || 'Website'}</span>
-    </button>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold text-white">{website.websiteName}</span>
+          <span className="mt-0.5 block truncate text-xs text-white/55">{domain}</span>
+        </span>
+        <span className="shrink-0" title={`${website.trafficTier} tier`}>
+          <TierBadge tier={website.trafficTier} className="h-5 w-5" />
+        </span>
+      </div>
+
+      <WebsiteAdPreview website={website} />
+
+      <div className="mb-4 min-h-16 flex-1 border-t border-white/[0.08] pt-3">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/45">Ad categories</p>
+        {realCategories.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {realCategories.slice(0, 3).map((category) => (
+              <span key={category} className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-white/75">{category}</span>
+            ))}
+            {realCategories.length > 3 && (
+              <span className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-white/55">+{realCategories.length - 3}</span>
+            )}
+          </div>
+        ) : <p className="text-xs text-white/50">Categories not listed</p>}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onOpen(website)}
+        className="flex w-full items-center justify-between gap-2 rounded-lg bg-white px-3.5 py-2.5 text-left text-sm font-semibold text-black transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      >
+        <span>View ad spaces</span>
+        <ArrowRightIcon className="h-4 w-4 shrink-0" />
+      </button>
+    </article>
   );
 }
 
@@ -70,9 +92,9 @@ export default function DashboardFeed({
 
   return (
     <>
-      <div className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-3">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {creators.map((creator) => (
-          <div key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`} className="w-52 shrink-0">
+          <div key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`} className="min-w-0">
             <PlatformCreatorCard
               creator={creator}
               onClick={() => openCreator(creator)}
@@ -82,9 +104,7 @@ export default function DashboardFeed({
             />
           </div>
         ))}
-        {websites.map((website) => (
-          <WebsiteCard key={website.id} website={website} onOpen={openWebsite} />
-        ))}
+        {websites.map((website) => <WebsiteCard key={website.id} website={website} onOpen={openWebsite} />)}
       </div>
       <YoutubeChannelPackagePicker
         channel={selectedPartnerChannel}

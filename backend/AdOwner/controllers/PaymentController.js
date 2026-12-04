@@ -31,7 +31,7 @@ const flwHeaders = () => ({
 
 const createFlutterwaveLink = async ({
   tx_ref, amount, currency = 'RWF', customer, description, redirect_url,
-  payment_options = 'card,mobilemoney', payment_plan,
+  payment_options = 'card,mobilemoneyrwanda', payment_plan,
 }) => {
   if (!FLW_SECRET_KEY) throw new Error(`Flutterwave ${FLW_TEST_MODE ? 'test' : 'live'} secret key is not set.`);
   console.log(`[Flutterwave] createLink — mode=${FLW_TEST_MODE ? 'SANDBOX' : 'LIVE'} amount=${amount} ${currency} ref=${tx_ref}`);
@@ -601,7 +601,7 @@ exports.generateFlutterwavePaymentUrl = async (paymentData) => {
       customer: paymentData.customer,
       description: paymentData.customizations?.description || 'Ad payment',
       payment_plan: paymentData.paymentPlan,
-      payment_options: paymentData.paymentPlan ? 'card' : 'card,mobilemoney',
+      payment_options: paymentData.paymentPlan ? 'card' : 'card,mobilemoneyrwanda',
     });
   } catch (error) {
     console.error('Flutterwave payment URL generation error:', error.response?.data || error.message);

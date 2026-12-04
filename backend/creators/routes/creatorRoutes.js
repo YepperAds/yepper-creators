@@ -15,6 +15,7 @@ const videoStudio = require('../controllers/videoStudioController');
 const youtubeChannelRequest = require('../controllers/youtubeChannelRequestController');
 const socialCampaignPricing = require('../controllers/socialCampaignPricingController');
 const creatorPricing = require('../controllers/creatorPricingController');
+const creatorCustomQuotes = require('../controllers/creatorCustomQuoteController');
 const authMiddleware = require('../../middleware/authmiddleware');
 
 const MAX_VIDEO_SIZE_MB = Number(process.env.MAX_AD_VIDEO_SIZE_MB || 100);
@@ -48,6 +49,19 @@ router.post('/api/social/youtube/channel-requests', authMiddleware, youtubeChann
 router.post('/api/social/youtube/channel-requests/verify-payment', authMiddleware, youtubeChannelRequest.verifyPackagePayment);
 router.post('/api/social/youtube/channel-requests/cancel-payment', authMiddleware, youtubeChannelRequest.cancelPackagePayment);
 router.post('/api/social/campaigns/quote', authMiddleware, socialCampaignPricing.quote);
+router.get('/api/social/custom-quotes/settings', creatorCustomQuotes.getSettings);
+router.put('/api/social/custom-quotes/settings', creatorCustomQuotes.updateSettings);
+router.get('/api/social/custom-quotes/creator', creatorCustomQuotes.getCreatorQuotes);
+router.get('/api/social/custom-quotes/advertiser', creatorCustomQuotes.getAdvertiserQuotes);
+router.post('/api/social/custom-quotes', creatorCustomQuotes.createRequest);
+router.post('/api/social/custom-quotes/:id/quote', creatorCustomQuotes.submitQuote);
+router.post('/api/social/custom-quotes/:id/accept', creatorCustomQuotes.acceptQuote);
+router.post('/api/social/custom-quotes/:id/decline', creatorCustomQuotes.declineQuote);
+router.post('/api/social/custom-quotes/:id/pay', creatorCustomQuotes.initiatePayment);
+router.post('/api/social/custom-quotes/:id/posted', creatorCustomQuotes.markPosted);
+router.post('/api/social/custom-quotes/:id/complete', creatorCustomQuotes.markCompleted);
+router.post('/api/social/custom-quotes/verify-payment', creatorCustomQuotes.verifyPayment);
+router.post('/api/social/custom-quotes/cancel-payment', creatorCustomQuotes.cancelPayment);
 
 // ─── Social stats ─────────────────────────────────────────────────────────────
 router.get('/api/social/stats',                 controller.getSocialStats);

@@ -15,15 +15,15 @@ const YOUTUBE_TIERS = [
 ];
 
 const SHORT_FORM_TIERS = [
-  { name: 'Entry', min: 1_000, max: 4_999, packagePrices: { creator_location_video: 25_000, creator_captured_photo: 15_000, advertiser_image_post: 8_000, story: 5_000, brand_visit_video: 30_000 } },
-  { name: 'Nano', min: 5_000, max: 9_999, packagePrices: { creator_location_video: 40_000, creator_captured_photo: 25_000, advertiser_image_post: 10_000, story: 8_000, brand_visit_video: 40_000 } },
-  { name: 'Micro', min: 10_000, max: 24_999, packagePrices: { creator_location_video: 50_000, creator_captured_photo: 30_000, advertiser_image_post: 15_000, story: 12_000, brand_visit_video: 55_000 } },
-  { name: 'Growing', min: 25_000, max: 49_999, packagePrices: { creator_location_video: 65_000, creator_captured_photo: 35_000, advertiser_image_post: 20_000, story: 15_000, brand_visit_video: 70_000 } },
-  { name: 'Established', min: 50_000, max: 99_999, packagePrices: { creator_location_video: 85_000, creator_captured_photo: 45_000, advertiser_image_post: 25_000, story: 18_000, brand_visit_video: 90_000 } },
-  { name: 'Macro', min: 100_000, max: 249_999, packagePrices: { creator_location_video: 110_000, creator_captured_photo: 60_000, advertiser_image_post: 35_000, story: 25_000, brand_visit_video: 115_000 } },
-  { name: 'Major', min: 250_000, max: 499_999, packagePrices: { creator_location_video: 135_000, creator_captured_photo: 70_000, advertiser_image_post: 40_000, story: 30_000, brand_visit_video: 140_000 } },
-  { name: 'Star', min: 500_000, max: 999_999, packagePrices: { creator_location_video: 160_000, creator_captured_photo: 85_000, advertiser_image_post: 50_000, story: 35_000, brand_visit_video: 165_000 } },
-  { name: 'Top Star', min: 1_000_000, max: null, packagePrices: { creator_location_video: 200_000, creator_captured_photo: 100_000, advertiser_image_post: 60_000, story: 45_000, brand_visit_video: 200_000 } },
+  { name: 'Entry', min: 1_000, max: 4_999, packagePrices: { creator_location_video: 25_000, creator_captured_photo: 15_000, advertiser_image_post: 8_000, story: 5_000 } },
+  { name: 'Nano', min: 5_000, max: 9_999, packagePrices: { creator_location_video: 40_000, creator_captured_photo: 25_000, advertiser_image_post: 10_000, story: 8_000 } },
+  { name: 'Micro', min: 10_000, max: 24_999, packagePrices: { creator_location_video: 50_000, creator_captured_photo: 30_000, advertiser_image_post: 15_000, story: 12_000 } },
+  { name: 'Growing', min: 25_000, max: 49_999, packagePrices: { creator_location_video: 65_000, creator_captured_photo: 35_000, advertiser_image_post: 20_000, story: 15_000 } },
+  { name: 'Established', min: 50_000, max: 99_999, packagePrices: { creator_location_video: 85_000, creator_captured_photo: 45_000, advertiser_image_post: 25_000, story: 18_000 } },
+  { name: 'Macro', min: 100_000, max: 249_999, packagePrices: { creator_location_video: 110_000, creator_captured_photo: 60_000, advertiser_image_post: 35_000, story: 25_000 } },
+  { name: 'Major', min: 250_000, max: 499_999, packagePrices: { creator_location_video: 135_000, creator_captured_photo: 70_000, advertiser_image_post: 40_000, story: 30_000 } },
+  { name: 'Star', min: 500_000, max: 999_999, packagePrices: { creator_location_video: 160_000, creator_captured_photo: 85_000, advertiser_image_post: 50_000, story: 35_000 } },
+  { name: 'Top Star', min: 1_000_000, max: null, packagePrices: { creator_location_video: 200_000, creator_captured_photo: 100_000, advertiser_image_post: 60_000, story: 45_000 } },
 ];
 
 const DEFAULT_CREATOR_PRICING = Object.freeze({
@@ -67,7 +67,7 @@ function isValidCreatorPricingConfig(config) {
     && (tier.max === null || (Number.isFinite(tier.max) && tier.max >= tier.min))
     && (platform === 'youtube'
       ? Number.isFinite(tier.monthlyPrice) && tier.monthlyPrice >= 0
-      : tier.packagePrices && ['creator_location_video', 'creator_captured_photo', 'advertiser_image_post', 'story', 'brand_visit_video']
+      : tier.packagePrices && ['creator_location_video', 'creator_captured_photo', 'advertiser_image_post', 'story']
         .every((code) => Number.isFinite(tier.packagePrices[code]) && tier.packagePrices[code] >= 0))
   ));
   const tierStructureMatches = (tiers, defaults) => tiers.every((tier, index) => (

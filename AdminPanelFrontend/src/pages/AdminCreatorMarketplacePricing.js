@@ -7,7 +7,6 @@ const SHORT_FORM_PACKAGES = [
   ['creator_captured_photo', 'Creator-captured photo'],
   ['advertiser_image_post', 'Advertiser-provided image post'],
   ['story', 'Story'],
-  ['brand_visit_video', 'Brand visit video (legacy rate)'],
 ];
 
 export default function AdminCreatorMarketplacePricing() {

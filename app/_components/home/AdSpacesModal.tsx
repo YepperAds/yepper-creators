@@ -171,6 +171,15 @@ export default function AdSpacesModal({
   const [tiktokCreative, setTikTokCreative] = useState<File | null>(null);
   const [tiktokBooking, setTikTokBooking] = useState(false);
   const [tiktokMessage, setTikTokMessage] = useState('');
+  const [customServiceType, setCustomServiceType] = useState('brand_visit');
+  const [customLocation, setCustomLocation] = useState('');
+  const [customLatitude, setCustomLatitude] = useState('');
+  const [customLongitude, setCustomLongitude] = useState('');
+  const [customDates, setCustomDates] = useState('');
+  const [customBrief, setCustomBrief] = useState('');
+  const [customDestination, setCustomDestination] = useState('');
+  const [customRequesting, setCustomRequesting] = useState(false);
+  const [customRequestMessage, setCustomRequestMessage] = useState('');
 
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -191,6 +200,13 @@ export default function AdSpacesModal({
       setTikTokCommitmentMonths(1);
       setTikTokReports([]);
       setTikTokMessage('');
+      setCustomRequestMessage('');
+      setCustomLocation('');
+      setCustomLatitude('');
+      setCustomLongitude('');
+      setCustomDates('');
+      setCustomBrief('');
+      setCustomDestination('');
       setTikTokCreative(null);
       setSlots([]);
       setPostingFrequency(null);
@@ -338,6 +354,48 @@ export default function AdSpacesModal({
       setError(err instanceof Error ? err.message : 'Could not book this TikTok promotion');
     } finally {
       setTikTokBooking(false);
+    }
+  };
+
+  const submitCustomQuoteRequest = async () => {
+    if (!creator || customRequesting) return;
+    setCustomRequesting(true);
+    setCustomRequestMessage('');
+    try {
+      const token = getToken();
+      const response = await fetch(`${BACKEND_URL}/api/social/custom-quotes`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          creator_id: creator.id,
+          platform: creator.provider,
+          service_type: customServiceType,
+          business_location: customLocation,
+          location_latitude: customLatitude || null,
+          location_longitude: customLongitude || null,
+          preferred_dates: customDates,
+          brief: customBrief,
+          destination_url: customDestination || null,
+          business_name: tiktokBrandName || null,
+        }),
+      });
+      const json = await response.json().catch(() => ({}));
+      if (!response.ok || !json?.success) throw new Error(json?.message || 'Could not send this custom quote request');
+      setCustomRequestMessage('Request sent. The creator will prepare a quote for you.');
+      setCustomLocation('');
+      setCustomLatitude('');
+      setCustomLongitude('');
+      setCustomDates('');
+      setCustomBrief('');
+      setCustomDestination('');
+    } catch (requestError) {
+      setCustomRequestMessage(requestError instanceof Error ? requestError.message : 'Could not send this custom quote request');
+    } finally {
+      setCustomRequesting(false);
     }
   };
 
@@ -582,6 +640,55 @@ export default function AdSpacesModal({
                   </button>
                 </div>
                 {tiktokMessage && <p role="status" className="text-sm text-success">{tiktokMessage}</p>}
+              </div>
+              <div className="space-y-3 border-t border-(--color-border) pt-5">
+                <h3 className="text-base font-bold text-(--color-white)">Request a custom production quote</h3>
+                <p className="text-sm text-(--color-muted)">For location visits, professional filming, events, and other services not covered by fixed packages. The creator will send a quote for your approval.</p>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Service
+                  <select value={customServiceType} onChange={(event) => setCustomServiceType(event.target.value)} className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal">
+                    <option value="brand_visit">Brand / business visit video</option>
+                    <option value="business_location_filming">Business location filming</option>
+                    <option value="professional_production">Professional production</option>
+                    <option value="multi_location_shoot">Multi-location shoot</option>
+                    <option value="prepared_product_demo">Prepared product demo</option>
+                    <option value="event_coverage">Event coverage</option>
+                    <option value="custom_campaign">Other custom campaign</option>
+                  </select>
+                </label>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Business location
+                  <input value={customLocation} onChange={(event) => setCustomLocation(event.target.value)} maxLength={500} required placeholder="Address, venue, or area" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-sm font-semibold text-(--color-white)">
+                    Latitude <span className="font-normal text-(--color-muted)">(optional)</span>
+                    <input type="number" min="-90" max="90" step="any" value={customLatitude} onChange={(event) => setCustomLatitude(event.target.value)} placeholder="e.g. -1.95" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal" />
+                  </label>
+                  <label className="block text-sm font-semibold text-(--color-white)">
+                    Longitude <span className="font-normal text-(--color-muted)">(optional)</span>
+                    <input type="number" min="-180" max="180" step="any" value={customLongitude} onChange={(event) => setCustomLongitude(event.target.value)} placeholder="e.g. 30.06" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal" />
+                  </label>
+                </div>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Preferred dates
+                  <input value={customDates} onChange={(event) => setCustomDates(event.target.value)} maxLength={300} required placeholder="Dates or date range" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                </label>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Campaign brief
+                  <textarea value={customBrief} onChange={(event) => setCustomBrief(event.target.value)} maxLength={3000} rows={3} required placeholder="Describe the requested deliverable and key details" className="mt-1.5 w-full resize-y rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                </label>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Destination URL <span className="font-normal text-(--color-muted)">(optional)</span>
+                  <input type="url" value={customDestination} onChange={(event) => setCustomDestination(event.target.value)} placeholder="https://brand.example" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                </label>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-(--color-muted)">No payment is taken until you accept the creator&apos;s quote.</p>
+                  <button type="button" onClick={submitCustomQuoteRequest} disabled={!customLocation.trim() || !customDates.trim() || !customBrief.trim() || (!!customLatitude !== !!customLongitude) || (!!customDestination.trim() && !/^https?:\/\//i.test(customDestination.trim())) || customRequesting} className="rounded-lg border border-(--color-border) px-4 py-2.5 text-sm font-semibold text-(--color-white) disabled:cursor-not-allowed disabled:opacity-40">
+                    {customRequesting ? 'Sending…' : 'Request quote'}
+                  </button>
+                </div>
+                {customRequestMessage && <p role="status" className="text-sm text-(--color-muted)">{customRequestMessage}</p>}
               </div>
               <div className="space-y-2">
                 <h3 className="text-base font-bold text-(--color-white)">Your TikTok campaigns</h3>

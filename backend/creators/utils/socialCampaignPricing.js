@@ -25,13 +25,12 @@ const TIKTOK_PERFORMANCE_LEVELS = Object.freeze([
 ]);
 
 const TIKTOK_PACKAGES = Object.freeze([
-  { code: 'brand_visit_video', name: 'Brand Visit Video', description: "Creator visits the advertiser's selected location and makes promotional content." },
   { code: 'creator_location_video', name: 'Creator-Location Video', description: 'Creator promotes the product from their usual filming location.' },
   { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'Creator takes an original photo for the advertiser.' },
   { code: 'advertiser_image_post', name: 'Advertiser-Provided Image Post', description: 'Creator publishes an image supplied by the advertiser.' },
   { code: 'story', name: 'Story', description: 'Advertiser purchases a TikTok story placement.' },
 ]);
-const TIKTOK_SPONSORSHIP_PACKAGE_CODE = 'brand_visit_video';
+const TIKTOK_SPONSORSHIP_PACKAGE_CODE = 'creator_location_video';
 
 function findTier(tiers, audienceCount) {
   const count = Number(audienceCount);

@@ -21,6 +21,7 @@ import AudienceMap from '@/app/(adsense)/ad-promoter/_components/AudienceMap';
 import DailyBarChart from '@/app/(adsense)/ad-promoter/_components/DailyBarChart';
 import { buildDailySeries } from '@/app/_lib/daily-series';
 import TikTokSponsoredPosts from '@/app/(advertiser)/_components/TikTokSponsoredPosts';
+import CustomQuoteDashboard from './CustomQuoteDashboard';
 
 interface WebsiteSelection {
   websiteId: { _id?: string; id?: string; websiteName?: string; websiteLink?: string; imageUrl?: string | null } | string;
@@ -509,6 +510,7 @@ export default function AdsPage({ onBack }: { onBack: () => void }) {
     <div className="h-full flex flex-col overflow-hidden">
       <PageHeader title="Ads" onBack={onBack} />
       <div className="flex-1 overflow-y-auto px-1 py-4">
+        <CustomQuoteDashboard />
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square rounded-2xl bg-surface-2 animate-pulse" />)}

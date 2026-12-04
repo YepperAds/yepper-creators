@@ -47,7 +47,10 @@ const createFlutterwaveLink = async ({
       { headers: flwHeaders(), timeout: 30000 }
     );
   } catch (axiosErr) {
-    console.error('[Flutterwave] API call failed:', { status: axiosErr.response?.status, data: axiosErr.response?.data });
+    console.error('[Flutterwave] API call failed:', JSON.stringify({
+      status: axiosErr.response?.status,
+      data: axiosErr.response?.data,
+    }, null, 2));
     throw new Error(axiosErr.response?.data?.message || `Flutterwave API error: ${axiosErr.message}`);
   }
   if (response.data.status === 'success') {

@@ -972,9 +972,8 @@ exports.getCategoriesByWebsiteForAdvertisers = async (req, res) => {
 };
 
 // ── expressInterest ───────────────────────────────────────────────────────────
-// Lightweight "I want this ad space" signal for admin-added prospect websites —
-// no payment, no booking. Just records who wants what so the admin can go
-// pitch the real site owner. See backend/controllers/prospectController.js.
+// Lightweight request for a prospect website configured as request-only.
+// Paid bookings go through the normal ad checkout instead.
 exports.expressInterest = async (req, res) => {
   const { websiteId } = req.params;
   const { categoryIds } = req.body || {};
@@ -987,6 +986,15 @@ exports.expressInterest = async (req, res) => {
   }
 
   try {
+    const website = await query(
+      `SELECT accepts_payments FROM websites WHERE id = $1 AND is_prospect = TRUE`,
+      [websiteId],
+    );
+    if (!website.rowCount) return res.status(404).json({ success: false, message: 'Prospect website not found' });
+    if (website.rows[0].accepts_payments) {
+      return res.status(409).json({ success: false, message: 'This website accepts bookings. Continue to checkout instead.' });
+    }
+
     const categories = await AdCategory.findByWebsite(websiteId);
     const validIds = new Set(categories.map((c) => c.id));
     const invalid = categoryIds.filter((id) => !validIds.has(id));

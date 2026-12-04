@@ -3,10 +3,9 @@
 // Admin-added "prospect" websites — real `websites`/`ad_categories` rows for
 // sites the admin already works with offline but hasn't onboarded yet (no
 // script installed). They flow through the normal advertiser feed so
-// advertisers can express interest in an ad space; that interest is recorded
-// in `prospect_interests` for the admin to review and use to go sign the
-// site owner. See backend/AdPromoter/controllers/createCategoryController.js
-// `expressInterest` for the advertiser-facing half of this feature.
+// advertisers can book paid ad spaces or send requests, depending on the
+// admin-configured payment mode. Requests are recorded in `prospect_interests`
+// for the admin to review and use to go sign the site owner.
 
 const { query } = require('../config/db');
 const Website = require('../AdPromoter/models/CreateWebsiteModel');
@@ -111,6 +110,27 @@ exports.listProspectWebsites = async (req, res) => {
   } catch (error) {
     console.error('Error listing prospect websites:', error);
     res.status(500).json({ success: false, message: 'Failed to list prospect websites', error: error.message });
+  }
+};
+
+exports.setProspectPaymentMode = async (req, res) => {
+  const { acceptsPayments } = req.body || {};
+  if (typeof acceptsPayments !== 'boolean') {
+    return res.status(400).json({ success: false, message: 'acceptsPayments must be true or false' });
+  }
+  try {
+    const { rows } = await query(
+      `UPDATE websites
+       SET accepts_payments = $1
+       WHERE id = $2 AND is_prospect = TRUE
+       RETURNING id, accepts_payments`,
+      [acceptsPayments, req.params.id],
+    );
+    if (!rows[0]) return res.status(404).json({ success: false, message: 'Prospect website not found' });
+    return res.json({ success: true, data: { websiteId: rows[0].id, acceptsPayments: rows[0].accepts_payments } });
+  } catch (error) {
+    console.error('Error updating prospect payment mode:', error);
+    return res.status(500).json({ success: false, message: 'Failed to update website payment mode' });
   }
 };
 

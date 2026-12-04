@@ -62,7 +62,11 @@ export default function YoutubeChannelPackagePicker({
     setSubmitting(true);
     setError('');
     try {
-      await youtubeChannelAPI.requestPackage(channel.id, packageCode);
+      const { data: response } = await youtubeChannelAPI.requestPackage(channel.id, packageCode);
+      if (response.paymentUrl) {
+        window.location.href = response.paymentUrl;
+        return;
+      }
       setSubmitted(true);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not submit your request. Please try again.');
@@ -140,7 +144,7 @@ export default function YoutubeChannelPackagePicker({
               </div>
             </div>
             {error && <p role="alert" className="mt-3 text-xs text-coral-text">{error}</p>}
-            {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Your request has been recorded. The Yepper team will follow up.</p>}
+            {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Request Sent. The Yepper team will follow up.</p>}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button type="button" onClick={() => setStep('channel')} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white/75 hover:bg-white/5">
                 Back
@@ -152,7 +156,7 @@ export default function YoutubeChannelPackagePicker({
                   disabled={!packageCode || submitting || submitted}
                   className="rounded-lg bg-coral px-4 py-2 text-sm font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {submitting ? 'Submitting…' : submitted ? 'Request sent' : 'Request package'}
+                  {submitting ? (channel.acceptsPayments ? 'Starting checkout…' : 'Sending…') : submitted ? 'Request Sent' : channel.acceptsPayments ? 'Pay for package' : 'Send booking request'}
                 </button>
               </div>
             </div>

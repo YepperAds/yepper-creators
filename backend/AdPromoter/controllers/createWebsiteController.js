@@ -35,6 +35,7 @@ function toClient(w) {
     businessCategories: w.business_categories,
     createdAt: w.created_at,
     isProspect: w.is_prospect,
+    acceptsPayments: Boolean(w.accepts_payments),
     pages: typeof w.pages === 'string' ? JSON.parse(w.pages) : (w.pages || []),
   };
 }

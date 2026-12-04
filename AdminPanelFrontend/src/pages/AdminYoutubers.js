@@ -16,6 +16,7 @@ export default function AdminYoutubers() {
   const [page,    setPage]    = useState(1);
   const [verificationBusy, setVerificationBusy] = useState({});
   const [mockDeleting, setMockDeleting] = useState({});
+  const [paymentModeBusy, setPaymentModeBusy] = useState({});
   const [selectedCreators, setSelectedCreators] = useState([]);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [error, setError] = useState('');
@@ -112,6 +113,27 @@ export default function AdminYoutubers() {
       setError(e.message || `Could not permanently remove "${name}".`);
     } finally {
       setMockDeleting(current => ({ ...current, [creator._id]: false }));
+    }
+  };
+
+  const togglePaymentMode = async (creator) => {
+    const acceptsPayments = !creator.acceptsPayments;
+    setPaymentModeBusy(current => ({ ...current, [creator._id]: true }));
+    setError('');
+    setNotice('');
+    try {
+      await adminFetch(`/mock-accounts/${encodeURIComponent(creator._id)}/payment-mode`, {
+        method: 'PUT',
+        body: JSON.stringify({ acceptsPayments }),
+      }, adminHeaders);
+      setYoutubers(current => current.map(item => (
+        item._id === creator._id ? { ...item, acceptsPayments } : item
+      )));
+      setNotice(`${creator.channelName || creator.name || 'Channel'} now ${acceptsPayments ? 'accepts paid bookings' : 'receives booking requests only'}.`);
+    } catch (e) {
+      setError(e.message || 'Could not update payment mode.');
+    } finally {
+      setPaymentModeBusy(current => ({ ...current, [creator._id]: false }));
     }
   };
 
@@ -346,7 +368,25 @@ export default function AdminYoutubers() {
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {u.isMock ? (
-                    <span style={{ color: '#8a5a00', fontSize: 12, fontWeight: 700 }}>Mock inventory only</span>
+                    <div>
+                      <span style={{ display: 'block', color: '#8a5a00', fontSize: 12, fontWeight: 700, marginBottom: 7 }}>Mock inventory only</span>
+                      <button
+                        type="button"
+                        disabled={Boolean(paymentModeBusy[u._id])}
+                        onClick={() => togglePaymentMode(u)}
+                        style={{
+                          ...pageBtn,
+                          padding: '5px 9px',
+                          background: u.acceptsPayments ? '#fff6e8' : '#e8f6ee',
+                          borderColor: u.acceptsPayments ? '#ead6b2' : '#b7dec6',
+                          color: u.acceptsPayments ? '#7b581b' : '#21633c',
+                          fontWeight: 700,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {paymentModeBusy[u._id] ? 'Saving…' : u.acceptsPayments ? 'Switch to requests' : 'Accept payments'}
+                      </button>
+                    </div>
                   ) : (
                     <>
                       <span style={{ display: 'block', marginBottom: 7, color: u.videoVerificationStatus === 'verified' ? '#21633c' : '#777', fontSize: 12, fontWeight: 700 }}>
@@ -435,16 +475,16 @@ export default function AdminYoutubers() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['YouTube Channel', 'Advertiser', 'Package', 'Price', 'Requested'].map((heading) => (
+              {['YouTube Channel', 'Advertiser', 'Package', 'Price', 'Status', 'Requested'].map((heading) => (
                 <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {partnerRequestsLoading ? (
-              <tr><td colSpan={5} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>Loading requests…</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>Loading requests…</td></tr>
             ) : partnerRequests.length === 0 ? (
-              <tr><td colSpan={5} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>No manually added channel requests yet</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>No manually added channel requests yet</td></tr>
             ) : partnerRequests.map((request) => (
               <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.channel_names}</td>
@@ -466,6 +506,7 @@ export default function AdminYoutubers() {
                   }[request.package_code] || request.package_code}
                 </td>
                 <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.package_price_rwf || 0).toLocaleString('en-US')}</td>
+                <td style={{ padding: '12px 16px' }}>{request.status === 'paid' ? 'Paid' : request.status === 'payment_pending' ? 'Payment pending' : request.status === 'cancelled' ? 'Cancelled' : 'Request sent'}</td>
                 <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(request.updated_at || request.created_at).toLocaleString()}</td>
               </tr>
             ))}

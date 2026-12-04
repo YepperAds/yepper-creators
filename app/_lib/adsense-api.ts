@@ -189,7 +189,10 @@ export const categoryAPI = {
 
 export const youtubeChannelAPI = {
   requestPackage: (channelId: string, packageCode: string) =>
-    adsenseHttp.post('/api/social/youtube/channel-requests', { channelId, packageCode }),
+    adsenseHttp.post<{ success: boolean; paymentUrl?: string; requestSent?: boolean }>(
+      '/api/social/youtube/channel-requests',
+      { channelId, packageCode },
+    ),
 };
 
 // ═══════════════════════════════════════════════════════════════

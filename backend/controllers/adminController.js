@@ -172,7 +172,7 @@ exports.getYoutubers = async (req, res) => {
 
     const ytRes = await query(
       `SELECT c.id, c.full_name, c.username, c.email, c.avatar, c.google_id, c.created_at, c.updated_at,
-              c.video_verification_status, c.is_mock,
+              c.video_verification_status, c.is_mock, c.accepts_payments,
               sc.username AS channel_name, sc.profile_url AS channel_url,
               sc.avatar_url AS channel_avatar, sc.followers_count AS subscribers,
               sc.total_views, sc.total_posts, sc.connected_at
@@ -190,6 +190,7 @@ exports.getYoutubers = async (req, res) => {
       channelUrl:  row.channel_url,
       channelAvatar: row.channel_avatar,
       isMock: Boolean(row.is_mock),
+      acceptsPayments: Boolean(row.accepts_payments),
       videoVerificationStatus: row.video_verification_status || 'unverified',
       subscribers: row.subscribers,
       totalViews:  row.total_views,
@@ -225,7 +226,7 @@ exports.getTiktokers = async (req, res) => {
     const total = parseInt(countRes.rows[0].count, 10);
     const result = await query(
       `SELECT c.id, c.full_name, c.username, c.email, c.avatar, c.google_id, c.created_at, c.updated_at,
-              c.is_mock, sc.username AS channel_name, sc.profile_url AS channel_url,
+              c.is_mock, c.accepts_payments, sc.username AS channel_name, sc.profile_url AS channel_url,
               sc.avatar_url AS channel_avatar, sc.followers_count AS followers,
               sc.total_views, sc.total_posts, sc.tiktok_profile, sc.connected_at
        FROM creators c
@@ -241,6 +242,7 @@ exports.getTiktokers = async (req, res) => {
       channelUrl: row.channel_url,
       channelAvatar: row.channel_avatar,
       isManuallyAdded: Boolean(row.is_mock),
+      acceptsPayments: Boolean(row.accepts_payments),
       followers: row.followers,
       totalViews: row.total_views,
       totalPosts: row.total_posts,
@@ -253,6 +255,27 @@ exports.getTiktokers = async (req, res) => {
   } catch (err) {
     console.error('getTiktokers error:', err);
     return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.setMockAccountPaymentMode = async (req, res) => {
+  const { acceptsPayments } = req.body || {};
+  if (typeof acceptsPayments !== 'boolean') {
+    return res.status(400).json({ success: false, message: 'acceptsPayments must be true or false' });
+  }
+  try {
+    const result = await query(
+      `UPDATE creators
+       SET accepts_payments = $1, updated_at = NOW()
+       WHERE id = $2 AND is_mock = TRUE
+       RETURNING id, accepts_payments`,
+      [acceptsPayments, req.params.creatorId],
+    );
+    if (!result.rowCount) return res.status(404).json({ success: false, message: 'Mock account not found' });
+    return res.json({ success: true, data: { creatorId: result.rows[0].id, acceptsPayments: result.rows[0].accepts_payments } });
+  } catch (err) {
+    console.error('setMockAccountPaymentMode error:', err);
+    return res.status(500).json({ success: false, message: 'Could not update mock account payment mode' });
   }
 };
 
@@ -306,8 +329,8 @@ exports.createManualTiktoker = async (req, res) => {
     connection = await getClient();
     await connection.query('BEGIN');
     const creatorRes = await connection.query(
-      `INSERT INTO creators (google_id, email, full_name, avatar, username, is_mock)
-       VALUES ($1,$2,$3,$4,$5,TRUE) RETURNING id`,
+      `INSERT INTO creators (google_id, email, full_name, avatar, username, is_mock, accepts_payments)
+       VALUES ($1,$2,$3,$4,$5,TRUE,FALSE) RETURNING id`,
       [googleId, email, name, imageUrl, `manual_tiktok_${mockId.slice(0, 8)}`],
     );
     const creatorId = creatorRes.rows[0].id;
@@ -421,8 +444,8 @@ exports.createMockYoutuber = async (req, res) => {
     connection = await getClient();
     await connection.query('BEGIN');
     const creatorRes = await connection.query(
-      `INSERT INTO creators (google_id, email, full_name, avatar, username, is_mock)
-       VALUES ($1,$2,$3,$4,$5,TRUE) RETURNING id`,
+      `INSERT INTO creators (google_id, email, full_name, avatar, username, is_mock, accepts_payments)
+       VALUES ($1,$2,$3,$4,$5,TRUE,FALSE) RETURNING id`,
       [connectionId, email, name, imageUrl, username],
     );
     const creatorId = creatorRes.rows[0].id;

@@ -308,7 +308,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         </button>
         <h3 className="text-lg font-bold text-white font-(--font-display) mb-1">{activeWebsite.websiteName}</h3>
         <p className="text-sm text-subtle mb-5">
-          {activeWebsite.isProspect ? 'Select the ad space(s) you\'re interested in.' : 'Choose the ad space you want to book.'}
+          {activeWebsite.isProspect && !activeWebsite.acceptsPayments ? 'Select the ad space(s) you\'re interested in.' : 'Choose the ad space you want to book.'}
         </p>
 
         {loadingSpaces ? (
@@ -319,10 +319,10 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
           <p className="text-sm text-coral-text">{spacesError}</p>
         ) : adSpaces.length === 0 ? (
           <p className="text-sm text-muted">No ad spaces available on this website yet.</p>
-        ) : activeWebsite.isProspect ? (
+        ) : activeWebsite.isProspect && !activeWebsite.acceptsPayments ? (
           interestSubmitted ? (
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-              <p className="text-sm font-bold text-emerald-400">Thanks, we've noted your interest.</p>
+              <p className="text-sm font-bold text-emerald-400">Request Sent.</p>
               <p className="text-xs text-muted mt-1">We'll be in touch once this site is live on Yepper.</p>
             </div>
           ) : (

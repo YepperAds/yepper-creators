@@ -14,6 +14,7 @@ export interface PublicWebsite {
   businessCategories: string[];
   trafficTier: string;
   isProspect?: boolean;
+  acceptsPayments?: boolean;
 }
 
 export interface PublicVideo {
@@ -38,6 +39,7 @@ export interface PublicCreator {
   id: string;
   provider?: SocialPlatform;
   isPartnerChannel?: boolean;
+  acceptsPayments?: boolean;
   username: string;
   name: string;
   avatar: string | null;

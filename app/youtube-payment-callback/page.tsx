@@ -18,11 +18,15 @@ function YoutubePaymentCallbackContent() {
       const tx_ref = searchParams.get('tx_ref');
       const flwStatus = searchParams.get('status');
       const isTikTok = searchParams.get('kind') === 'tiktok';
+      const isYoutubePackage = searchParams.get('kind') === 'youtube-package';
 
       if (flwStatus === 'cancelled') {
-        if (isTikTok && tx_ref) {
+        if ((isTikTok || isYoutubePackage) && tx_ref) {
           const token = getToken();
-          await fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/cancel-payment`, {
+          const cancelUrl = isTikTok
+            ? `${BACKEND_URL}/api/social/tiktok/sponsorships/cancel-payment`
+            : `${BACKEND_URL}/api/social/youtube/channel-requests/cancel-payment`;
+          await fetch(cancelUrl, {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -33,7 +37,9 @@ function YoutubePaymentCallbackContent() {
           }).catch(() => {});
         }
         setStatus('failed');
-        setMessage('Payment was cancelled. The slot has been released.');
+        setMessage(isYoutubePackage
+          ? 'Payment was cancelled. No charge was completed.'
+          : 'Payment was cancelled. The slot has been released.');
         return;
       }
 
@@ -48,7 +54,9 @@ function YoutubePaymentCallbackContent() {
         const token = getToken();
         const verifyUrl = isTikTok
           ? `${BACKEND_URL}/api/social/tiktok/sponsorships/verify-payment`
-          : `${BACKEND_URL}/api/social/youtube/ad-spaces/claim/verify`;
+          : isYoutubePackage
+            ? `${BACKEND_URL}/api/social/youtube/channel-requests/verify-payment`
+            : `${BACKEND_URL}/api/social/youtube/ad-spaces/claim/verify`;
         const res = await fetch(verifyUrl, {
           method: 'POST',
           credentials: 'include',
@@ -62,7 +70,7 @@ function YoutubePaymentCallbackContent() {
 
         if (json.success) {
           setStatus('success');
-          setMessage(json.message || (isTikTok ? 'TikTok sponsorship booked successfully!' : 'Payment successful: ad slot claimed!'));
+          setMessage(json.message || (isTikTok ? 'TikTok sponsorship booked successfully!' : isYoutubePackage ? 'YouTube package booked successfully!' : 'Payment successful: ad slot claimed!'));
           setTimeout(() => router.push('/'), 3000);
         } else {
           setStatus('failed');

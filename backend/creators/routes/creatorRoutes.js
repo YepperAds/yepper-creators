@@ -43,6 +43,8 @@ router.post('/auth/creator/logout',         controller.logout);
 // ─── Public ────────────────────────────────────────────────────────────────────
 router.get('/api/creators/public',              controller.getPublicCreators);
 router.post('/api/social/youtube/channel-requests', authMiddleware, youtubeChannelRequest.createInterest);
+router.post('/api/social/youtube/channel-requests/verify-payment', authMiddleware, youtubeChannelRequest.verifyPackagePayment);
+router.post('/api/social/youtube/channel-requests/cancel-payment', authMiddleware, youtubeChannelRequest.cancelPackagePayment);
 router.post('/api/social/campaigns/quote', authMiddleware, socialCampaignPricing.quote);
 
 // ─── Social stats ─────────────────────────────────────────────────────────────
@@ -54,6 +56,7 @@ router.post('/api/social/tiktok/sponsorships/cancel-payment', tiktokSponsorship.
 router.get('/api/social/tiktok/sponsorships/:creatorId/quote', tiktokSponsorship.getQuote);
 router.get('/api/social/tiktok/sponsorships/advertiser', tiktokSponsorship.getAdvertiserCampaigns);
 router.post('/api/social/tiktok/sponsorships/:creatorId', adSpaces.imageUpload.single('image'), tiktokSponsorship.initiate);
+router.post('/api/social/tiktok/sponsorships/:creatorId/request', adSpaces.imageUpload.single('image'), tiktokSponsorship.createRequest);
 router.get('/api/social/tiktok/sponsorships/:creatorId/reports', tiktokSponsorship.getAdvertiserReports);
 router.get('/api/social/tiktok/sponsorships/pending', tiktokSponsorship.getPendingForCreator);
 router.post('/api/social/tiktok/sponsorships/:id/submit', tiktokSponsorship.submitVideo);

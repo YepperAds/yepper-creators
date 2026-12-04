@@ -182,6 +182,9 @@ exports.initiatePayment = async (req, res) => {
       if (!category || !website) {
         return res.status(404).json({ error: `Category or website not found for: ${categoryId}` });
       }
+      if (website.is_prospect && !website.accepts_payments) {
+        return res.status(409).json({ error: 'This website is currently accepting booking requests only.' });
+      }
 
       // "All Pages" ad spaces (target_path IS NULL) let the advertiser pick
       // which pages the ad actually shows on — but only from pages where the
@@ -638,6 +641,9 @@ exports.handleProcessWallet = async (req, res) => {
       if (!ad) return res.status(404).json({ error: 'Ad not found', adId: selection.adId });
       if (!category) return res.status(404).json({ error: 'Category not found', categoryId: selection.categoryId });
       if (!website) return res.status(404).json({ error: 'Website not found', websiteId: selection.websiteId });
+      if (website.is_prospect && !website.accepts_payments) {
+        return res.status(409).json({ error: 'This website is currently accepting booking requests only.' });
+      }
       if (ad.user_id !== userId) return res.status(403).json({ error: 'Unauthorized access to ad' });
 
       const listedPrice = parseFloat(category.price) || 0;
@@ -864,6 +870,9 @@ exports.initiatePaymentWithRefund = async (req, res) => {
     const website = await Website.findById(websiteId);
     if (!ad || !category || !website)
       return res.status(404).json({ error: 'Ad, category, or website not found' });
+    if (website.is_prospect && !website.accepts_payments) {
+      return res.status(409).json({ error: 'This website is currently accepting booking requests only.' });
+    }
     if (ad.user_id !== userId)
       return res.status(403).json({ error: 'Unauthorized access to ad' });
     if (isReassignment && (useRefundOnly || expectedRefund > 0))

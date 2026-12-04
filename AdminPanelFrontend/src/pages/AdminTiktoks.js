@@ -34,12 +34,24 @@ export default function AdminTiktoks() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState({});
+  const [paymentModeBusy, setPaymentModeBusy] = useState({});
+  const [requests, setRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+  const [requestsError, setRequestsError] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   const load = useCallback(async (searchTerm = search, pageNumber = page) => {
     setLoading(true);
+    setRequestsLoading(true);
     setError('');
+    setRequestsError('');
+    const requestLoad = adminFetch('/tiktok-requests', {}, adminHeaders)
+      .then(response => setRequests(response.data || []))
+      .catch(loadError => {
+        setRequestsError(loadError.message || 'Could not load TikTok booking requests.');
+      })
+      .finally(() => setRequestsLoading(false));
     try {
       const response = await adminFetch(
         `/tiktoks?search=${encodeURIComponent(searchTerm)}&page=${pageNumber}&limit=20`,
@@ -48,8 +60,10 @@ export default function AdminTiktoks() {
       );
       setTiktoks(response.tiktokers || []);
       setTotal(response.total || 0);
+      await requestLoad;
     } catch (loadError) {
       setError(loadError.message || 'Could not load TikTok profiles.');
+      await requestLoad;
     } finally {
       setLoading(false);
     }
@@ -96,6 +110,27 @@ export default function AdminTiktoks() {
       setError(deleteError.message || `Could not remove "${name}".`);
     } finally {
       setDeleting(current => ({ ...current, [creator._id]: false }));
+    }
+  };
+
+  const togglePaymentMode = async (creator) => {
+    const acceptsPayments = !creator.acceptsPayments;
+    setPaymentModeBusy(current => ({ ...current, [creator._id]: true }));
+    setError('');
+    setNotice('');
+    try {
+      await adminFetch(`/mock-accounts/${encodeURIComponent(creator._id)}/payment-mode`, {
+        method: 'PUT',
+        body: JSON.stringify({ acceptsPayments }),
+      }, adminHeaders);
+      setTiktoks(current => current.map(item => (
+        item._id === creator._id ? { ...item, acceptsPayments } : item
+      )));
+      setNotice(`${creator.channelName || creator.name || 'TikTok profile'} now ${acceptsPayments ? 'accepts paid bookings' : 'receives booking requests only'}.`);
+    } catch (saveError) {
+      setError(saveError.message || 'Could not update payment mode.');
+    } finally {
+      setPaymentModeBusy(current => ({ ...current, [creator._id]: false }));
     }
   };
 
@@ -167,16 +202,16 @@ export default function AdminTiktoks() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['Name', 'TikTok profile', 'Followers', 'Listing', 'Connected / added', 'Actions'].map(heading => (
+              {['Name', 'TikTok profile', 'Followers', 'Listing', 'Payment mode', 'Connected / added', 'Actions'].map(heading => (
                 <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
             ) : tiktoks.length === 0 ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No TikTok profiles found</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No TikTok profiles found</td></tr>
             ) : tiktoks.map(creator => (
               <tr key={creator._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{creator.name}</td>
@@ -190,6 +225,13 @@ export default function AdminTiktoks() {
                   {creator.isManuallyAdded
                     ? <span style={{ padding: '2px 6px', borderRadius: 999, background: '#edf2ff', color: '#3c5285', fontSize: 10, fontWeight: 700 }}>MANUAL</span>
                     : <span style={{ color: '#777' }}>Connected</span>}
+                </td>
+                <td style={{ padding: '12px 16px' }}>
+                  {creator.isManuallyAdded
+                    ? <button type="button" onClick={() => togglePaymentMode(creator)} disabled={Boolean(paymentModeBusy[creator._id])} style={{ padding: '5px 9px', border: '1px solid #d5d9e0', borderRadius: 6, background: creator.acceptsPayments ? '#fff6e8' : '#e8f6ee', color: creator.acceptsPayments ? '#7b581b' : '#21633c', fontWeight: 700, cursor: paymentModeBusy[creator._id] ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
+                      {paymentModeBusy[creator._id] ? 'Saving…' : creator.acceptsPayments ? 'Switch to requests' : 'Accept payments'}
+                    </button>
+                    : <span style={{ color: '#aaa' }}>Creator payments</span>}
                 </td>
                 <td style={{ padding: '12px 16px', color: '#aaa', fontSize: 13 }}>
                   {creator.connectedAt ? new Date(creator.connectedAt).toLocaleDateString() : '—'}
@@ -212,6 +254,40 @@ export default function AdminTiktoks() {
             <button type="button" onClick={() => setPage(current => Math.min(pages, current + 1))} disabled={page === pages}>Next →</button>
           </div>
         )}
+      </div>
+
+      <h3 style={{ fontSize: 18, fontWeight: 700, margin: '32px 0 12px' }}>
+        TikTok booking requests ({requests.length})
+      </h3>
+      {requestsError && <div role="alert" style={{ background: '#fff5f5', border: '1px solid #feb2b2', borderRadius: 8, padding: '10px 14px', color: '#c53030', marginBottom: 14, fontSize: 13 }}>{requestsError}</div>}
+      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead style={{ background: '#fafafa' }}>
+            <tr>{['TikTok account', 'Advertiser', 'Brand', 'Package', 'Price', 'Destination', 'Requested'].map(heading => (
+              <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {requestsLoading ? (
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>Loading requests…</td></tr>
+            ) : requests.length === 0 ? (
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>No TikTok booking requests yet</td></tr>
+            ) : requests.map(request => (
+              <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
+                <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.creator_name || `@${request.creator_username || '—'}`}</td>
+                <td style={{ padding: '12px 16px' }}>
+                  {request.advertiser_name || request.advertiser_email || request.advertiser_username || '—'}
+                  {request.advertiser_email && <div style={{ color: '#aaa', fontSize: 12 }}>{request.advertiser_email}</div>}
+                </td>
+                <td style={{ padding: '12px 16px' }}>{request.brand_name}</td>
+                <td style={{ padding: '12px 16px' }}>{request.package_code.replace(/_/g, ' ')} · {request.commitment_months} mo.</td>
+                <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.amount || 0).toLocaleString('en-US')}</td>
+                <td style={{ padding: '12px 16px' }}>{request.destination_url ? <a href={request.destination_url} target="_blank" rel="noreferrer" style={{ color: '#1d4ed8' }}>Open link</a> : '—'}</td>
+                <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(request.created_at).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

@@ -299,7 +299,8 @@ export default function AdSpacesModal({
       formData.append('destinationUrl', tiktokDestination);
       formData.append('packageCode', tiktokPackageCode);
       formData.append('commitmentMonths', String(tiktokCommitmentMonths));
-      const response = await fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}`, {
+      const acceptsPayments = creator.acceptsPayments !== false;
+      const response = await fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}${acceptsPayments ? '' : '/request'}`, {
         method: 'POST',
         credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -307,6 +308,14 @@ export default function AdSpacesModal({
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok || !json?.success) throw new Error(json?.message || 'Could not book this TikTok promotion');
+      if (json.requestSent) {
+        setTikTokMessage('Request Sent. The Yepper team will follow up.');
+        setTikTokBrandName('');
+        setTikTokBrief('');
+        setTikTokDestination('');
+        setTikTokCreative(null);
+        return;
+      }
       if (json.data?.paymentUrl) {
         window.location.href = json.data.paymentUrl;
         return;
@@ -569,7 +578,7 @@ export default function AdSpacesModal({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs text-(--color-muted)">{tiktokQuote?.remainingCapacity ? 'One campaign slot available now' : 'No campaign slot available now'}</span>
                   <button type="button" onClick={submitTikTokBooking} disabled={!tiktokQuoteIsCurrent || !tiktokQuote?.remainingCapacity || !selectedTikTokPackage || !tiktokBrandName.trim() || (tiktokPackageCode === 'advertiser_image_post' && !tiktokCreative) || (!!tiktokCreative && tiktokCreative.size > 5 * 1024 * 1024) || (!!tiktokDestination.trim() && !/^https?:\/\//i.test(tiktokDestination.trim())) || tiktokBooking} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-40">
-                    {tiktokBooking ? 'Starting checkout…' : `Book · ${selectedTikTokPackage?.amount.toLocaleString() ?? '—'} RWF`}
+                    {tiktokBooking ? (creator.acceptsPayments === false ? 'Sending request…' : 'Starting checkout…') : creator.acceptsPayments === false ? 'Send booking request' : `Book · ${selectedTikTokPackage?.amount.toLocaleString() ?? '—'} RWF`}
                   </button>
                 </div>
                 {tiktokMessage && <p role="status" className="text-sm text-success">{tiktokMessage}</p>}

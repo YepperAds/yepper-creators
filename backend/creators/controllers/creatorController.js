@@ -817,7 +817,7 @@ exports.getPublicCreators = async (req, res) => {
   try {
     const result = await query(
       `SELECT
-         c.id, c.username AS profile_username, c.what_they_do, c.is_mock,
+         c.id, c.username AS profile_username, c.what_they_do, c.is_mock, c.accepts_payments,
          sc.provider, sc.username AS channel_name, sc.profile_url AS channel_url,
          sc.avatar_url AS platform_avatar, sc.followers_count AS subscribers,
          sc.tiktok_profile, sc.last_public_video_refresh_at,
@@ -895,6 +895,7 @@ exports.getPublicCreators = async (req, res) => {
         id:          String(r.id),
         provider:    r.provider || 'youtube',
         isPartnerChannel: r.provider === 'youtube' && Boolean(r.is_mock),
+        acceptsPayments: !r.is_mock || Boolean(r.accepts_payments),
         username:    channelHandle,
         name:        channelHandle || (r.provider === 'youtube' ? 'YouTube channel' : 'TikTok profile'),
         avatar:      r.platform_avatar || null,

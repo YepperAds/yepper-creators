@@ -185,8 +185,10 @@ exports.getQuote = async (req, res) => {
     }
     const creatorId = String(req.params.creatorId || '');
     const connection = await query(
-      `SELECT followers_count, tiktok_profile FROM social_connections
-       WHERE creator_id = $1 AND provider = 'tiktok' LIMIT 1`,
+      `SELECT sc.followers_count, sc.tiktok_profile, c.accepts_payments, c.is_mock
+       FROM social_connections sc
+       JOIN creators c ON c.id = sc.creator_id
+       WHERE sc.creator_id = $1 AND sc.provider = 'tiktok' LIMIT 1`,
       [creatorId],
     );
     if (!connection.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
@@ -239,6 +241,7 @@ exports.getQuote = async (req, res) => {
       success: true,
       data: {
         followers: followerCount,
+        acceptsPayments: !connection.rows[0].is_mock || Boolean(connection.rows[0].accepts_payments),
         tier: priced.tier,
         packageCode: priced.code,
         amount: priced.amount,
@@ -285,11 +288,16 @@ exports.initiate = async (req, res) => {
 
   try {
     const connection = await query(
-      `SELECT followers_count, tiktok_profile FROM social_connections
-       WHERE creator_id = $1 AND provider = 'tiktok' LIMIT 1`,
+      `SELECT sc.followers_count, sc.tiktok_profile, c.accepts_payments, c.is_mock
+       FROM social_connections sc
+       JOIN creators c ON c.id = sc.creator_id
+       WHERE sc.creator_id = $1 AND sc.provider = 'tiktok' LIMIT 1`,
       [creatorId],
     );
     if (!connection.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
+    if (connection.rows[0].is_mock && !connection.rows[0].accepts_payments) {
+      return res.status(409).json({ success: false, message: 'This TikTok account is currently accepting booking requests only' });
+    }
     const profile = connection.rows[0].tiktok_profile || {};
     const enabledPackageCodes = Array.isArray(profile.enabledPackages)
       ? profile.enabledPackages
@@ -428,6 +436,97 @@ exports.initiate = async (req, res) => {
     if (err.code === '23505') return res.status(409).json({ success: false, message: 'This creator already has an active TikTok sponsorship' });
     console.error('[tiktokSponsorship] initiate error:', err);
     return res.status(500).json({ success: false, message: err.message || 'Could not initiate TikTok sponsorship' });
+  }
+};
+
+exports.createRequest = async (req, res) => {
+  const advertiserId = getSessionUserId(req);
+  if (!advertiserId) return res.status(401).json({ success: false, message: 'Log in to request a TikTok promotion' });
+
+  const creatorId = String(req.params.creatorId || '');
+  const brandName = String(req.body?.brandName || '').trim();
+  const campaignBrief = String(req.body?.campaignBrief || '').trim();
+  const packageCode = String(req.body?.packageCode || '');
+  const commitmentMonths = Number(req.body?.commitmentMonths ?? 1);
+  const rawDestinationUrl = String(req.body?.destinationUrl || '').trim();
+  const destinationUrl = rawDestinationUrl ? safeUrl(rawDestinationUrl) : null;
+  if (!TIKTOK_PACKAGES.some((item) => item.code === packageCode)) {
+    return res.status(400).json({ success: false, message: 'Choose a valid TikTok package' });
+  }
+  if (![1, 3, 6].includes(commitmentMonths)) {
+    return res.status(400).json({ success: false, message: 'Choose a 1, 3, or 6 month commitment' });
+  }
+  if (packageCode === 'advertiser_image_post' && !req.file) {
+    return res.status(400).json({ success: false, message: 'Import an image for the Advertiser-Provided Image Post package' });
+  }
+  if (!brandName || brandName.length > 160) return res.status(400).json({ success: false, message: 'Brand name is required (160 characters max)' });
+  if (campaignBrief.length > 2000) return res.status(400).json({ success: false, message: 'Campaign brief must be 2,000 characters or fewer' });
+  if (rawDestinationUrl && !destinationUrl) return res.status(400).json({ success: false, message: 'Enter a valid http or https destination link' });
+
+  try {
+    const result = await query(
+      `SELECT sc.followers_count, sc.tiktok_profile, c.is_mock, c.accepts_payments
+       FROM social_connections sc
+       JOIN creators c ON c.id = sc.creator_id
+       WHERE sc.creator_id = $1 AND sc.provider = 'tiktok' LIMIT 1`,
+      [creatorId],
+    );
+    if (!result.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
+    const connection = result.rows[0];
+    if (!connection.is_mock || connection.accepts_payments) {
+      return res.status(409).json({ success: false, message: 'This TikTok account accepts paid bookings, not booking requests' });
+    }
+    const profile = connection.tiktok_profile || {};
+    const enabledPackages = Array.isArray(profile.enabledPackages)
+      ? profile.enabledPackages
+      : TIKTOK_PACKAGES.map((item) => item.code);
+    if (!enabledPackages.includes(packageCode)) {
+      return res.status(409).json({ success: false, message: 'This TikTok package is not available from the creator' });
+    }
+    const followers = Number(connection.followers_count || 0);
+    if (followers < 1_000) return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
+
+    const priced = calculateSocialItemPrice({
+      platform: 'tiktok',
+      audienceCount: followers,
+      packageCode,
+      commitmentMonths,
+    });
+    const creativeImageUrl = req.file ? await uploadCreativeToCloudinary(req.file) : null;
+    await query(
+      `INSERT INTO tiktok_sponsorship_requests
+         (creator_id, advertiser_id, brand_name, campaign_brief, creative_image_url, destination_url,
+          package_code, commitment_months, amount, pricing_breakdown)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [creatorId, String(advertiserId), brandName, campaignBrief || null, creativeImageUrl, destinationUrl,
+        packageCode, commitmentMonths, priced.totalPrice, JSON.stringify(priced)],
+    );
+    return res.status(201).json({ success: true, requestSent: true });
+  } catch (err) {
+    console.error('[tiktokSponsorship] createRequest error:', err);
+    return res.status(500).json({ success: false, message: 'Could not send this TikTok booking request' });
+  }
+};
+
+exports.listAdminRequests = async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT request.id, request.brand_name, request.campaign_brief, request.destination_url,
+              request.package_code, request.commitment_months, request.amount, request.created_at,
+              creator.full_name AS creator_name, connection.username AS creator_username,
+              advertiser.full_name AS advertiser_name, advertiser.email AS advertiser_email,
+              advertiser.username AS advertiser_username
+       FROM tiktok_sponsorship_requests request
+       JOIN creators creator ON creator.id = request.creator_id
+       LEFT JOIN social_connections connection
+         ON connection.creator_id = creator.id AND connection.provider = 'tiktok'
+       LEFT JOIN creators advertiser ON advertiser.id::text = request.advertiser_id
+       ORDER BY request.created_at DESC`,
+    );
+    return res.json({ success: true, data: result.rows });
+  } catch (err) {
+    console.error('[tiktokSponsorship] listAdminRequests error:', err);
+    return res.status(500).json({ success: false, message: 'Could not load TikTok booking requests' });
   }
 };
 

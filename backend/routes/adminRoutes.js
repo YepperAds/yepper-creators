@@ -9,6 +9,7 @@ const hotDeals = require('../controllers/hotDealsController');
 const prospects = require('../controllers/prospectController');
 const videoStudio = require('../creators/controllers/videoStudioController');
 const youtubeChannelRequest = require('../creators/controllers/youtubeChannelRequestController');
+const tiktokSponsorship = require('../creators/controllers/tiktokSponsorshipController');
 const { adminLoginLimiter } = require('../middleware/rateLimiters');
 const { imageUpload } = require('../creators/controllers/adSpaceController');
 
@@ -36,6 +37,7 @@ router.get('/users',                           adminAuth, ctrl.getUsers);
 router.get('/youtubers',                       adminAuth, ctrl.getYoutubers);
 router.post('/youtubers/mocks',                adminAuth, ctrl.createMockYoutuber);
 router.delete('/youtubers/mocks/:creatorId',   adminAuth, ctrl.deleteMockYoutuber);
+router.put('/mock-accounts/:creatorId/payment-mode', adminAuth, ctrl.setMockAccountPaymentMode);
 router.get('/tiktoks',                         adminAuth, ctrl.getTiktokers);
 router.post('/tiktoks/manual',                  adminAuth, ctrl.createManualTiktoker);
 router.delete('/tiktoks/manual/:creatorId',     adminAuth, ctrl.deleteManualTiktoker);
@@ -86,6 +88,8 @@ router.delete('/prospect-websites/:id', adminAuth, prospects.deleteProspectWebsi
 router.get('/prospect-interests',       adminAuth, prospects.listProspectInterests);
 router.post('/prospect-websites/:id/send-invite', adminAuth, prospects.sendProspectInvite);
 router.get('/youtube-channel-requests', adminAuth, youtubeChannelRequest.listInterests);
+router.put('/prospect-websites/:id/payment-mode', adminAuth, prospects.setProspectPaymentMode);
+router.get('/tiktok-requests', adminAuth, tiktokSponsorship.listAdminRequests);
 
 router.get('/video-processing/queue', adminAuth, videoStudio.getReviewQueue);
 router.post('/video-processing/jobs/:id/approve', adminAuth, videoStudio.approveJob);

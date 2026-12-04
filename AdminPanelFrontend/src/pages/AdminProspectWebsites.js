@@ -33,6 +33,7 @@ export default function AdminProspectWebsites() {
   const [youtubeRequests, setYoutubeRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [paymentModeBusy, setPaymentModeBusy] = useState({});
 
   const [websiteName, setWebsiteName] = useState('');
   const [websiteLink, setWebsiteLink] = useState('');
@@ -126,6 +127,24 @@ export default function AdminProspectWebsites() {
     }
   };
 
+  const toggleWebsitePaymentMode = async (site) => {
+    const acceptsPayments = !site.accepts_payments;
+    setPaymentModeBusy(current => ({ ...current, [site.id]: true }));
+    try {
+      await adminFetch(`/prospect-websites/${site.id}/payment-mode`, {
+        method: 'PUT',
+        body: JSON.stringify({ acceptsPayments }),
+      }, adminHeaders);
+      setWebsites(current => current.map(item => (
+        item.id === site.id ? { ...item, accepts_payments: acceptsPayments } : item
+      )));
+    } catch (e) {
+      setError(e.message || 'Could not update website payment mode.');
+    } finally {
+      setPaymentModeBusy(current => ({ ...current, [site.id]: false }));
+    }
+  };
+
   const openInvite = (websiteId, websiteName) => {
     setInviteModal({ websiteId, websiteName });
     setInviteEmail('');
@@ -156,7 +175,7 @@ export default function AdminProspectWebsites() {
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Prospect Websites</h2>
         <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
-          Add a website you're pitching but haven't onboarded yet — it shows up in the advertiser feed like any other site. Advertisers can express interest in an ad space (no payment); check the interests below for website and YouTube channel requests.
+          Add a website you're pitching but haven't onboarded yet. Choose whether each listing can take paid bookings or should collect requests only; requests are shown below.
         </p>
       </div>
 
@@ -215,16 +234,16 @@ export default function AdminProspectWebsites() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['Website', 'URL', 'Ad Spaces', 'Interests', 'Added', ''].map((h) => (
+              {['Website', 'URL', 'Ad Spaces', 'Interests', 'Payment mode', 'Added', ''].map((h) => (
                 <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
             ) : websites.length === 0 ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No prospect websites yet</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No prospect websites yet</td></tr>
             ) : websites.map((w) => (
               <tr key={w.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{w.website_name}</td>
@@ -233,6 +252,11 @@ export default function AdminProspectWebsites() {
                 </td>
                 <td style={{ padding: '12px 16px', color: '#555' }}>{(w.spaces || []).map((s) => s.spaceType).join(', ')}</td>
                 <td style={{ padding: '12px 16px', fontWeight: 600, color: w.interest_count > 0 ? '#166534' : '#aaa' }}>{w.interest_count}</td>
+                <td style={{ padding: '12px 16px' }}>
+                  <button type="button" onClick={() => toggleWebsitePaymentMode(w)} disabled={Boolean(paymentModeBusy[w.id])} style={{ padding: '5px 9px', border: '1px solid #d5d9e0', borderRadius: 6, background: w.accepts_payments ? '#fff6e8' : '#e8f6ee', color: w.accepts_payments ? '#7b581b' : '#21633c', fontWeight: 700, cursor: paymentModeBusy[w.id] ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
+                    {paymentModeBusy[w.id] ? 'Saving…' : w.accepts_payments ? 'Switch to requests' : 'Accept payments'}
+                  </button>
+                </td>
                 <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(w.created_at).toLocaleDateString()}</td>
                 <td style={{ padding: '12px 16px' }}>
                   <button onClick={() => remove(w)} style={{ fontSize: 12, color: '#b91c1c', border: '1px solid #fecaca', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
@@ -290,16 +314,16 @@ export default function AdminProspectWebsites() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['YouTube Channel', 'Advertiser', 'Package', 'Price', 'Requested'].map((h) => (
+              {['YouTube Channel', 'Advertiser', 'Package', 'Price', 'Status', 'Requested'].map((h) => (
                 <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={5} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
             ) : youtubeRequests.length === 0 ? (
-              <tr><td colSpan={5} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No YouTube channel requests yet</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No YouTube channel requests yet</td></tr>
             ) : youtubeRequests.map((request) => (
               <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.channel_names}</td>
@@ -309,6 +333,7 @@ export default function AdminProspectWebsites() {
                 </td>
                 <td style={{ padding: '12px 16px' }}>{YOUTUBE_PACKAGE_NAMES[request.package_code] || request.package_code}</td>
                 <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.package_price_rwf || 0).toLocaleString('en-US')}</td>
+                <td style={{ padding: '12px 16px' }}>{request.status === 'paid' ? 'Paid' : request.status === 'payment_pending' ? 'Payment pending' : request.status === 'cancelled' ? 'Cancelled' : 'Request sent'}</td>
                 <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(request.updated_at || request.created_at).toLocaleString()}</td>
               </tr>
             ))}

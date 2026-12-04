@@ -69,10 +69,12 @@ export default function DashboardFeed({
   websites,
   creators = [],
   onCreatorClick,
+  layout = 'grid',
 }: {
   websites: PublicWebsite[];
   creators?: PublicCreator[];
   onCreatorClick?: (creator: PublicCreator) => void;
+  layout?: 'grid' | 'horizontal';
 }) {
   const router = useRouter();
   const [selectedPartnerChannel, setSelectedPartnerChannel] = useState<PublicCreator | null>(null);
@@ -92,9 +94,11 @@ export default function DashboardFeed({
 
   return (
     <>
-      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className={layout === 'horizontal'
+        ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3'
+        : 'grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3'}>
         {creators.map((creator) => (
-          <div key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`} className="min-w-0">
+          <div key={`creator-${creator.provider ?? 'youtube'}-${creator.id}`} className={layout === 'horizontal' ? 'w-[82vw] max-w-[270px] shrink-0 snap-start' : 'min-w-0'}>
             <PlatformCreatorCard
               creator={creator}
               onClick={() => openCreator(creator)}
@@ -104,7 +108,11 @@ export default function DashboardFeed({
             />
           </div>
         ))}
-        {websites.map((website) => <WebsiteCard key={website.id} website={website} onOpen={openWebsite} />)}
+        {websites.map((website) => (
+          <div key={website.id} className={layout === 'horizontal' ? 'w-[82vw] max-w-[300px] shrink-0 snap-start' : 'min-w-0'}>
+            <WebsiteCard website={website} onOpen={openWebsite} />
+          </div>
+        ))}
       </div>
       <YoutubeChannelPackagePicker
         channel={selectedPartnerChannel}

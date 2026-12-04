@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRightIcon, CheckIcon, DollarSign, Link2Icon, XIcon } from "@/app/_components/shared/flaticon-icons";
+import { CheckIcon, DollarSign, Link2Icon, XIcon } from "@/app/_components/shared/flaticon-icons";
 
 const SOCIALS = [
   { name: 'YouTube', src: '/socials-icon/youtube-icon.png' },
@@ -232,22 +232,48 @@ export default function SocialConnectLauncher() {
               </p>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-white/8 bg-white/[0.035] p-4">
-              <ol className="space-y-3 text-sm text-white/75">
-                <li className="flex gap-3"><span className="text-cyan-300">01</span><span>Choose a social platform and authorize your account.</span></li>
-                <li className="flex gap-3"><span className="text-cyan-300">02</span><span>Review your connected channels and creator details.</span></li>
-                <li className="flex gap-3"><span className="text-cyan-300">03</span><span>Use Yepper to manage your creator presence and discover ad opportunities.</span></li>
-              </ol>
+            <div className="mt-6 grid grid-cols-2 gap-2.5">
+              {[...SOCIALS.map((social) => ({ ...social, available: true })), ...COMING_SOON_SOCIALS.map((social) => ({ ...social, available: false }))].map((social) => {
+                const platformOption = (
+                  <>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+                      {social.src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={social.src} alt="" className="h-full w-full object-contain p-1" />
+                      ) : (
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current text-black">
+                          <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.637 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zm-1.291 19.49h2.039L6.486 3.24H4.298z" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-white">{social.name}</span>
+                      <span className={`mt-0.5 block text-[10px] ${social.available ? 'text-emerald-300' : 'text-white/45'}`}>
+                        {social.available ? 'Connect account' : 'Coming soon'}
+                      </span>
+                    </span>
+                  </>
+                );
+                const className = `flex min-h-14 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left ${social.available ? 'transition hover:border-white/25 hover:bg-white/[0.08]' : 'cursor-not-allowed opacity-70'}`;
+
+                return social.available ? (
+                  <button
+                    key={social.name}
+                    type="button"
+                    onClick={() => { setOpen(false); router.push('/?panel=youtube'); }}
+                    className={className}
+                  >
+                    {platformOption}
+                  </button>
+                ) : (
+                  <div key={social.name} aria-label={`${social.name}, coming soon`} className={className}>
+                    {platformOption}
+                  </div>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => { setOpen(false); router.push('/?panel=youtube'); }}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-black transition hover:bg-white/90"
-            >
-              Continue to Social Media <ArrowRightIcon className="h-4 w-4" />
-            </button>
-            <p className="mt-3 text-center text-[11px] text-white/40">You’ll review and connect accounts on the next screen. YouTube and TikTok are currently supported.</p>
+            <p className="mt-4 text-center text-[11px] text-white/40">YouTube and TikTok are currently available. More platforms are coming soon.</p>
           </section>
         </div>
       )}

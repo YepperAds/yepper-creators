@@ -66,9 +66,6 @@ export default function RootLayout({
           <BackendWarmup />
           <PWARegister />
           {children}
-          <footer className="mt-auto py-2 text-center text-[10px] text-(--color-muted)">
-            UIcons by <a className="underline underline-offset-2" href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Flaticon</a>
-          </footer>
           <Script src="https://yepper-creators-api.onrender.com/api/p/site/e312fc08-ec44-4022-9ed0-089e33628499" async strategy="afterInteractive" />
         </QueryProviders>
       </body>

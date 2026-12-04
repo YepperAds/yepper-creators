@@ -165,6 +165,12 @@ export const TERMS_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    title: 'Third-party assets',
+    points: [
+      'The Flaticon UIcons used in the interface are attributed to Flaticon at https://www.flaticon.com/uicons.',
+    ],
+  },
+  {
     title: 'Disclaimers & limitation of liability',
     points: [
       'Yepper is provided \u201cas is,\u201d without warranties of any kind, to the fullest extent permitted by law.',

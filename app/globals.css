@@ -27,7 +27,7 @@
    old yp-mesh, just as one deliberate gradient instead of six competing
    blobs. ── */
 .yp-brand-gradient {
-  background-image: linear-gradient(135deg, #E8472B 0%, #B23A6B 45%, #1090C8 100%);
+  background-image: linear-gradient(135deg, #E8472B 0%, #C66A52 45%, #2B7FD8 100%);
 }
 
 /* Dot grid: small decorative texture behind the hero's photo stack,
@@ -110,6 +110,13 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme="light"] body {
+  background:
+    radial-gradient(circle at 85% 0%, rgba(232, 71, 43, 0.08), transparent 40%),
+    radial-gradient(circle at 10% 0%, rgba(43, 127, 216, 0.06), transparent 40%),
+    #FAF8F6;
 }
 
 /* Autofill override: once Chrome recognizes a field (URL, address, etc.)
@@ -217,6 +224,19 @@ select:disabled {
     radial-gradient(at 50% 95%, rgba(232,71,43,0.55) 0px, transparent 55%);
   background-attachment: fixed;
   background-color: var(--color-surface-1);
+}
+
+html[data-theme="light"] .yp-mesh {
+  background:
+    radial-gradient(circle at 85% 0%, rgba(232, 71, 43, 0.08), transparent 40%),
+    radial-gradient(circle at 10% 0%, rgba(43, 127, 216, 0.06), transparent 40%),
+    #FAF8F6;
+  background-attachment: fixed;
+}
+
+html[data-theme="dark"] .yp-mesh {
+  background: #0B0B0C;
+  background-attachment: fixed;
 }
 
 /* Website-card attention motion: a logo is static, so give the tile

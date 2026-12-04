@@ -27,9 +27,9 @@ function TabPill({ active, onClick, children }: { active: boolean; onClick?: () 
       disabled={!onClick}
       className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
         active
-          ? 'bg-surface-3 text-white'
+          ? 'bg-surface-3 text-main'
           : onClick
-          ? 'text-subtle hover:text-white hover:bg-surface-2'
+          ? 'text-subtle hover:text-main hover:bg-surface-2'
           : 'text-muted cursor-default'
       }`}
     >
@@ -104,7 +104,7 @@ export default function HomeExplore({
       <header className="shrink-0 space-y-4 pb-4 pt-2">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-white">Explore advertising</h1>
+            <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-main">Explore advertising</h1>
             <p className="mt-1 text-sm text-subtle">Find the right audience for your next campaign.</p>
           </div>
           <button
@@ -112,7 +112,7 @@ export default function HomeExplore({
             onClick={() => setAccountChooserOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={accountChooserOpen}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-coral px-4 text-sm font-semibold text-white transition-colors hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-coral px-4 text-sm font-semibold text-main transition-colors hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
           >
             <PlusCircleIcon className="h-4 w-4" />
             Add your account
@@ -126,7 +126,7 @@ export default function HomeExplore({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search channels, creators, websites"
             aria-label="Search channels, creators, websites"
-            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-subtle"
+            className="min-w-0 flex-1 bg-transparent text-sm text-main outline-none placeholder:text-subtle"
           />
         </label>
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -137,12 +137,12 @@ export default function HomeExplore({
             value={budget}
             onChange={(event) => setBudget(event.target.value as Budget)}
             aria-label="Filter by monthly budget"
-            className="min-h-9 shrink-0 rounded-full border border-border bg-surface-2 px-3 text-sm text-white focus-visible:ring-2 focus-visible:ring-coral"
+            className="min-h-9 shrink-0 cursor-pointer rounded-full border border-border bg-surface-2 px-3 text-sm font-medium text-main focus-visible:ring-2 focus-visible:ring-coral"
           >
             <option value="any">Any budget</option>
-            <option value="under-50k">Under 50k</option>
-            <option value="50k-150k">50k to 150k</option>
-            <option value="150k-plus">150k+</option>
+            <option value="under-50k">Under 50,000 RWF</option>
+            <option value="50k-150k">50,000 to 150,000 RWF</option>
+            <option value="150k-plus">150,000+ RWF</option>
           </select>
         </div>
       </header>
@@ -202,16 +202,16 @@ export default function HomeExplore({
               role="dialog" aria-modal="true" aria-labelledby="account-chooser-title"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
               transition={{ duration: reduceMotion ? 0 : 0.15, ease: 'easeOut' }}
-              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-surface-2 p-6 text-white sm:p-8"
+              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-surface-2 p-6 text-main sm:p-8"
             >
-              <button type="button" onClick={() => setAccountChooserOpen(false)} aria-label="Close dialog" className="absolute right-4 top-4 rounded-full p-2 text-muted transition-colors duration-150 hover:bg-surface-3 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]">
+              <button type="button" onClick={() => setAccountChooserOpen(false)} aria-label="Close dialog" className="absolute right-4 top-4 rounded-full p-2 text-muted transition-colors duration-150 hover:bg-surface-3 hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]">
                 <XMarkIcon className="h-4 w-4" />
               </button>
 
               <div className="text-center">
                 <p className="mb-2 text-sm font-medium text-muted">Grow your presence on Yepper</p>
                 <h2 id="account-chooser-title" className="text-xl font-bold sm:text-2xl">Add your account</h2>
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-white/60">Choose a platform to connect. Add your website, YouTube channel, or TikTok account.</p>
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-subtle">Choose a platform to connect. Add your website, YouTube channel, or TikTok account.</p>
               </div>
 
               <div className="mt-6 grid gap-3">
@@ -263,14 +263,14 @@ function AccountPlatformButton({
       onClick={onClick}
       className="flex min-h-16 items-center gap-4 rounded-lg border border-border bg-surface-3 px-4 py-3 text-left transition-colors hover:border-white/25 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-black/20 text-white">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-main">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="h-7 w-7 object-contain" />
         ) : children}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-white">{label}</span>
+        <span className="block text-sm font-semibold text-main">{label}</span>
         <span className="mt-0.5 block text-xs text-muted">{description}</span>
       </span>
       <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted" />
@@ -281,8 +281,8 @@ function AccountPlatformButton({
 function ShelfHeading({ title, onShowAll }: { title: string; onShowAll: () => void }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-(--font-display) text-xl font-bold text-white">{title}</h2>
-      <button type="button" onClick={onShowAll} className="shrink-0 rounded px-2 py-1 text-sm font-medium text-subtle transition-colors hover:bg-surface-2 hover:text-white">
+      <h2 className="font-(--font-display) text-xl font-bold text-main">{title}</h2>
+      <button type="button" onClick={onShowAll} className="shrink-0 rounded px-2 py-1 text-sm font-medium text-subtle transition-colors hover:bg-surface-2 hover:text-main">
         Show all
       </button>
     </div>

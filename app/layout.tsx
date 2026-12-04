@@ -60,7 +60,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${bricolage.variable} ${poppins.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${bricolage.variable} ${poppins.variable} h-full antialiased`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var c=document.cookie.match(/(?:^|; )yepper-theme=([^;]*)/);var s=c?decodeURIComponent(c[1]):null;if(s!=='light'&&s!=='dark'){try{s=localStorage.getItem('yepper-theme')}catch(e){}}if(s!=='light'&&s!=='dark'){s=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=s}catch(e){document.documentElement.dataset.theme='light'}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-(--font-inter)">
         <QueryProviders>
           <BackendWarmup />

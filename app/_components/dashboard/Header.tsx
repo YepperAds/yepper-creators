@@ -9,16 +9,43 @@ import { FilmIcon, UserIcon } from "@/app/_components/shared/flaticon-icons";
 export default function Header() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
     fetch('/api/auth/session', { credentials: 'include', cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => setAvatar(json?.data?.user?.avatar ?? null))
       .catch(() => {});
   }, []);
 
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    localStorage.setItem('yepper-theme', next);
+    document.cookie = `yepper-theme=${next}; path=/; max-age=31536000; samesite=lax`;
+    setTheme(next);
+  };
+
   return (
-    <div className="flex min-h-14 items-center justify-end px-4 pt-2 sm:px-6 sm:pt-3">
+    <div className="flex min-h-14 items-center justify-end gap-2 px-4 pt-2 sm:px-6 sm:pt-3">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-2 text-main transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+      >
+        {theme === 'dark' ? (
+          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        )}
+      </button>
       <div
         className="relative"
         onBlur={(event) => {
@@ -52,7 +79,7 @@ export default function Header() {
               href="/?panel=profile"
               scroll={false}
               onClick={() => setProfileMenuOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-main transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
             >
               <UserIcon className="h-4 w-4 shrink-0 text-muted" />
               Profile
@@ -61,7 +88,7 @@ export default function Header() {
               href="/?panel=youtube"
               scroll={false}
               onClick={() => setProfileMenuOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-main transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
             >
               <FilmIcon className="h-4 w-4 shrink-0 text-muted" />
               Connect social accounts

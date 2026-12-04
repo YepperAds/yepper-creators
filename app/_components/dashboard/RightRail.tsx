@@ -3,38 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { GlobeAltIcon, FilmIcon, PhotoIcon, PlayCircleIcon, PlusIcon } from "@/app/_components/shared/flaticon-icons";
+import { GlobeAltIcon, PhotoIcon, PlayCircleIcon, PlusIcon } from "@/app/_components/shared/flaticon-icons";
 import { fetchDashboardAds, type OwnWebsite, type MyAd, type YoutubeChannel } from '@/app/_lib/my-ads';
 import SidebarToggleIcon from './SidebarToggleIcon';
-
-// A handful of big, slightly-tilted polaroid-style cards fanned out inside a
-// dark tray, reads as "a stack of your ad creatives" at a glance rather than
-// a plain list.
-const TILT = ['rotate-[-7deg] -translate-y-1', 'rotate-[4deg] translate-y-1.5', 'rotate-[-3deg] -translate-y-0.5', 'rotate-[6deg] translate-y-1'];
-
-function AdStack({ ads }: { ads: MyAd[] }) {
-  const shown = ads.slice(0, 4);
-  return (
-    <div className="relative h-40 mb-1">
-      {shown.map((ad, i) => (
-        <div
-          key={ad.id}
-          className={`yp-float absolute top-2 w-32 h-32 rounded-xl border-[3px] border-neutral-950 bg-neutral-800 shadow-xl overflow-hidden ${TILT[i % TILT.length]}`}
-          style={{ left: `${i * 36}px`, zIndex: shown.length - i, animationDelay: `${i * 0.4}s` }}
-        >
-          {ad.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={ad.image} alt={ad.title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-neutral-800">
-              {ad.kind === 'youtube' ? <FilmIcon className="w-8 h-8 text-neutral-600" /> : <GlobeAltIcon className="w-8 h-8 text-neutral-600" />}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function MyAdsBox({ ads, loading, collapsed }: { ads: MyAd[]; loading: boolean; collapsed: boolean }) {
   const router = useRouter();
@@ -46,9 +17,9 @@ function MyAdsBox({ ads, loading, collapsed }: { ads: MyAd[]; loading: boolean; 
           onClick={() => router.push('/?panel=ads', { scroll: false })}
           className="w-full flex items-center justify-center p-3 rounded-xl border border-border bg-surface-2 hover:bg-surface-3 transition-colors"
         >
-          <PhotoIcon className="w-5 h-5 text-white" />
+          <PhotoIcon className="w-5 h-5 text-main" />
         </button>
-        <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 bg-surface-3 text-white border border-border text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/box:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+        <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 bg-surface-3 text-main border border-border text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/box:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
           Your ads
         </div>
       </div>
@@ -70,24 +41,20 @@ function MyAdsBox({ ads, loading, collapsed }: { ads: MyAd[]; loading: boolean; 
           scroll={false}
           onClick={(e) => e.stopPropagation()}
           title="Add ad: pick a website or YouTube channel"
-          className="flex items-center justify-center w-6 h-6 rounded-full bg-background text-white hover:bg-coral transition-colors shrink-0"
+          className="flex items-center justify-center w-6 h-6 rounded-full bg-background text-main hover:bg-coral transition-colors shrink-0"
         >
           <PlusIcon className="w-4 h-4" />
         </Link>
       </div>
 
       {loading ? (
-        <div className="h-40 rounded-xl bg-surface-3 animate-pulse" />
+        <div className="h-16 rounded-xl bg-surface-3 animate-pulse" />
       ) : ads.length > 0 ? (
-        <>
-          <AdStack ads={ads} />
-          <p className="text-base text-white mt-3 font-semibold">{ads.length} ad{ads.length === 1 ? '' : 's'} running</p>
-        </>
+        <p className="text-base font-semibold text-main">
+          {ads.length} ad{ads.length === 1 ? '' : 's'} running
+        </p>
       ) : (
-        <div className="h-28 rounded-xl border border-dashed border-border flex flex-col items-center justify-center text-center px-2">
-          <PhotoIcon className="w-6 h-6 text-muted mb-1" />
-          <p className="text-xs text-muted">No ads running yet</p>
-        </div>
+        <p className="text-sm text-muted">No ads running yet</p>
       )}
     </div>
   );
@@ -130,9 +97,9 @@ function PlatformsBox({
           onClick={goToWebsites}
           className="w-full flex items-center justify-center p-3 rounded-xl border border-border bg-surface-2 hover:bg-surface-3 transition-colors"
         >
-          <GlobeAltIcon className="w-5 h-5 text-white" />
+          <GlobeAltIcon className="w-5 h-5 text-main" />
         </button>
-        <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 bg-surface-3 text-white border border-border text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/box:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+        <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 bg-surface-3 text-main border border-border text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/box:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
           Your websites
         </div>
       </div>
@@ -152,7 +119,7 @@ function PlatformsBox({
         <button
           onClick={(e) => { e.stopPropagation(); goToWebsites(); }}
           title="Add your website"
-          className="flex items-center justify-center w-5 h-5 rounded-full bg-background text-white hover:bg-coral transition-colors shrink-0"
+          className="flex items-center justify-center w-5 h-5 rounded-full bg-background text-main hover:bg-coral transition-colors shrink-0"
         >
           <PlusIcon className="w-3.5 h-3.5" />
         </button>
@@ -164,7 +131,7 @@ function PlatformsBox({
         <p className="text-sm text-subtle">Connect a website or YouTube channel</p>
       ) : (
         <>
-          <p className="text-sm text-white mb-2">
+          <p className="text-sm text-main mb-2">
             {websites.length > 0 && `${websites.length} website${websites.length === 1 ? '' : 's'}`}
             {websites.length > 0 && channels.length > 0 && ' · '}
             {channels.length > 0 && `${channels.length} channel${channels.length === 1 ? '' : 's'}`}
@@ -258,7 +225,7 @@ export default function RightRail() {
     >
       <button
         onClick={toggleCollapsed}
-        className={`mb-4 p-1.5 rounded-lg hover:bg-surface-3 text-white transition-[margin] duration-300 ease-in-out ${collapsed ? 'mx-auto flex' : 'ml-auto flex'}`}
+        className={`mb-4 p-1.5 rounded-lg hover:bg-surface-3 text-main transition-[margin] duration-300 ease-in-out ${collapsed ? 'mx-auto flex' : 'ml-auto flex'}`}
         title={collapsed ? 'Expand panel' : 'Collapse panel'}
       >
         <SidebarToggleIcon className="w-5 h-5" />

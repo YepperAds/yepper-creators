@@ -91,9 +91,13 @@ export default function YoutubeChannelPackagePicker({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end bg-inverse sm:items-stretch" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch"
+      style={{ backgroundColor: 'transparent' }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <section className="h-[92dvh] w-full overflow-y-auto rounded-t-lg bg-surface-1 p-5 text-on-inverse sm:h-full sm:max-w-[560px] sm:rounded-none sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>

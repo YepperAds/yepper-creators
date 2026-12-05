@@ -13,7 +13,6 @@ html[data-theme="light"] {
   --yp-blue: #2B7FD8;
   --yp-text-on-inverse: #F4F4F5;
   --yp-inverse-surface: #0B0B0C;
-  --yp-backdrop: rgb(0 0 0 / 60%);
 
   --yp-success: #16803A;
   --yp-pending: #9A6700;
@@ -64,7 +63,6 @@ html[data-theme="dark"] {
   --yp-blue: #2B7FD8;
   --yp-text-on-inverse: #F4F4F5;
   --yp-inverse-surface: #0B0B0C;
-  --yp-backdrop: rgb(0 0 0 / 60%);
 
   --yp-success: #22C55E;
   --yp-pending: #F59E0B;
@@ -102,7 +100,6 @@ html[data-theme="dark"] {
   --color-main: var(--yp-text-primary);
   --color-on-inverse: var(--yp-text-on-inverse);
   --color-inverse: var(--yp-inverse-surface);
-  --color-backdrop: var(--yp-backdrop);
   --color-background: var(--yp-bg);
   --color-surface-1: var(--yp-bg);
   --color-surface-2: var(--yp-surface);

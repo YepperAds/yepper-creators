@@ -478,7 +478,7 @@ export default function AdSpacesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden bg-inverse sm:items-stretch">
+    <div className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden bg-backdrop sm:items-stretch">
       <input
         ref={fileRef}
         type="file"

@@ -44,6 +44,9 @@ export default function PlatformCreatorCard({
   const monthlyPrice = creator.startingPrice !== undefined
     ? creator.startingPrice
     : isTikTok ? null : getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
+  const performanceSummary = creator.performance?.evaluable && creator.performance.medianViews !== null
+    ? `${formatCount(creator.performance.medianViews)} median recent views (${Math.round((creator.performance.medianViewsToAudience ?? 0) * 100)}% of audience)`
+    : null;
 
   return (
     <button
@@ -85,6 +88,10 @@ export default function PlatformCreatorCard({
         <img src={platformIcon} alt={platformName} className="h-4 w-4 shrink-0 object-contain" />
       </span>
       <span className="mt-1 text-sm text-subtle">{formatCount(audienceCount)} {audienceLabel}</span>
+      <span className="mt-1 text-xs text-subtle">
+        {formatCount(creator.totalViews)} {platformName} views
+        {performanceSummary ? ` · ${performanceSummary}` : ''}
+      </span>
       <span className="mt-1 tabular-nums text-sm font-medium text-white">
         {monthlyPrice === null ? 'View package pricing' : `From RWF ${monthlyPrice.toLocaleString('en-US')} / month`}
       </span>

@@ -3,6 +3,7 @@
 const { query } = require('../../config/db');
 const { calculateSocialCampaignPrice } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const { getCreatorPerformanceMap } = require('../utils/creatorPerformance');
 
 exports.quote = async (req, res) => {
   const selections = req.body?.items;
@@ -56,7 +57,12 @@ exports.quote = async (req, res) => {
       };
     });
     const pricingConfig = await getActiveCreatorPricingConfig();
-    const pricing = calculateSocialCampaignPrice(items, pricingConfig);
+    const performanceByCreatorPlatform = await getCreatorPerformanceMap(items, pricingConfig);
+    const pricedItems = items.map((item) => {
+      const performance = performanceByCreatorPlatform.get(`${item.creatorId}:${item.platform}`);
+      return { ...item, performanceMultiplier: performance.multiplier, performanceLevel: performance.level };
+    });
+    const pricing = calculateSocialCampaignPrice(pricedItems, pricingConfig);
     return res.json({
       success: true,
       data: {
@@ -78,6 +84,8 @@ exports.quote = async (req, res) => {
           tier: item.tier,
           packageCode: item.packageCode,
           commitmentMonths: item.commitmentMonths,
+          performanceLevel: pricedItems[index].performanceLevel,
+          performanceMultiplier: item.performanceMultiplier,
           baseMonthlyPrice: item.baseMonthlyPrice,
           commitmentDiscountAmount: item.commitmentDiscountAmount,
           bundleDiscountAmount: item.bundleDiscountAmount,

@@ -26,11 +26,25 @@ const SHORT_FORM_TIERS = [
   { name: 'Top Star', min: 1_000_000, max: null, packagePrices: { creator_location_video: 200_000, creator_captured_photo: 100_000, advertiser_image_post: 60_000, story: 45_000 } },
 ];
 
+const DEFAULT_PERFORMANCE_MULTIPLIERS = Object.freeze({
+  Low: 0.80,
+  Developing: 0.90,
+  Standard: 1.00,
+  Strong: 1.10,
+  'Very Strong': 1.20,
+  Exceptional: 1.25,
+});
+
 const DEFAULT_CREATOR_PRICING = Object.freeze({
   creatorShare: 0.70,
   ownLinkCreatorShare: 0.70,
   commitmentDiscounts: { 1: 0, 3: 0.05, 6: 0.10 },
   crossPlatformDiscount: 0.10,
+  performanceMultipliers: {
+    youtube: { ...DEFAULT_PERFORMANCE_MULTIPLIERS },
+    tiktok: { ...DEFAULT_PERFORMANCE_MULTIPLIERS },
+    instagram: { ...DEFAULT_PERFORMANCE_MULTIPLIERS },
+  },
   youtube: {
     deliverable_description: 'Deliverable to be defined by Yepper',
     tiers: YOUTUBE_TIERS,
@@ -44,7 +58,20 @@ async function getActiveCreatorPricingConfig() {
     `SELECT config FROM creator_pricing_versions WHERE is_active = TRUE ORDER BY version DESC LIMIT 1`,
   );
   if (!rows[0]) throw new Error('No active creator pricing configuration is available');
-  return typeof rows[0].config === 'string' ? JSON.parse(rows[0].config) : rows[0].config;
+  const config = typeof rows[0].config === 'string' ? JSON.parse(rows[0].config) : rows[0].config;
+  return normalizeCreatorPricingConfig(config);
+}
+
+function normalizeCreatorPricingConfig(config) {
+  return {
+    ...config,
+    performanceMultipliers: Object.fromEntries(
+      ['youtube', 'tiktok', 'instagram'].map((platform) => [
+        platform,
+        { ...DEFAULT_PERFORMANCE_MULTIPLIERS, ...(config.performanceMultipliers?.[platform] || {}) },
+      ]),
+    ),
+  };
 }
 
 function isValidCreatorPricingConfig(config) {
@@ -60,6 +87,15 @@ function isValidCreatorPricingConfig(config) {
   if (!config.youtube || typeof config.youtube.deliverable_description !== 'string'
     || !config.youtube.deliverable_description.trim() || !Array.isArray(config.youtube.tiers)
     || !Array.isArray(config.tiktok?.tiers) || !Array.isArray(config.instagram?.tiers)) return false;
+  const performanceLevels = Object.keys(DEFAULT_PERFORMANCE_MULTIPLIERS);
+  if (!config.performanceMultipliers || ['youtube', 'tiktok', 'instagram'].some((platform) => (
+    !config.performanceMultipliers[platform]
+    || performanceLevels.some((level) => (
+      !Number.isFinite(config.performanceMultipliers[platform][level])
+      || config.performanceMultipliers[platform][level] < 0.5
+      || config.performanceMultipliers[platform][level] > 2
+    ))
+  ))) return false;
 
   const validTiers = (tiers, platform) => tiers.length === 9 && tiers.every((tier) => (
     typeof tier.name === 'string'
@@ -86,6 +122,8 @@ function isValidCreatorPricingConfig(config) {
 
 module.exports = {
   DEFAULT_CREATOR_PRICING,
+  DEFAULT_PERFORMANCE_MULTIPLIERS,
+  normalizeCreatorPricingConfig,
   getActiveCreatorPricingConfig,
   isValidCreatorPricingConfig,
 };

@@ -37,6 +37,7 @@ export type SocialPlatform = 'youtube' | 'tiktok';
 
 export interface PublicCreator {
   id: string;
+  profileUsername?: string | null;
   provider?: SocialPlatform;
   isPartnerChannel?: boolean;
   acceptsPayments?: boolean;
@@ -50,6 +51,14 @@ export interface PublicCreator {
   followers?: number;
   startingPrice?: number | null;
   totalViews: number;
+  performance?: {
+    level: string;
+    multiplier: number;
+    medianViews: number | null;
+    medianViewsToAudience: number | null;
+    eligibleVideoCount: number;
+    evaluable: boolean;
+  };
   videos: PublicVideo[];
   tiktokProfile?: TikTokMediaKit | null;
 }

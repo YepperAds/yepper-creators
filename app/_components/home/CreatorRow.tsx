@@ -4,8 +4,8 @@ import { ArrowRightIcon, PlayIcon } from "@/app/_components/shared/flaticon-icon
 import type { PublicCreator } from '@/app/_lib/public-home';
 
 function startCreatorBooking(creator: PublicCreator) {
-  const from = `/?panel=advertise&creatorId=${encodeURIComponent(creator.id)}`;
-  window.location.href = `/login?from=${encodeURIComponent(from)}`;
+  const slug = creator.profileUsername || creator.id;
+  window.location.href = `/creator/${encodeURIComponent(slug)}`;
 }
 
 function CreatorTile({ creator, previewOnly = false }: { creator: PublicCreator; previewOnly?: boolean }) {

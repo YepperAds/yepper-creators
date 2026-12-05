@@ -1,7 +1,10 @@
 'use strict';
 
 const { query, getClient } = require('../../config/db');
-const { isValidCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const {
+  isValidCreatorPricingConfig,
+  normalizeCreatorPricingConfig,
+} = require('../utils/creatorPricingConfig');
 
 exports.getPublicPricing = async (req, res) => {
   try {
@@ -10,7 +13,9 @@ exports.getPublicPricing = async (req, res) => {
        WHERE is_active = TRUE ORDER BY version DESC LIMIT 1`,
     );
     if (!rows[0]) throw new Error('No active creator pricing configuration is available');
-    const config = typeof rows[0].config === 'string' ? JSON.parse(rows[0].config) : rows[0].config;
+    const config = normalizeCreatorPricingConfig(
+      typeof rows[0].config === 'string' ? JSON.parse(rows[0].config) : rows[0].config,
+    );
     return res.json({ success: true, data: { version: rows[0].version, config } });
   } catch (error) {
     console.error('[creatorPricing] getPublicPricing error:', error);

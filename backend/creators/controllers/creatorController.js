@@ -18,6 +18,7 @@ const { generateFlutterwavePaymentUrl, verifyFlutterwaveTransaction, upsertWalle
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { calculateSocialItemPrice } = require('../utils/socialCampaignPricing');
+const { evaluatePerformance, getCreatorPerformance } = require('../utils/creatorPerformance');
 const { fetchLatestTikTokVideo } = require('./tiktokSponsorshipController');
 const { TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
 const { AD_SIZES } = require('../utils/adOverlay');
@@ -705,7 +706,10 @@ exports.createAdCampaign = async (req, res) => {
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
-    const channelCampaignPricing = getYoutubeChannelCampaignPricing(subscribers, packageMonths, pricingConfig);
+    const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
+    const channelCampaignPricing = getYoutubeChannelCampaignPricing(
+      subscribers, packageMonths, pricingConfig, performance.multiplier,
+    );
     if (!channelCampaignPricing) {
       return res.status(400).json({ success: false, message: 'Invalid YouTube package' });
     }
@@ -829,14 +833,17 @@ exports.getPublicCreators = async (req, res) => {
        FROM creators c
        JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider IN ('youtube', 'tiktok')
        LEFT JOIN LATERAL (
-         SELECT json_agg(t) AS videos FROM (
-           SELECT DISTINCT ON (COALESCE(video_url, title))
-             title, views, likes, published_at,
-             thumbnail_url AS thumbnail, video_url AS url, embed_url AS "embedUrl"
-           FROM social_video_stats
-           WHERE creator_id = c.id AND provider = sc.provider
-           ORDER BY COALESCE(video_url, title), published_at DESC NULLS LAST, id DESC
-           LIMIT 1
+         SELECT json_agg(t ORDER BY t.published_at DESC NULLS LAST) AS videos FROM (
+           SELECT * FROM (
+             SELECT DISTINCT ON (COALESCE(video_url, title))
+               title, views, likes, published_at,
+               thumbnail_url AS thumbnail, video_url AS url, embed_url AS "embedUrl"
+             FROM social_video_stats
+             WHERE creator_id = c.id AND provider = sc.provider
+             ORDER BY COALESCE(video_url, title), published_at DESC NULLS LAST, id DESC
+           ) deduped
+           ORDER BY published_at DESC NULLS LAST
+           LIMIT 12
          ) t
        ) v ON true
        ORDER BY sc.followers_count DESC NULLS LAST, c.created_at DESC
@@ -871,7 +878,10 @@ exports.getPublicCreators = async (req, res) => {
                 latest.published_at ? new Date(latest.published_at) : null, latest.thumbnail || null,
                 latest.url, latest.embedUrl || null],
             );
-            videos = [latest];
+            videos = [
+              latest,
+              ...videos.filter((video) => video.url !== latest.url),
+            ].slice(0, 12);
           }
         } catch (err) {
           console.error(`[creators] Latest ${r.provider} video refresh failed (non-fatal):`, err?.message);
@@ -893,19 +903,32 @@ exports.getPublicCreators = async (req, res) => {
         url: video.url || null,
         embedUrl: video.embedUrl || null,
       }));
+      const performanceVideos = videos.map((video) => ({
+        ...video,
+        publishedAt: video.publishedAt || video.published_at,
+      }));
+      const performance = evaluatePerformance(performanceVideos, followers, r.provider, pricingConfig);
       const channelHandle = platformName.replace(/^@+/, '');
       const startingPrice = r.provider === 'youtube'
-        ? pricingConfig.youtube.tiers.find((tier) => followers >= tier.min && (tier.max === null || followers <= tier.max))?.monthlyPrice ?? null
+        ? calculateSocialItemPrice({
+          platform: 'youtube',
+          audienceCount: followers,
+          packageCode: 'youtube_video',
+          performanceMultiplier: performance.multiplier,
+          pricingConfig,
+        }).monthlyPrice
         : followers >= 1_000
           ? calculateSocialItemPrice({
             platform: 'tiktok',
             audienceCount: followers,
             packageCode: 'creator_location_video',
+            performanceMultiplier: performance.multiplier,
             pricingConfig,
           }).monthlyPrice
           : null;
       return {
         id:          String(r.id),
+        profileUsername: r.profile_username || null,
         provider:    r.provider || 'youtube',
         isPartnerChannel: r.provider === 'youtube' && Boolean(r.is_mock),
         acceptsPayments: !r.is_mock || Boolean(r.accepts_payments),
@@ -920,6 +943,14 @@ exports.getPublicCreators = async (req, res) => {
         followers,
         startingPrice,
         totalViews:  Number(r.total_views || 0),
+        performance: {
+          level: performance.level,
+          multiplier: performance.multiplier,
+          medianViews: performance.medianViews,
+          medianViewsToAudience: performance.medianViewsToFollowers,
+          eligibleVideoCount: performance.eligibleVideoCount,
+          evaluable: performance.evaluable,
+        },
         videos:      publicVideos,
       };
     }));

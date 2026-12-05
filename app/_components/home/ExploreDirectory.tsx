@@ -11,8 +11,8 @@ function startCollaborate(id: string) {
 }
 
 function startCreatorBooking(creator: PublicCreator) {
-  const from = `/?panel=advertise&creatorId=${encodeURIComponent(creator.id)}`;
-  window.location.href = `/login?from=${encodeURIComponent(from)}`;
+  const slug = creator.profileUsername || creator.id;
+  window.location.href = `/creator/${encodeURIComponent(slug)}`;
 }
 
 function cleanDomain(link: string): string {
@@ -218,8 +218,8 @@ export default function ExploreDirectory({
           return (
             <div
               key={`creator-${creator.provider ?? 'youtube'}-${creator.id}-${index}`}
-              onClick={() => startCreatorBooking(creator)}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#0E0E0F]/30 hover:shadow-lg cursor-pointer"
+              onClick={usesSampleCreators ? undefined : () => startCreatorBooking(creator)}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white shadow-xs transition-all duration-200 ${usesSampleCreators ? '' : 'cursor-pointer hover:-translate-y-1 hover:border-[#0E0E0F]/30 hover:shadow-lg'}`}
             >
               <div>
                 {/* Visual Thumbnail */}
@@ -299,7 +299,8 @@ export default function ExploreDirectory({
                   {usesSampleCreators ? 'Sample creator' : 'Sponsorship ready'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0E0E0F] group-hover:text-[#1090C8] transition-colors">
-                  View options <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  {usesSampleCreators ? 'Example listing' : 'View creator page'}
+                  {!usesSampleCreators && <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />}
                 </span>
               </div>
             </div>

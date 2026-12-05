@@ -16,6 +16,7 @@ const youtubeChannelRequest = require('../controllers/youtubeChannelRequestContr
 const socialCampaignPricing = require('../controllers/socialCampaignPricingController');
 const creatorPricing = require('../controllers/creatorPricingController');
 const creatorCustomQuotes = require('../controllers/creatorCustomQuoteController');
+const creatorPublicPage = require('../controllers/creatorPublicPageController');
 const authMiddleware = require('../../middleware/authmiddleware');
 
 const MAX_VIDEO_SIZE_MB = Number(process.env.MAX_AD_VIDEO_SIZE_MB || 100);
@@ -44,6 +45,9 @@ router.post('/auth/creator/logout',         controller.logout);
 
 // ─── Public ────────────────────────────────────────────────────────────────────
 router.get('/api/creators/public',              controller.getPublicCreators);
+router.get('/api/creators/public/:slug', creatorPublicPage.getPublicProfile);
+router.post('/api/creators/public/:slug/views', creatorPublicPage.recordProfileView);
+router.post('/api/creators/public/:slug/booking-intent', creatorPublicPage.recordBookingIntent);
 router.get('/api/social/creator-pricing', creatorPricing.getPublicPricing);
 router.post('/api/social/youtube/channel-requests', authMiddleware, youtubeChannelRequest.createInterest);
 router.post('/api/social/youtube/channel-requests/verify-payment', authMiddleware, youtubeChannelRequest.verifyPackagePayment);

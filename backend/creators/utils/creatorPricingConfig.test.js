@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   DEFAULT_CREATOR_PRICING,
+  normalizeCreatorPricingConfig,
   isValidCreatorPricingConfig,
 } = require('./creatorPricingConfig');
 
@@ -39,4 +40,17 @@ test('creator pricing validation rejects incomplete tiers and invalid share rate
     ...DEFAULT_CREATOR_PRICING,
     tiktok: { tiers: [] },
   }), false);
+});
+
+test('creator pricing validates independent performance multipliers by platform', () => {
+  const config = structuredClone(DEFAULT_CREATOR_PRICING);
+  config.performanceMultipliers.youtube.Strong = 1.15;
+  assert.equal(isValidCreatorPricingConfig(config), true);
+  config.performanceMultipliers.tiktok.Low = 0.1;
+  assert.equal(isValidCreatorPricingConfig(config), false);
+});
+
+test('older creator pricing versions receive default performance multipliers', () => {
+  const { performanceMultipliers, ...legacyConfig } = DEFAULT_CREATOR_PRICING;
+  assert.deepEqual(normalizeCreatorPricingConfig(legacyConfig).performanceMultipliers, performanceMultipliers);
 });

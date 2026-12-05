@@ -38,10 +38,13 @@ function findTier(tiers, audienceCount) {
   return tiers.find((tier) => count >= tier.min && count <= tier.max);
 }
 
-function getTikTokPerformance(eligibleVideos, followers, now = new Date()) {
+function getTikTokPerformance(eligibleVideos, followers, now = new Date(), multipliers = null) {
+  const performanceMultiplier = (level) => Number(multipliers?.[level] ?? (
+    TIKTOK_PERFORMANCE_LEVELS.find((item) => item.level === level)?.multiplier ?? 1
+  ));
   const count = Number(followers);
   if (!Number.isFinite(count) || count <= 0) {
-    return { level: 'Standard', multiplier: 1, medianViews: null, medianViewsToFollowers: null, eligibleVideoCount: 0, evaluable: false };
+    return { level: 'Standard', multiplier: performanceMultiplier('Standard'), medianViews: null, medianViewsToFollowers: null, eligibleVideoCount: 0, evaluable: false };
   }
   const nowMs = new Date(now).getTime();
   const cutoffMs = nowMs - 90 * 24 * 60 * 60 * 1000;
@@ -51,7 +54,7 @@ function getTikTokPerformance(eligibleVideos, followers, now = new Date()) {
       if (typeof video === 'number') return Number.isFinite(video) && video >= 0 ? [{ views: video, date: null }] : [];
       if (!video || typeof video !== 'object' || video.paidBoosted === true || video.isPaidBoosted === true) return [];
       const videoViews = Number(video.views);
-      const date = new Date(video.createdAt || video.publishedAt).getTime();
+      const date = new Date(video.createdAt || video.publishedAt || video.published_at).getTime();
       if (!Number.isFinite(videoViews) || videoViews < 0 || !Number.isFinite(date) || date < cutoffMs || date > nowMs) return [];
       return [{ views: videoViews, date }];
     }).sort((a, b) => {
@@ -61,7 +64,7 @@ function getTikTokPerformance(eligibleVideos, followers, now = new Date()) {
     }).slice(0, 12).map((video) => video.views)
     : [];
   if (views.length < 8) {
-    return { level: 'Standard', multiplier: 1, medianViews: null, medianViewsToFollowers: null, eligibleVideoCount: views.length, evaluable: false };
+    return { level: 'Standard', multiplier: performanceMultiplier('Standard'), medianViews: null, medianViewsToFollowers: null, eligibleVideoCount: views.length, evaluable: false };
   }
   const sorted = [...views].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -70,7 +73,7 @@ function getTikTokPerformance(eligibleVideos, followers, now = new Date()) {
   const performance = [...TIKTOK_PERFORMANCE_LEVELS].reverse().find((level) => ratio >= level.minRatio);
   return {
     level: performance.level,
-    multiplier: performance.multiplier,
+    multiplier: performanceMultiplier(performance.level),
     medianViews,
     medianViewsToFollowers: ratio,
     eligibleVideoCount: views.length,
@@ -113,7 +116,7 @@ function calculateSocialItemPrice({
   let baseMonthlyPrice;
   if (platform === 'youtube') {
     if (packageCode !== 'youtube_video') throw new TypeError('Invalid YouTube package');
-    baseMonthlyPrice = tier.monthlyPrice;
+    baseMonthlyPrice = Math.round(tier.monthlyPrice * (tier.name === 'Test' ? 1 : performanceMultiplier));
   } else {
     if (!Object.prototype.hasOwnProperty.call(tier.packages, packageCode)) throw new TypeError('Invalid TikTok package');
     baseMonthlyPrice = Math.round(tier.packages[packageCode] * performanceMultiplier);
@@ -146,7 +149,7 @@ function calculateSocialItemPrice({
     totalPrice,
     creatorEarnings,
     yepperRevenue: totalPrice - creatorEarnings,
-    performanceMultiplier: platform === 'tiktok' ? performanceMultiplier : 1,
+    performanceMultiplier: tier.name === 'Test' ? 1 : performanceMultiplier,
   };
 }
 

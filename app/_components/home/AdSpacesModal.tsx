@@ -131,10 +131,12 @@ export default function AdSpacesModal({
   creator,
   open,
   onClose,
+  campaignSource,
 }: {
   creator: PublicCreator | null;
   open: boolean;
   onClose: () => void;
+  campaignSource?: string;
 }) {
   const [step, setStep] = useState<'preview' | 'configure'>('preview');
 
@@ -309,6 +311,7 @@ export default function AdSpacesModal({
     try {
       const token = getToken();
       const formData = new FormData();
+      if (campaignSource) formData.append('campaign_source', campaignSource);
       if (needsAdvertiserImage && tiktokCreative) formData.append('image', tiktokCreative);
       formData.append('brandName', tiktokBrandName);
       formData.append('campaignBrief', tiktokBrief);
@@ -381,6 +384,7 @@ export default function AdSpacesModal({
           brief: customBrief,
           destination_url: customDestination || null,
           business_name: tiktokBrandName || null,
+          ...(campaignSource ? { campaign_source: campaignSource } : {}),
         }),
       });
       const json = await response.json().catch(() => ({}));
@@ -435,6 +439,7 @@ export default function AdSpacesModal({
       formData.append('adSize', adSize);
       formData.append('package_months', String(commitmentMonths));
       formData.append('total_insertions', String(Math.max(1, Math.round(estimatedInsertions))));
+      if (campaignSource) formData.append('campaign_source', campaignSource);
 
       // The login cookie is SameSite=Lax and scoped to this site, not the
       // backend's; it won't ride along on this cross-origin request, so

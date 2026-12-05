@@ -8,6 +8,16 @@ const SHORT_FORM_PACKAGES = [
   ['advertiser_image_post', 'Advertiser-provided image post'],
   ['story', 'Story'],
 ];
+const PERFORMANCE_LEVELS = ['Low', 'Developing', 'Standard', 'Strong', 'Very Strong', 'Exceptional'];
+const PERFORMANCE_PLATFORMS = ['youtube', 'tiktok', 'instagram'];
+const PERFORMANCE_RANGES = {
+  Low: '<5%',
+  Developing: '5–10%',
+  Standard: '10–20%',
+  Strong: '20–40%',
+  'Very Strong': '40–80%',
+  Exceptional: '80%+',
+};
 
 export default function AdminCreatorMarketplacePricing() {
   const { adminHeaders } = useAdminAuth();
@@ -45,6 +55,16 @@ export default function AdminCreatorMarketplacePricing() {
       });
       return { ...current, [platform]: { ...current[platform], tiers } };
     });
+  };
+
+  const updatePerformanceMultiplier = (platform, level, value) => {
+    setConfig((current) => ({
+      ...current,
+      performanceMultipliers: {
+        ...current.performanceMultipliers,
+        [platform]: { ...current.performanceMultipliers[platform], [level]: value },
+      },
+    }));
   };
 
   const save = async () => {
@@ -117,6 +137,33 @@ export default function AdminCreatorMarketplacePricing() {
         </label>
       </div>
       <p style={S.muted}>Commitment discounts apply only when advertisers commit and pay upfront. Cross-platform discounts apply to package prices, not separate production costs.</p>
+
+      <div style={S.performanceWrap}>
+        <h4 style={S.tableTitle}>Performance-based rate adjustments</h4>
+        <p style={S.muted}>The marketplace uses median views per audience member across up to 12 recent videos (last 90 days). At least 8 videos are needed; otherwise the Standard multiplier applies. Adjust each platform independently (0.50×–2.00×).</p>
+        <div style={S.performanceGrid}>
+          {PERFORMANCE_PLATFORMS.map((platform) => (
+            <div key={platform} style={S.performanceCard}>
+              <strong style={{ gridColumn: '1 / -1', textTransform: 'capitalize' }}>{platform}</strong>
+              {PERFORMANCE_LEVELS.map((level) => (
+                <label key={level} style={S.performanceSetting}>
+                  <span>{level}<small style={S.range}>{PERFORMANCE_RANGES[level]} median views / audience</small></span>
+                  <input
+                    aria-label={`${platform} ${level} performance multiplier`}
+                    type="number"
+                    min="0.5"
+                    max="2"
+                    step="0.05"
+                    value={config.performanceMultipliers[platform][level]}
+                    onChange={(event) => updatePerformanceMultiplier(platform, level, Number(event.target.value))}
+                    style={S.input}
+                  />
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <label style={{ ...S.setting, marginTop: 16 }}>
         YouTube package “What you get” description
@@ -198,6 +245,10 @@ const S = {
   setting: { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#17171a' },
   input: { width: 120, padding: '7px 9px', border: '1px solid #d5d5dc', borderRadius: 6, color: '#17171a', background: '#fff' },
   tableWrap: { marginTop: 22 },
+  performanceWrap: { marginTop: 22, padding: 14, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fafafa' },
+  performanceGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, marginTop: 12 },
+  performanceCard: { display: 'grid', gridTemplateColumns: '1fr 86px', alignItems: 'center', gap: 8, padding: 10, border: '1px solid #e5e7eb', borderRadius: 8, background: '#fff' },
+  performanceSetting: { display: 'contents', fontSize: 12, color: '#5b5b66' },
   tableTitle: { margin: '0 0 8px', fontSize: 15 },
   table: { width: '100%', borderCollapse: 'collapse', minWidth: 700 },
   th: { textAlign: 'left', padding: 8, borderBottom: '1px solid #e5e7eb', color: '#5b5b66', fontSize: 12 },

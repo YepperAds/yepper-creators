@@ -10,6 +10,7 @@ const {
 } = require('../../AdOwner/controllers/PaymentController');
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const { getCreatorPerformance } = require('../utils/creatorPerformance');
 
 const PACKAGE_MONTHS = { month_1: 1, month_3: 3, month_6: 6 };
 
@@ -38,11 +39,15 @@ exports.createInterest = async (req, res) => {
     if (!channel) return res.status(400).json({ success: false, message: 'Selected channel is invalid' });
 
     const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(
+      channel.id, 'youtube', Number(channel.subscribers || 0), pricingConfig,
+    );
     const packageMonths = PACKAGE_MONTHS[packageCode];
     const pricing = getYoutubeChannelCampaignPricing(
       Number(channel.subscribers || 0),
       channel.accepts_payments ? packageMonths : 1,
       pricingConfig,
+      performance.multiplier,
     );
     if (!pricing) {
       return res.status(400).json({ success: false, message: 'Select a valid YouTube commitment' });

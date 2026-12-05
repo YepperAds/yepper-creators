@@ -6,6 +6,7 @@ const { getSessionUserId } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { calculateCustomQuoteTotals } = require('../utils/customQuotePricing');
+const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
 const Payment = require('../../AdOwner/models/PaymentModel');
 const {
   generateFlutterwavePaymentUrl,
@@ -158,13 +159,24 @@ exports.createRequest = async (req, res) => {
     const inserted = await query(
       `INSERT INTO creator_custom_quotes
          (creator_id, advertiser_id, platform, service_type, business_name, business_location,
-          location_latitude, location_longitude, preferred_dates, brief, destination_url, expires_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW() + INTERVAL '7 days')
+          location_latitude, location_longitude, preferred_dates, brief, destination_url, expires_at, campaign_source)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW() + INTERVAL '7 days',$12)
        RETURNING id`,
       [creatorId, String(advertiserId), platform, serviceType,
         String(req.body?.business_name || '').trim().slice(0, 160) || null, location,
-        latitude, longitude, dates, brief, destinationUrl],
+        latitude, longitude, dates, brief, destinationUrl,
+        req.body?.campaign_source ? normalizeCampaignSource(req.body.campaign_source) : null],
     );
+    if (req.body?.campaign_source) {
+      await recordCreatorPageEvent({
+        creatorId,
+        eventType: 'quote_requested',
+        campaignSource: req.body.campaign_source,
+        platform,
+        serviceType,
+        referenceId: inserted.rows[0].id,
+      });
+    }
     const advertiser = await Creator.findById(advertiserId);
     await createNotification(creatorId, 'custom_quote_request', 'New custom quote request',
       `${advertiser?.full_name || 'An advertiser'} requested a quote for ${serviceType.replaceAll('_', ' ')}.`,

@@ -145,6 +145,33 @@ test('applies TikTok performance multipliers and requires enough eligible videos
   assert.equal(strong.medianViews, 235);
   assert.equal(strong.level, 'Strong');
   assert.equal(strong.multiplier, 1.1);
+  assert.equal(getTikTokPerformance([200, 210, 220, 230, 240, 250, 260, 270], 1_000, new Date(), {
+    Strong: 1.35,
+    Standard: 1,
+  }).multiplier, 1.35);
+});
+
+test('applies performance multipliers to YouTube rates but keeps Test tier fixed', () => {
+  const pricingConfig = require('./creatorPricingConfig').DEFAULT_CREATOR_PRICING;
+  const boostedYoutube = calculateSocialItemPrice({
+    platform: 'youtube',
+    audienceCount: 1_000,
+    packageCode: 'youtube_video',
+    performanceMultiplier: 1.2,
+    pricingConfig,
+  });
+  assert.equal(boostedYoutube.monthlyPrice, 61_812);
+  assert.equal(boostedYoutube.performanceMultiplier, 1.2);
+
+  const testTier = calculateSocialItemPrice({
+    platform: 'youtube',
+    audienceCount: 0,
+    packageCode: 'youtube_video',
+    performanceMultiplier: 1.5,
+    pricingConfig,
+  });
+  assert.equal(testTier.monthlyPrice, 61_830);
+  assert.equal(testTier.performanceMultiplier, 1);
 });
 
 test('performance evaluation ignores paid-boosted and out-of-window videos and requires two reviews to change level', () => {

@@ -17,6 +17,7 @@ const {
   calculateSocialItemPrice,
 } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { getSessionUserId, uploadCreativeToCloudinary } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 
@@ -222,12 +223,14 @@ exports.getQuote = async (req, res) => {
       return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
     }
     const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(creatorId, 'tiktok', followerCount, pricingConfig);
     const packagePrices = availablePackages.map((item) => {
       const itemPrice = calculateSocialItemPrice({
         platform: 'tiktok',
         audienceCount: followerCount,
         packageCode: item.code,
         commitmentMonths,
+        performanceMultiplier: performance.multiplier,
         pricingConfig,
       });
       return {
@@ -237,6 +240,8 @@ exports.getQuote = async (req, res) => {
         commitmentMonths: itemPrice.commitmentMonths,
         commitmentDiscountRate: itemPrice.commitmentDiscountRate,
         tier: itemPrice.tier,
+        performanceLevel: performance.level,
+        performanceMultiplier: performance.multiplier,
       };
     });
     const priced = packagePrices.find((item) => item.code === packageCode);
@@ -244,6 +249,7 @@ exports.getQuote = async (req, res) => {
       success: true,
       data: {
         followers: followerCount,
+        performance,
         acceptsPayments: !connection.rows[0].is_mock || Boolean(connection.rows[0].accepts_payments),
         tier: priced.tier,
         packageCode: priced.code,
@@ -347,11 +353,15 @@ exports.initiate = async (req, res) => {
       return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
     }
     const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(
+      creatorId, 'tiktok', Number(connection.rows[0].followers_count || 0), pricingConfig,
+    );
     const priced = calculateSocialItemPrice({
       platform: 'tiktok',
       audienceCount: Number(connection.rows[0].followers_count || 0),
       packageCode,
       commitmentMonths,
+      performanceMultiplier: performance.multiplier,
       pricingConfig,
     });
     const amount = priced.totalPrice;
@@ -492,11 +502,13 @@ exports.createRequest = async (req, res) => {
     if (followers < 1_000) return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
 
     const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(creatorId, 'tiktok', followers, pricingConfig);
     const pricedAtOneMonth = calculateSocialItemPrice({
       platform: 'tiktok',
       audienceCount: followers,
       packageCode,
       commitmentMonths: 1,
+      performanceMultiplier: performance.multiplier,
       pricingConfig,
     });
     const requestTotal = pricedAtOneMonth.monthlyPrice * commitmentMonths;

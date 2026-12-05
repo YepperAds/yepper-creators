@@ -20,6 +20,7 @@ const {
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { AD_SIZES } = require('../utils/adOverlay');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
+const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('./adSpaceController');
 
 // POST /api/social/youtube/ad-spaces/:creatorId/claim/initiate
@@ -63,7 +64,8 @@ exports.initiateClaimPayment = async (req, res) => {
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
-    const priced = getYoutubeChannelCampaignPricing(subscribers, 1, pricingConfig);
+    const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
+    const priced = getYoutubeChannelCampaignPricing(subscribers, 1, pricingConfig, performance.multiplier);
     if (!priced) return res.status(400).json({ success: false, message: 'Invalid YouTube commitment' });
     const { tier, totalCost } = priced;
 

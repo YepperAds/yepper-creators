@@ -610,8 +610,11 @@ export default function AdminHotDealBuilder() {
                   {ttLoading ? 'Loading package…' : 'Add TikTok package'}
                 </button>
               </div>
+            )}
+            {ttError && !ttPicked && <p role="alert" style={{ color: '#b91c1c', fontSize: 12 }}>{ttError}</p>}
+          </div>
 
-              <div style={S.card}>
+          <div style={S.card}>
                 <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>Add visit quote request</div>
                 <p style={{ fontSize: 13, color: '#666', margin: '0 0 10px' }}>This line has no fixed price. Advertisers will be sent to the creator’s custom quote form.</p>
                 <label style={S.label}>Choose a TikTok creator</label>
@@ -633,9 +636,6 @@ export default function AdminHotDealBuilder() {
                   <option value="">{tiktokersLoading ? 'Loading creators…' : 'Select a TikTok creator…'}</option>
                   {tiktokers.map((creator) => <option key={creator._id} value={creator._id}>{creator.channelName || creator.username || `Creator #${creator._id}`}</option>)}
                 </select>
-              </div>
-            )}
-            {ttError && !ttPicked && <p role="alert" style={{ color: '#b91c1c', fontSize: 12 }}>{ttError}</p>}
           </div>
 
           {/* Add website item */}

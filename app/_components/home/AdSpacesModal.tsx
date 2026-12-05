@@ -132,11 +132,13 @@ export default function AdSpacesModal({
   open,
   onClose,
   campaignSource,
+  sourceCreatorId,
 }: {
   creator: PublicCreator | null;
   open: boolean;
   onClose: () => void;
   campaignSource?: string;
+  sourceCreatorId?: string | null;
 }) {
   const [step, setStep] = useState<'preview' | 'configure'>('preview');
 
@@ -175,8 +177,7 @@ export default function AdSpacesModal({
   const [tiktokMessage, setTikTokMessage] = useState('');
   const [customServiceType, setCustomServiceType] = useState('brand_visit');
   const [customLocation, setCustomLocation] = useState('');
-  const [customLatitude, setCustomLatitude] = useState('');
-  const [customLongitude, setCustomLongitude] = useState('');
+  const [customGoogleMapsLink, setCustomGoogleMapsLink] = useState('');
   const [customDates, setCustomDates] = useState('');
   const [customBrief, setCustomBrief] = useState('');
   const [customDestination, setCustomDestination] = useState('');
@@ -204,8 +205,7 @@ export default function AdSpacesModal({
       setTikTokMessage('');
       setCustomRequestMessage('');
       setCustomLocation('');
-      setCustomLatitude('');
-      setCustomLongitude('');
+      setCustomGoogleMapsLink('');
       setCustomDates('');
       setCustomBrief('');
       setCustomDestination('');
@@ -312,6 +312,7 @@ export default function AdSpacesModal({
       const token = getToken();
       const formData = new FormData();
       if (campaignSource) formData.append('campaign_source', campaignSource);
+      if (sourceCreatorId) formData.append('source_creator_id', sourceCreatorId);
       if (needsAdvertiserImage && tiktokCreative) formData.append('image', tiktokCreative);
       formData.append('brandName', tiktokBrandName);
       formData.append('campaignBrief', tiktokBrief);
@@ -378,21 +379,21 @@ export default function AdSpacesModal({
           platform: creator.provider,
           service_type: customServiceType,
           business_location: customLocation,
-          location_latitude: customLatitude || null,
-          location_longitude: customLongitude || null,
+          google_maps_link: customGoogleMapsLink || null,
+          source_creator_id: sourceCreatorId,
           preferred_dates: customDates,
           brief: customBrief,
           destination_url: customDestination || null,
           business_name: tiktokBrandName || null,
           ...(campaignSource ? { campaign_source: campaignSource } : {}),
+          ...(sourceCreatorId ? { source_creator_id: sourceCreatorId } : {}),
         }),
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok || !json?.success) throw new Error(json?.message || 'Could not send this custom quote request');
       setCustomRequestMessage('Request sent. The creator will prepare a quote for you.');
       setCustomLocation('');
-      setCustomLatitude('');
-      setCustomLongitude('');
+      setCustomGoogleMapsLink('');
       setCustomDates('');
       setCustomBrief('');
       setCustomDestination('');
@@ -440,6 +441,7 @@ export default function AdSpacesModal({
       formData.append('package_months', String(commitmentMonths));
       formData.append('total_insertions', String(Math.max(1, Math.round(estimatedInsertions))));
       if (campaignSource) formData.append('campaign_source', campaignSource);
+      if (sourceCreatorId) formData.append('source_creator_id', sourceCreatorId);
 
       // The login cookie is SameSite=Lax and scoped to this site, not the
       // backend's; it won't ride along on this cross-origin request, so
@@ -662,19 +664,13 @@ export default function AdSpacesModal({
                   </select>
                 </label>
                 <label className="block text-sm font-semibold text-(--color-white)">
-                  Business location
-                  <input value={customLocation} onChange={(event) => setCustomLocation(event.target.value)} maxLength={500} required placeholder="Address, venue, or area" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                  Business location (area and landmark)
+                  <input value={customLocation} onChange={(event) => setCustomLocation(event.target.value)} maxLength={500} required placeholder="Area and nearby landmark" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
                 </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="block text-sm font-semibold text-(--color-white)">
-                    Latitude <span className="font-normal text-(--color-muted)">(optional)</span>
-                    <input type="number" min="-90" max="90" step="any" value={customLatitude} onChange={(event) => setCustomLatitude(event.target.value)} placeholder="e.g. -1.95" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal" />
-                  </label>
-                  <label className="block text-sm font-semibold text-(--color-white)">
-                    Longitude <span className="font-normal text-(--color-muted)">(optional)</span>
-                    <input type="number" min="-180" max="180" step="any" value={customLongitude} onChange={(event) => setCustomLongitude(event.target.value)} placeholder="e.g. 30.06" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal" />
-                  </label>
-                </div>
+                <label className="block text-sm font-semibold text-(--color-white)">
+                  Google Maps link <span className="font-normal text-(--color-muted)">(optional)</span>
+                  <input type="url" value={customGoogleMapsLink} onChange={(event) => setCustomGoogleMapsLink(event.target.value)} placeholder="https://maps.google.com/..." className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
+                </label>
                 <label className="block text-sm font-semibold text-(--color-white)">
                   Preferred dates
                   <input value={customDates} onChange={(event) => setCustomDates(event.target.value)} maxLength={300} required placeholder="Dates or date range" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 text-sm font-normal placeholder:text-(--color-muted)" />
@@ -689,7 +685,7 @@ export default function AdSpacesModal({
                 </label>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-(--color-muted)">No payment is taken until you accept the creator&apos;s quote.</p>
-                  <button type="button" onClick={submitCustomQuoteRequest} disabled={!customLocation.trim() || !customDates.trim() || !customBrief.trim() || (!!customLatitude !== !!customLongitude) || (!!customDestination.trim() && !/^https?:\/\//i.test(customDestination.trim())) || customRequesting} className="rounded-lg border border-(--color-border) px-4 py-2.5 text-sm font-semibold text-(--color-white) disabled:cursor-not-allowed disabled:opacity-40">
+                  <button type="button" onClick={submitCustomQuoteRequest} disabled={!customLocation.trim() || !customDates.trim() || !customBrief.trim() || (!!customDestination.trim() && !/^https?:\/\//i.test(customDestination.trim())) || customRequesting} className="rounded-lg border border-(--color-border) px-4 py-2.5 text-sm font-semibold text-(--color-white) disabled:cursor-not-allowed disabled:opacity-40">
                     {customRequesting ? 'Sending…' : 'Request quote'}
                   </button>
                 </div>

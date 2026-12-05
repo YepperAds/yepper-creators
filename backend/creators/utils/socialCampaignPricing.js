@@ -1,6 +1,7 @@
 'use strict';
 
 const { DEFAULT_CREATOR_PRICING } = require('./creatorPricingConfig');
+const { resolveCreatorShare } = require('./creatorShare');
 const CREATOR_SHARE = DEFAULT_CREATOR_PRICING.creatorShare;
 const BUNDLE_DISCOUNT = DEFAULT_CREATOR_PRICING.crossPlatformDiscount;
 const COMMITMENT_DISCOUNTS = Object.freeze(DEFAULT_CREATOR_PRICING.commitmentDiscounts);
@@ -94,6 +95,8 @@ function retainTikTokPerformanceLevel(reviewLevels, currentLevel = 'Standard') {
 
 function calculateSocialItemPrice({
   platform,
+  creatorId = null,
+  source_creator_id = null,
   audienceCount,
   packageCode,
   commitmentMonths = 1,
@@ -135,7 +138,12 @@ function calculateSocialItemPrice({
   const commitmentDiscountAmount = listSubtotal - (commitmentMonthlyPrice * commitmentMonths);
   const totalPrice = monthlyPrice * commitmentMonths;
   const bundleDiscountAmount = (commitmentMonthlyPrice * commitmentMonths) - totalPrice;
-  const creatorShare = pricingConfig.creatorShare;
+  const creatorShare = resolveCreatorShare({
+    creatorId,
+    sourceCreatorId: source_creator_id,
+    creatorShare: pricingConfig.creatorShare,
+    ownLinkCreatorShare: pricingConfig.ownLinkCreatorShare,
+  });
   const creatorEarnings = Math.round(totalPrice * creatorShare);
 
   return {

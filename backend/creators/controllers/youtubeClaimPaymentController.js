@@ -22,6 +22,7 @@ const { AD_SIZES } = require('../utils/adOverlay');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('./adSpaceController');
+const { resolveCreatorShare } = require('../utils/creatorShare');
 
 // POST /api/social/youtube/ad-spaces/:creatorId/claim/initiate
 // multipart form: image, slotType, adSize, durationBand
@@ -76,7 +77,13 @@ exports.initiateClaimPayment = async (req, res) => {
     const walletToUse = Math.min(walletBalance, totalCost);
     const remainingAmount = totalCost - walletToUse;
 
-    const creatorEarnings = Math.round(totalCost * pricingConfig.creatorShare);
+    const creatorShare = resolveCreatorShare({
+      creatorId,
+      sourceCreatorId: req.body?.source_creator_id,
+      creatorShare: pricingConfig.creatorShare,
+      ownLinkCreatorShare: pricingConfig.ownLinkCreatorShare,
+    });
+    const creatorEarnings = Math.round(totalCost * creatorShare);
     const yepperCut = totalCost - creatorEarnings;
 
     const imageUrl = await uploadCreativeToCloudinary(req.file);

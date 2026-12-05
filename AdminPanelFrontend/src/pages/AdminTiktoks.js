@@ -263,15 +263,15 @@ export default function AdminTiktoks() {
       <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
-            <tr>{['TikTok account', 'Advertiser', 'Brand', 'Package', 'Price', 'Destination', 'Requested'].map(heading => (
+            <tr>{['TikTok account', 'Advertiser', 'Brand', 'Package', 'Price', 'Creator payout', 'Yepper share', 'Destination', 'Requested'].map(heading => (
               <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
             ))}</tr>
           </thead>
           <tbody>
             {requestsLoading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>Loading requests…</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>Loading requests…</td></tr>
             ) : requests.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>No TikTok booking requests yet</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>No TikTok booking requests yet</td></tr>
             ) : requests.map(request => (
               <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.creator_name || `@${request.creator_username || '—'}`}</td>
@@ -282,6 +282,12 @@ export default function AdminTiktoks() {
                 <td style={{ padding: '12px 16px' }}>{request.brand_name}</td>
                 <td style={{ padding: '12px 16px' }}>{request.package_code.replace(/_/g, ' ')} · {request.commitment_months} mo.</td>
                 <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.amount || 0).toLocaleString('en-US')}</td>
+                <td style={{ padding: '12px 16px', color: '#166534', fontWeight: 600 }}>
+                  RWF {Number((typeof request.pricing_breakdown === 'string' ? JSON.parse(request.pricing_breakdown || '{}') : request.pricing_breakdown)?.creatorEarnings || 0).toLocaleString('en-US')}
+                </td>
+                <td style={{ padding: '12px 16px', color: '#1d4ed8', fontWeight: 600 }}>
+                  RWF {Number((typeof request.pricing_breakdown === 'string' ? JSON.parse(request.pricing_breakdown || '{}') : request.pricing_breakdown)?.yepperRevenue || 0).toLocaleString('en-US')}
+                </td>
                 <td style={{ padding: '12px 16px' }}>{request.destination_url ? <a href={request.destination_url} target="_blank" rel="noreferrer" style={{ color: '#1d4ed8' }}>Open link</a> : '—'}</td>
                 <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>{new Date(request.created_at).toLocaleString()}</td>
               </tr>

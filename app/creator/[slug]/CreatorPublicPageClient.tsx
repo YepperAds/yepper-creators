@@ -60,14 +60,14 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   const [serviceType, setServiceType] = useState<string>('brand_visit');
   const [businessName, setBusinessName] = useState('');
   const [location, setLocation] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
+  const [googleMapsLink, setGoogleMapsLink] = useState('');
   const [preferredDates, setPreferredDates] = useState('');
   const [brief, setBrief] = useState('');
   const [destinationUrl, setDestinationUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [shareMessage, setShareMessage] = useState('');
+  const [sourceCreatorId, setSourceCreatorId] = useState<string | null>(null);
   const [authenticated, setAuthenticated] = useState(false);
   const [campaignSource, setCampaignSource] = useState('direct');
 
@@ -76,6 +76,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     const params = new URLSearchParams(window.location.search);
     const sourceCandidate = (params.get('utm_campaign') || params.get('utm_source') || 'direct').trim();
     const source = /^[A-Za-z0-9._-]{1,100}$/.test(sourceCandidate) ? sourceCandidate : 'direct';
+    const sourceCreatorCandidate = params.get('source_creator_id');
+    setSourceCreatorId(sourceCreatorCandidate && /^\d+$/.test(sourceCreatorCandidate) ? sourceCreatorCandidate : null);
     setCampaignSource(source);
     const headers: HeadersInit = { 'Content-Type': 'application/json' };
     fetch(`${BACKEND_URL}/api/creators/public/${encodeURIComponent(creator.slug)}/views`, {
@@ -160,8 +162,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
           service_type: serviceType,
           business_name: businessName || null,
           business_location: location,
-          location_latitude: latitude || null,
-          location_longitude: longitude || null,
+          google_maps_link: googleMapsLink || null,
+          source_creator_id: sourceCreatorId,
           preferred_dates: preferredDates,
           brief,
           destination_url: destinationUrl || null,
@@ -173,8 +175,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
       setMessage('Quote request sent. The creator will reply in your Yepper dashboard.');
       setBusinessName('');
       setLocation('');
-      setLatitude('');
-      setLongitude('');
+      setGoogleMapsLink('');
       setPreferredDates('');
       setBrief('');
       setDestinationUrl('');
@@ -188,6 +189,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   const shareProfile = async () => {
     const url = new URL(`/creator/${encodeURIComponent(creator.slug)}`, window.location.origin);
     url.searchParams.set('utm_campaign', 'creator-share');
+    url.searchParams.set('source_creator_id', String(creator.id));
     try {
       await navigator.clipboard.writeText(url.toString());
       setShareMessage('Share link copied');
@@ -315,14 +317,11 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               <label className="text-sm font-semibold">Business name <span className="font-normal text-(--color-muted)">(optional)</span>
                 <input value={businessName} onChange={(event) => setBusinessName(event.target.value)} maxLength={160} className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal" />
               </label>
-              <label className="text-sm font-semibold">Business location
-                <input value={location} onChange={(event) => setLocation(event.target.value)} required maxLength={500} placeholder="Address, venue, or area" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal placeholder:text-(--color-muted)" />
+              <label className="text-sm font-semibold">Business location (area and landmark)
+                <input value={location} onChange={(event) => setLocation(event.target.value)} required maxLength={500} placeholder="Area and nearby landmark" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal placeholder:text-(--color-muted)" />
               </label>
-              <label className="text-sm font-semibold">Latitude <span className="font-normal text-(--color-muted)">(optional)</span>
-                <input type="number" min="-90" max="90" step="any" value={latitude} onChange={(event) => setLatitude(event.target.value)} className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal" />
-              </label>
-              <label className="text-sm font-semibold">Longitude <span className="font-normal text-(--color-muted)">(optional)</span>
-                <input type="number" min="-180" max="180" step="any" value={longitude} onChange={(event) => setLongitude(event.target.value)} className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal" />
+              <label className="text-sm font-semibold">Google Maps link <span className="font-normal text-(--color-muted)">(optional)</span>
+                <input type="url" value={googleMapsLink} onChange={(event) => setGoogleMapsLink(event.target.value)} placeholder="https://maps.google.com/..." className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal placeholder:text-(--color-muted)" />
               </label>
               <label className="text-sm font-semibold">Preferred dates
                 <input value={preferredDates} onChange={(event) => setPreferredDates(event.target.value)} required maxLength={300} placeholder="Dates or date range" className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-2) px-3 py-2.5 font-normal placeholder:text-(--color-muted)" />
@@ -336,7 +335,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               {message && <p role="status" className="text-sm text-(--color-muted) sm:col-span-2">{message}</p>}
               <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
                 <p className="text-xs text-(--color-muted)">Your request will be linked to the {campaignSource} campaign source.</p>
-                <button type="submit" disabled={submitting || !location.trim() || !preferredDates.trim() || !brief.trim() || (!!latitude !== !!longitude)} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-main disabled:opacity-50">
+                <button type="submit" disabled={submitting || !location.trim() || !preferredDates.trim() || !brief.trim()} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-main disabled:opacity-50">
                   {submitting ? 'Sending request…' : authenticated ? 'Send quote request' : 'Log in to request quote'}
                 </button>
               </div>
@@ -380,6 +379,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
           window.history.replaceState(null, '', url);
         }}
         campaignSource={campaignSource}
+        sourceCreatorId={sourceCreatorId}
       />
     </main>
   );

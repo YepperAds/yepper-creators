@@ -18,6 +18,7 @@ const { generateFlutterwavePaymentUrl, verifyFlutterwaveTransaction, upsertWalle
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { calculateSocialItemPrice } = require('../utils/socialCampaignPricing');
+const { resolveCreatorShare } = require('../utils/creatorShare');
 const { evaluatePerformance, getCreatorPerformance } = require('../utils/creatorPerformance');
 const { fetchLatestTikTokVideo } = require('./tiktokSponsorshipController');
 const { TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
@@ -725,7 +726,13 @@ exports.createAdCampaign = async (req, res) => {
     const walletBalance = wallet ? parseFloat(wallet.balance) : 0;
     const walletToUse = Math.min(walletBalance, totalCost);
     const remainingAmount = totalCost - walletToUse;
-    const creatorEarnings = Math.round(totalCost * pricingConfig.creatorShare);
+    const creatorShare = resolveCreatorShare({
+      creatorId,
+      sourceCreatorId: req.body?.source_creator_id,
+      creatorShare: pricingConfig.creatorShare,
+      ownLinkCreatorShare: pricingConfig.ownLinkCreatorShare,
+    });
+    const creatorEarnings = Math.round(totalCost * creatorShare);
     const yepperCut = totalCost - creatorEarnings;
     const imageUrl = await uploadCreativeToCloudinary(req.file);
     const adType = 'squeezeback';

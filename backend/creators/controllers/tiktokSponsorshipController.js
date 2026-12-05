@@ -358,6 +358,8 @@ exports.initiate = async (req, res) => {
     );
     const priced = calculateSocialItemPrice({
       platform: 'tiktok',
+      creatorId,
+      source_creator_id: req.body?.source_creator_id,
       audienceCount: Number(connection.rows[0].followers_count || 0),
       packageCode,
       commitmentMonths,
@@ -505,6 +507,8 @@ exports.createRequest = async (req, res) => {
     const performance = await getCreatorPerformance(creatorId, 'tiktok', followers, pricingConfig);
     const pricedAtOneMonth = calculateSocialItemPrice({
       platform: 'tiktok',
+      creatorId,
+      source_creator_id: req.body?.source_creator_id,
       audienceCount: followers,
       packageCode,
       commitmentMonths: 1,
@@ -526,10 +530,11 @@ exports.createRequest = async (req, res) => {
     await query(
       `INSERT INTO tiktok_sponsorship_requests
          (creator_id, advertiser_id, brand_name, campaign_brief, creative_image_url, destination_url,
-          package_code, commitment_months, amount, pricing_breakdown)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+          package_code, commitment_months, amount, pricing_breakdown, source_creator_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
       [creatorId, String(advertiserId), brandName, campaignBrief || null, creativeImageUrl, destinationUrl,
-        packageCode, commitmentMonths, priced.totalPrice, JSON.stringify(priced)],
+        packageCode, commitmentMonths, priced.totalPrice, JSON.stringify(priced),
+        req.body?.source_creator_id == null ? null : String(req.body.source_creator_id).trim()],
     );
     return res.status(201).json({ success: true, requestSent: true });
   } catch (err) {
@@ -543,6 +548,7 @@ exports.listAdminRequests = async (req, res) => {
     const result = await query(
       `SELECT request.id, request.brand_name, request.campaign_brief, request.destination_url,
               request.package_code, request.commitment_months, request.amount, request.created_at,
+              request.pricing_breakdown, request.source_creator_id,
               creator.full_name AS creator_name, connection.username AS creator_username,
               advertiser.full_name AS advertiser_name, advertiser.email AS advertiser_email,
               advertiser.username AS advertiser_username

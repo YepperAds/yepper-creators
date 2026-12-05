@@ -6,6 +6,7 @@ const { getSessionUserId } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { calculateCustomQuoteTotals } = require('../utils/customQuotePricing');
+const { resolveCreatorShare } = require('../utils/creatorShare');
 const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
 const Payment = require('../../AdOwner/models/PaymentModel');
 const {
@@ -128,6 +129,8 @@ exports.createRequest = async (req, res) => {
   const dates = String(req.body?.preferred_dates || '').trim();
   const brief = String(req.body?.brief || '').trim();
   const destinationUrl = safeUrl(req.body?.destination_url);
+  const googleMapsLink = safeUrl(req.body?.google_maps_link);
+  const sourceCreatorId = req.body?.source_creator_id == null ? null : String(req.body.source_creator_id).trim();
   const rawLat = req.body?.location_latitude;
   const rawLng = req.body?.location_longitude;
   const latitude = rawLat === '' || rawLat == null ? null : Number(rawLat);
@@ -140,6 +143,9 @@ exports.createRequest = async (req, res) => {
   }
   if (req.body?.destination_url && !destinationUrl) {
     return res.status(400).json({ success: false, message: 'Enter a valid http or https destination link' });
+  }
+  if (req.body?.google_maps_link && !googleMapsLink) {
+    return res.status(400).json({ success: false, message: 'Enter a valid http or https Google Maps link' });
   }
   if ((latitude === null) !== (longitude === null)
     || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90
@@ -159,13 +165,14 @@ exports.createRequest = async (req, res) => {
     const inserted = await query(
       `INSERT INTO creator_custom_quotes
          (creator_id, advertiser_id, platform, service_type, business_name, business_location,
-          location_latitude, location_longitude, preferred_dates, brief, destination_url, expires_at, campaign_source)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW() + INTERVAL '7 days',$12)
+          location_latitude, location_longitude, google_maps_link, preferred_dates, brief, destination_url, expires_at, campaign_source, source_creator_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW() + INTERVAL '7 days',$13,$14)
        RETURNING id`,
       [creatorId, String(advertiserId), platform, serviceType,
         String(req.body?.business_name || '').trim().slice(0, 160) || null, location,
-        latitude, longitude, dates, brief, destinationUrl,
-        req.body?.campaign_source ? normalizeCampaignSource(req.body.campaign_source) : null],
+        latitude, longitude, googleMapsLink, dates, brief, destinationUrl,
+        req.body?.campaign_source ? normalizeCampaignSource(req.body.campaign_source) : null,
+        sourceCreatorId],
     );
     if (req.body?.campaign_source) {
       await recordCreatorPageEvent({
@@ -223,7 +230,26 @@ exports.submitQuote = async (req, res) => {
     const transportAmount = transportIncluded ? 0 : positiveAmount(req.body?.transport_amount, 'Transport amount', true);
     if (creatorAmount <= 0) return res.status(400).json({ success: false, message: 'Creator amount must be greater than zero' });
     const config = await getActiveCreatorPricingConfig();
-    const share = Number(config.creatorShare);
+    const settings = await query(
+      `SELECT cameraman_included, transportation_included, editing_included
+       FROM creator_custom_quote_settings WHERE creator_id = $1`,
+      [creatorId],
+    );
+    const quoteSettings = settings.rows[0] || {
+      cameraman_included: false,
+      transportation_included: Boolean(transportIncluded),
+      editing_included: true,
+    };
+    const quoteSource = await query(
+      `SELECT source_creator_id FROM creator_custom_quotes WHERE id = $1 AND creator_id = $2`,
+      [req.params.id, creatorId],
+    );
+    const share = resolveCreatorShare({
+      creatorId,
+      sourceCreatorId: quoteSource.rows[0]?.source_creator_id,
+      creatorShare: Number(config.creatorShare),
+      ownLinkCreatorShare: Number(config.ownLinkCreatorShare),
+    });
     const totals = calculateCustomQuoteTotals({
       creatorAmount, transportIncluded, transportAmount, creatorShare: share,
     });
@@ -231,10 +257,12 @@ exports.submitQuote = async (req, res) => {
       `UPDATE creator_custom_quotes
        SET creator_amount = $1, transport_included = $2, transport_amount = $3,
            creator_share = $4, advertiser_total = $5, yepper_earnings = $6,
+           cameraman_included = $7, editing_included = $8,
            status = 'quoted', expires_at = NOW() + INTERVAL '7 days', updated_at = NOW()
-       WHERE id = $7 AND creator_id = $8 AND status = 'requested' AND expires_at > NOW()
+       WHERE id = $9 AND creator_id = $10 AND status = 'requested' AND expires_at > NOW()
        RETURNING id, advertiser_id`,
       [creatorAmount, transportIncluded, totals.transportAmount, share, totals.advertiserTotal, totals.yepperEarnings,
+        Boolean(quoteSettings.cameraman_included), Boolean(quoteSettings.editing_included),
         req.params.id, creatorId],
     );
     if (!updated.rowCount) return statusConflict(res);

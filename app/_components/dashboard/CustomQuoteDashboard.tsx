@@ -25,6 +25,9 @@ interface CustomQuote {
   preferred_dates: string;
   brief: string;
   destination_url: string | null;
+  google_maps_link: string | null;
+  cameraman_included: boolean | null;
+  editing_included: boolean | null;
   creator_amount: number | null;
   transport_included: boolean | null;
   transport_amount: number;
@@ -103,6 +106,32 @@ export default function CustomQuoteDashboard() {
   useEffect(() => {
     load().catch((error) => setMessage(error instanceof Error ? error.message : 'Could not load custom quotes'));
   }, [load]);
+
+  useEffect(() => {
+    setAmounts((current) => {
+      const next = { ...current };
+      for (const quote of creatorQuotes) {
+        if (quote.status !== 'requested' || next[quote.id] !== undefined) continue;
+        const location = quote.business_location.toLowerCase();
+        const outsideCoverage = settings.geographic_coverage.length > 0
+          && !settings.geographic_coverage.some((area) => location.includes(area.toLowerCase()));
+        next[quote.id] = String(
+          Number(settings.base_production_fee)
+          + (outsideCoverage ? Number(settings.out_of_coverage_fee) : 0)
+        );
+      }
+      return next;
+    });
+    setTransportIncluded((current) => {
+      const next = { ...current };
+      for (const quote of creatorQuotes) {
+        if (quote.status === 'requested' && next[quote.id] === undefined) {
+          next[quote.id] = Boolean(settings.transportation_included);
+        }
+      }
+      return next;
+    });
+  }, [creatorQuotes, settings]);
 
   const run = async (action: () => Promise<unknown>, successMessage: string) => {
     setBusy(true);
@@ -209,7 +238,16 @@ export default function CustomQuoteDashboard() {
                 <span className="shrink-0 rounded-full bg-surface-2 px-2 py-1 text-xs capitalize text-muted">{quote.status}</span>
               </div>
               <p className="mt-2 text-xs text-muted">{quote.business_location} · {quote.preferred_dates}</p>
+              {quote.google_maps_link && <a className="mt-1 inline-block text-xs text-coral-text underline" href={quote.google_maps_link} target="_blank" rel="noreferrer">Open Google Maps location</a>}
+              {quote.status !== 'requested' && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-surface-2 px-2 py-1 text-xs text-main">Cameraman: {quote.cameraman_included ? 'included' : 'not included'}</span>
+                  <span className="rounded-full bg-surface-2 px-2 py-1 text-xs text-main">Transport: {quote.transport_included ? 'included' : 'not included'}</span>
+                  <span className="rounded-full bg-surface-2 px-2 py-1 text-xs text-main">Editing: {quote.editing_included ? 'included' : 'not included'}</span>
+                </div>
+              )}
               {quote.location_latitude != null && quote.location_longitude != null && <a className="mt-1 inline-block text-xs text-coral-text underline" href={`https://www.google.com/maps?q=${quote.location_latitude},${quote.location_longitude}`} target="_blank" rel="noreferrer">Open location pin</a>}
+              {quote.google_maps_link && <a className="mt-1 inline-block text-xs text-coral-text underline" href={quote.google_maps_link} target="_blank" rel="noreferrer">Open Google Maps location</a>}
               <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{quote.brief}</p>
               {quote.destination_url && <a className="mt-2 inline-block text-xs text-coral-text underline" href={quote.destination_url} target="_blank" rel="noreferrer">Destination link</a>}
               {quote.status === 'requested' && (
@@ -217,10 +255,22 @@ export default function CustomQuoteDashboard() {
                   <label className="block text-xs text-muted">Your fee (RWF, amount you receive)
                     <input type="number" min="1" value={amounts[quote.id] || ''} onChange={(event) => setAmounts({ ...amounts, [quote.id]: event.target.value })} className="mt-1 block w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-main" />
                   </label>
+                  <p className="text-xs text-muted">
+                    Pre-filled from: base production fee
+                    {settings.geographic_coverage.length > 0
+                      && !settings.geographic_coverage.some((area) => quote.business_location.toLowerCase().includes(area.toLowerCase()))
+                      ? ` + out-of-area fee (RWF ${amount(settings.out_of_coverage_fee)})`
+                      : ''}
+                  </p>
                   <label className="flex items-center gap-2 text-xs text-muted">
                     <input type="checkbox" checked={Boolean(transportIncluded[quote.id])} onChange={(event) => setTransportIncluded({ ...transportIncluded, [quote.id]: event.target.checked })} />
                     Transport included in my fee
                   </label>
+                  <p className="text-xs text-muted">
+                    {settings.transportation_included
+                      ? 'No separate transport fee: transportation is included in your preferences.'
+                      : 'Transport is not included in your preferences; add the transport amount if needed.'}
+                  </p>
                   {!transportIncluded[quote.id] && <label className="block text-xs text-muted">Separate transport fee (RWF)
                     <input type="number" min="0" value={transportAmounts[quote.id] || ''} onChange={(event) => setTransportAmounts({ ...transportAmounts, [quote.id]: event.target.value })} className="mt-1 block w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-main" />
                   </label>}

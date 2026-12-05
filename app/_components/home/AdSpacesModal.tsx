@@ -480,7 +480,7 @@ export default function AdSpacesModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden sm:items-stretch"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+      style={{ backgroundColor: 'transparent' }}
     >
       <input
         ref={fileRef}

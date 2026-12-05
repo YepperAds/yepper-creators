@@ -52,7 +52,7 @@ export default function SendAdInviteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl border border-(--color-border) bg-(--color-surface-1) overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-(--color-border)">
           <div className="flex items-center gap-2">

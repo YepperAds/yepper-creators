@@ -8,19 +8,34 @@ html[data-theme="light"] {
 
   --yp-text-primary: #17171A;
   --yp-text-secondary: #5B5B66;
-  --yp-accent: #E8472B;
+  --yp-accent: #B52D19;
+  --yp-accent-text: #A12A1A;
   --yp-blue: #2B7FD8;
+  --yp-text-on-inverse: #F4F4F5;
+  --yp-inverse-surface: #0B0B0C;
 
   --yp-success: #16803A;
   --yp-pending: #9A6700;
   --yp-error: #C53030;
+  --yp-error-surface: #FFF0EE;
+  --yp-highlight-04: rgb(255 255 255 / 4%);
+  --yp-highlight-10: rgb(255 255 255 / 10%);
+  --yp-highlight-14: rgb(255 255 255 / 14%);
+  --yp-highlight-20: rgb(255 255 255 / 20%);
+  --yp-highlight-35: rgb(255 255 255 / 35%);
+  --yp-highlight-50: rgb(255 255 255 / 50%);
+  --yp-highlight-55: rgb(255 255 255 / 55%);
+  --yp-highlight-85: rgb(255 255 255 / 85%);
+  --yp-highlight-90: rgb(255 255 255 / 90%);
+  --yp-highlight-95: rgb(255 255 255 / 95%);
+  --yp-surface-overlay: color-mix(in srgb, var(--yp-surface) 98%, transparent);
 
   --yp-radius-card: 8px;
   --yp-radius-pill: 999px;
 
   --clay-bg: #F1ECE7;
   --clay-shadow-dark: rgba(20, 20, 30, 0.12);
-  --clay-shadow-light: rgba(255, 255, 255, 0.9);
+  --clay-shadow-light: var(--yp-highlight-90);
 
   --bg: var(--yp-bg);
   --surface-1: var(--yp-bg);
@@ -30,7 +45,7 @@ html[data-theme="light"] {
   --muted: var(--yp-text-secondary);
   --subtle: var(--yp-text-secondary);
   --text-main: var(--yp-text-primary);
-  --coral-text: var(--yp-accent);
+  --coral-text: var(--yp-accent-text);
   color-scheme: light;
 }
 
@@ -39,20 +54,35 @@ html[data-theme="dark"] {
   --yp-surface: #141416;
   --yp-raised: #1C1C1F;
   --yp-hover: #232327;
-  --yp-divider: rgba(255, 255, 255, 0.08);
+  --yp-divider: rgb(255 255 255 / 8%);
 
   --yp-text-primary: #F4F4F5;
   --yp-text-secondary: #A1A1AA;
-  --yp-accent: #E8472B;
+  --yp-accent: #B52D19;
+  --yp-accent-text: #FF8A76;
   --yp-blue: #2B7FD8;
+  --yp-text-on-inverse: #F4F4F5;
+  --yp-inverse-surface: #0B0B0C;
 
   --yp-success: #22C55E;
   --yp-pending: #F59E0B;
   --yp-error: #EF4444;
+  --yp-error-surface: #3A1A18;
+  --yp-highlight-04: rgb(255 255 255 / 4%);
+  --yp-highlight-10: rgb(255 255 255 / 10%);
+  --yp-highlight-14: rgb(255 255 255 / 14%);
+  --yp-highlight-20: rgb(255 255 255 / 20%);
+  --yp-highlight-35: rgb(255 255 255 / 35%);
+  --yp-highlight-50: rgb(255 255 255 / 50%);
+  --yp-highlight-55: rgb(255 255 255 / 55%);
+  --yp-highlight-85: rgb(255 255 255 / 85%);
+  --yp-highlight-90: rgb(255 255 255 / 90%);
+  --yp-highlight-95: rgb(255 255 255 / 95%);
+  --yp-surface-overlay: color-mix(in srgb, var(--yp-surface) 98%, transparent);
 
   --clay-bg: #2B2420;
   --clay-shadow-dark: rgba(0, 0, 0, 0.55);
-  --clay-shadow-light: rgba(255, 255, 255, 0.07);
+  --clay-shadow-light: var(--yp-highlight-04);
 
   --bg: var(--yp-bg);
   --surface-1: var(--yp-bg);
@@ -62,11 +92,14 @@ html[data-theme="dark"] {
   --muted: var(--yp-text-secondary);
   --subtle: var(--yp-text-secondary);
   --text-main: var(--yp-text-primary);
-  --coral-text: var(--yp-accent);
+  --coral-text: var(--yp-accent-text);
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-main: var(--yp-text-primary);
+  --color-on-inverse: var(--yp-text-on-inverse);
+  --color-inverse: var(--yp-inverse-surface);
   --color-background: var(--yp-bg);
   --color-surface-1: var(--yp-bg);
   --color-surface-2: var(--yp-surface);
@@ -79,11 +112,12 @@ html[data-theme="dark"] {
   --color-subtle: var(--yp-text-secondary);
   --color-white: var(--yp-text-primary);
   --color-coral: var(--yp-accent);
-  --color-coral-dark: #C73820;
-  --color-coral-text: var(--yp-accent);
+  --color-coral-dark: #982716;
+  --color-coral-text: var(--yp-accent-text);
   --color-success: var(--yp-success);
   --color-warning: var(--yp-pending);
   --color-error: var(--yp-error);
+  --color-error-surface: var(--yp-error-surface);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 

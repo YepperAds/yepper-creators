@@ -81,7 +81,7 @@ const CopyBtn = ({ text }) => {
   return (
     <button
       onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-      className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-[#fff] transition-all border border-zinc-700 shrink-0"
+      className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-muted hover:text-on-inverse transition-all border border-zinc-700 shrink-0"
     >
       {copied
         ? <><Check className="w-3 h-3 text-green-400" /><span className="text-green-400">Copied</span></>
@@ -104,8 +104,8 @@ const CodeBlock = ({ code }) => (
     <div className="p-3 overflow-x-auto">
       {code.split('\n').map((line: any, i: any) => (
         <div key={i} className="flex min-w-max">
-          <span className="text-zinc-700 select-none w-6 text-right pr-2 shrink-0 text-xs font-mono">{i + 1}</span>
-          <span className="pl-2 text-xs font-mono whitespace-pre text-zinc-300">{line}</span>
+          <span className="text-muted select-none w-6 text-right pr-2 shrink-0 text-xs font-mono">{i + 1}</span>
+          <span className="pl-2 text-xs font-mono whitespace-pre text-muted">{line}</span>
         </div>
       ))}
     </div>
@@ -241,16 +241,16 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-            <Code className="w-4 h-4 text-zinc-400" />
+            <Code className="w-4 h-4 text-muted" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-semibold text-zinc-100">Integration Codes</p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-sm font-semibold text-muted">Integration Codes</p>
+            <p className="text-xs text-muted">
               {categories.length} space{categories.length !== 1 ? 's' : ''} configured
             </p>
           </div>
         </div>
-        <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
+        <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
       </button>
 
       {open && (
@@ -259,11 +259,11 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
           {/* Main script */}
           <div className="p-5 space-y-2">
             <CodeBlock code={mainCode} />
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              A tag, not code, paste it once in your site's root HTML (e.g. <code className="text-zinc-400">public/index.html</code>'s
-              <code className="text-zinc-400"> &lt;head&gt;</code>) or your framework's root layout/head
-              (<code className="text-zinc-400">app/layout.tsx</code>, <code className="text-zinc-400">App.vue</code>,
-              <code className="text-zinc-400"> index.html</code> for Angular), same tag either way, no hooks or lifecycle code needed.
+            <p className="text-xs text-muted leading-relaxed">
+              A tag, not code, paste it once in your site's root HTML (e.g. <code className="text-muted">public/index.html</code>'s
+              <code className="text-muted"> &lt;head&gt;</code>) or your framework's root layout/head
+              (<code className="text-muted">app/layout.tsx</code>, <code className="text-muted">App.vue</code>,
+              <code className="text-muted"> index.html</code> for Angular), same tag either way, no hooks or lifecycle code needed.
             </p>
           </div>
 
@@ -271,11 +271,11 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
           {categories.length === 0 ? (
             <div className="border-t border-zinc-700 px-5 py-8 flex flex-col items-center justify-center text-center gap-3">
               <div className="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-                <Plus className="w-5 h-5 text-zinc-500" />
+                <Plus className="w-5 h-5 text-muted" />
               </div>
               <div>
-                <p className="text-sm font-medium text-zinc-300 mb-1">No ad spaces yet</p>
-                <p className="text-xs text-zinc-600">Add your first ad space to start serving ads on your site.</p>
+                <p className="text-sm font-medium text-muted mb-1">No ad spaces yet</p>
+                <p className="text-xs text-muted">Add your first ad space to start serving ads on your site.</p>
               </div>
               <button
                 onClick={onAddSpace}
@@ -289,12 +289,12 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
               {/* Spaces list with delete buttons */}
               <div className="border-t border-zinc-700">
                 <div className="px-5 py-3 flex items-center justify-between border-b border-zinc-700">
-                  <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
+                  <p className="text-xs font-semibold text-muted uppercase tracking-wide">
                     {categories.length} Ad Space{categories.length !== 1 ? 's' : ''}
                   </p>
                   <button
                     onClick={onAddSpace}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:border-zinc-500 transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-zinc-700 text-muted hover:bg-zinc-800 hover:border-zinc-500 transition-all"
                   >
                     <Plus className="w-3 h-3" /> Add Space
                   </button>
@@ -334,9 +334,9 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
 
                       {/* Meta: index, space type, page targeting */}
                       <div className="px-4 pt-3 flex items-center gap-2 flex-wrap">
-                        <span className="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
+                        <span className="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-main flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
                         <span
-                          className="text-xs text-white bg-zinc-800 px-1.5 py-0.5 rounded capitalize"
+                          className="text-xs text-main bg-zinc-800 px-1.5 py-0.5 rounded capitalize"
                           title="What you originally chose when creating this ad space"
                         >
                           {cat.originalSpaceType || cat.spaceType}
@@ -368,12 +368,12 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                             <option value={cat.targetPath}>{cat.targetPath}</option>
                           )}
                         </select>
-                        <span className="text-xs text-zinc-600">{cat.userCount} user{cat.userCount !== 1 ? 's' : ''}</span>
+                        <span className="text-xs text-muted">{cat.userCount} user{cat.userCount !== 1 ? 's' : ''}</span>
                         {onSetLanguage && (
                           <button
                             onClick={() => onSetLanguage(cat)}
                             title="Set the language this ad space's copy (e.g. 'Ad Space Available') is shown in"
-                            className="flex items-center gap-1.5 pl-1.5 pr-2 py-0.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-white hover:text-orange-400 border border-zinc-700 hover:border-orange-900 transition-all"
+                            className="flex items-center gap-1.5 pl-1.5 pr-2 py-0.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-main hover:text-orange-400 border border-zinc-700 hover:border-orange-900 transition-all"
                           >
                             <img src={getLanguageFlagUrl(cat.defaultLanguage)} alt="" className="w-4 h-3 object-cover rounded-[2px] shrink-0" />
                             {getLanguageLabel(cat.defaultLanguage)}
@@ -401,7 +401,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           : (cat.displayedTierKey ?? [...cat.pricingTiers].sort((a: any, b: any) => a.price - b.price)[0]?.key);
                         return (
                           <div className="px-4 pt-3">
-                            <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide mb-1.5">Showing on your site</p>
+                            <p className="text-[10px] font-bold text-muted uppercase tracking-wide mb-1.5">Showing on your site</p>
                             <div className="flex flex-col gap-1.5">
                               {cat.pricingTiers.map((t: any) => {
                                 const isLive = liveKey === t.key;
@@ -413,7 +413,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                       isLive ? 'bg-orange-950 border-orange-900' : 'bg-zinc-800 border-zinc-700'
                                     }`}
                                   >
-                                    <span className="text-xs font-medium text-white">
+                                    <span className="text-xs font-medium text-main">
                                       {t.label} · RWF {Number(t.advertiserPrice ?? t.price).toLocaleString()}
                                     </span>
                                     <div className="flex items-center gap-1 shrink-0">
@@ -421,7 +421,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                         onClick={() => changeDisplayedTier(cat, t.key)}
                                         disabled={isLive}
                                         title={isLive ? `${t.label} is showing on your site` : `Show the ${t.label} slot publicly instead`}
-                                        className={`px-2 py-1 rounded text-[11px] font-semibold text-white transition-all ${
+                                        className={`px-2 py-1 rounded text-[11px] font-semibold text-main transition-all ${
                                           isLive ? 'bg-orange-600 cursor-default' : 'bg-zinc-700 hover:bg-zinc-600'
                                         }`}
                                       >
@@ -430,7 +430,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                       <button
                                         onClick={() => copyTierLink(cat, t.key)}
                                         title={`Copy a direct booking link for the ${t.label} slot`}
-                                        className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-white transition-all ${
+                                        className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-main transition-all ${
                                           justCopied ? 'bg-emerald-700' : 'bg-zinc-700 hover:bg-emerald-700'
                                         }`}
                                       >
@@ -441,7 +441,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                         <button
                                           onClick={() => onSendInvite(cat, t)}
                                           title={`Email someone a link to book the ${t.label} slot`}
-                                          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-white bg-zinc-700 hover:bg-emerald-700 transition-all"
+                                          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-main bg-zinc-700 hover:bg-emerald-700 transition-all"
                                         >
                                           <Mail className="w-3 h-3" />
                                           <span>Invite</span>
@@ -462,7 +462,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                             onClick={() => handleToggleActive(cat)}
                             disabled={activeTogglingId === cat._id}
                             title={isCatActive ? 'Close this ad space: stop showing it on your site (its space on the page stays reserved)' : 'Reopen this ad space so it shows on your site again'}
-                            className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-white disabled:opacity-50 ${
+                            className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-main disabled:opacity-50 ${
                               isCatActive
                                 ? 'bg-zinc-800 hover:bg-red-950 hover:text-red-400 border-zinc-700 hover:border-red-900'
                                 : 'bg-emerald-700 hover:bg-emerald-600 border-emerald-700'
@@ -475,19 +475,19 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                         <button
                           onClick={() => toggleConnect(cat._id)}
                           title="Show the code snippet that places this ad space on your site"
-                          className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-white ${
+                          className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-main ${
                             isConnected
                               ? 'bg-orange-700 border-orange-700 hover:bg-orange-600'
                               : 'bg-orange-600 border-orange-600 hover:bg-orange-500'
                           }`}
                         >
-                          <Link2 className="w-3 h-3 text-white" />
+                          <Link2 className="w-3 h-3 text-main" />
                           <span>{isConnected ? 'Hide code' : 'Connect it to your website'}</span>
                         </button>
                         <button
                           onClick={() => startDuplicate(cat)}
                           title="Duplicate this ad space for another page, gives that page its own independently-sold ads instead of mirroring this one's"
-                          className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-blue-950 text-white hover:text-blue-400 transition-all border border-zinc-700 hover:border-blue-900 shrink-0"
+                          className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-blue-950 text-main hover:text-blue-400 transition-all border border-zinc-700 hover:border-blue-900 shrink-0"
                         >
                           <Files className="w-3 h-3" />
                           <span>Duplicate</span>
@@ -501,7 +501,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                               title={liveUrl
                                 ? 'Open your live site with this space\'s actual position circled in orange, and (for page-flow types) where it should sit circled in blue'
                                 : 'No confirmed page yet for this space — visit your site once with the ad script installed, then try again'}
-                              className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-white hover:text-orange-400 transition-all border border-zinc-700 hover:border-orange-900 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 disabled:hover:text-white"
+                              className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-main hover:text-orange-400 transition-all border border-zinc-700 hover:border-orange-900 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 disabled:hover:text-main"
                             >
                               <Eye className="w-3 h-3" />
                               <span>Check placement</span>
@@ -514,7 +514,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                             setInstallGuide({ categoryId: cat._id, scriptSrc: rawSrc, label });
                           }}
                           title="Step-by-step guide for pasting the script and this space's div, for Next.js, plain HTML, WordPress, React, and Wix/Squarespace"
-                          className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-white hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
+                          className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-main hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
                         >
                           <BookOpen className="w-3 h-3" />
                           <span>Installation guide</span>
@@ -523,7 +523,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           <button
                             onClick={() => onCustomize(cat._id)}
                             title={cat.customization ? 'Edit this ad space\'s custom styling' : 'Customize how this ad space looks'}
-                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-purple-950 text-white hover:text-purple-400 transition-all border border-zinc-700 hover:border-purple-900 shrink-0"
+                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-purple-950 text-main hover:text-purple-400 transition-all border border-zinc-700 hover:border-purple-900 shrink-0"
                           >
                             <Palette className="w-3 h-3" />
                             <span>{cat.customization ? 'Edit Customization' : 'Customize'}</span>
@@ -538,7 +538,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           <button
                             onClick={() => onSendInvite(cat)}
                             title="Email someone a link to advertise on this space"
-                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-white hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
+                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-main hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
                           >
                             <Mail className="w-3 h-3" />
                             <span>Invite</span>
@@ -548,7 +548,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           <button
                             onClick={() => onDeleteCategory(cat)}
                             title="Delete ad space"
-                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-red-950 text-white hover:text-red-400 transition-all border border-zinc-700 hover:border-red-900 shrink-0"
+                            className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-red-950 text-main hover:text-red-400 transition-all border border-zinc-700 hover:border-red-900 shrink-0"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Delete</span>
@@ -563,7 +563,7 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                 autoFocus
                                 value={duplicatePagePath}
                                 onChange={(e) => setDuplicatePagePath(e.target.value)}
-                                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-blue-600"
+                                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-muted outline-none focus:border-blue-600"
                               >
                                 <option value="" disabled>Which page is this copy for?</option>
                                 <option value="__all__">All Pages</option>
@@ -578,12 +578,12 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                                 onChange={(e) => setDuplicateLabel(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') submitDuplicate(cat); if (e.key === 'Escape') setDuplicatingId(null); }}
                                 placeholder='Which page is this copy for? e.g. "Home page"'
-                                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-blue-600"
+                                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-muted outline-none placeholder:text-muted focus:border-blue-600"
                               />
                             )}
                             {duplicateError && <p className="text-xs text-red-600 mt-1">{duplicateError}</p>}
                             {!duplicateError && (
-                              <p className="text-xs text-zinc-600 mt-1">
+                              <p className="text-xs text-muted mt-1">
                                 Creates a separate ad space with its own tag and its own inventory; advertisers who buy
                                 this one won't automatically show up on {cat.categoryName || cat.spaceType} too.
                               </p>
@@ -592,13 +592,13 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           <button
                             onClick={() => submitDuplicate(cat)}
                             disabled={duplicateSubmitting}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 shrink-0"
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-main disabled:opacity-50 shrink-0"
                           >
                             {duplicateSubmitting ? 'Creating…' : 'Create'}
                           </button>
                           <button
                             onClick={() => setDuplicatingId(null)}
-                            className="px-2 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-300 shrink-0"
+                            className="px-2 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-muted shrink-0"
                           >
                             Cancel
                           </button>
@@ -614,18 +614,18 @@ export const MasterIntegration = ({ website, categories = [], onAddSpace, onDele
                           first, code second. */}
                       {isConnected && (
                         <div className="px-4 pb-4 flex flex-col gap-2 border-t border-zinc-200 pt-3">
-                          <p className="text-xs text-zinc-600 leading-relaxed">
+                          <p className="text-xs text-muted leading-relaxed">
                             {st !== 'floating' && (positionsSelf
                               ? <>Positions itself automatically (popup overlay), the div's
                                   spot in your markup doesn't matter, only which page it's on. </>
                               : <>Renders right where you paste it, drop this div exactly where you want the ad box to sit in
                                   your page's layout. </>)} {cat.targetPath
-                              ? <>Set to the <strong className="text-zinc-900">{cat.targetPath}</strong> page; the dropdown above
+                              ? <>Set to the <strong className="text-muted">{cat.targetPath}</strong> page; the dropdown above
                                   is set to that page, and the ad won't show (and you'll get notified) if this div ends up
                                   somewhere else.</>
-                              : <>Set to <strong className="text-zinc-900">All Pages</strong>{positionsSelf ? ': paste it once in your root layout so it\'s on every page, same as the main script above.' : ': paste it on every page you want this ad to appear on.'}</>}
+                              : <>Set to <strong className="text-muted">All Pages</strong>{positionsSelf ? ': paste it once in your root layout so it\'s on every page, same as the main script above.' : ': paste it on every page you want this ad to appear on.'}</>}
                             {' '}Pasting the <em>same</em> div on two different pages shows the same currently-sold ad on
-                            both; for a second page's own, separately-sold ad, use <strong className="text-zinc-900">Duplicate</strong> instead.
+                            both; for a second page's own, separately-sold ad, use <strong className="text-muted">Duplicate</strong> instead.
                           </p>
                           <CodeBlock code={buildPlaceholderDiv(cat._id)} />
                         </div>
@@ -738,7 +738,7 @@ export default CodeDisplay;
 //   return (
 //     <button
 //       onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-//       className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-[#fff] transition-all border border-zinc-700 shrink-0"
+//       className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-muted hover:text-on-inverse transition-all border border-zinc-700 shrink-0"
 //     >
 //       {copied
 //         ? <><Check className="w-3 h-3 text-green-400" /><span className="text-green-400">Copied</span></>
@@ -761,8 +761,8 @@ export default CodeDisplay;
 //     <div className="p-3 overflow-x-auto">
 //       {code.split('\n').map((line: any, i: any) => (
 //         <div key={i} className="flex min-w-max">
-//           <span className="text-zinc-700 select-none w-6 text-right pr-2 shrink-0 text-xs font-mono">{i + 1}</span>
-//           <span className="pl-2 text-xs font-mono whitespace-pre text-zinc-300">{line}</span>
+//           <span className="text-muted select-none w-6 text-right pr-2 shrink-0 text-xs font-mono">{i + 1}</span>
+//           <span className="pl-2 text-xs font-mono whitespace-pre text-muted">{line}</span>
 //         </div>
 //       ))}
 //     </div>
@@ -887,16 +887,16 @@ export default CodeDisplay;
 //       >
 //         <div className="flex items-center gap-3">
 //           <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-//             <Code className="w-4 h-4 text-zinc-400" />
+//             <Code className="w-4 h-4 text-muted" />
 //           </div>
 //           <div className="text-left">
-//             <p className="text-sm font-semibold text-zinc-100">Integration Codes</p>
-//             <p className="text-xs text-zinc-500">
+//             <p className="text-sm font-semibold text-muted">Integration Codes</p>
+//             <p className="text-xs text-muted">
 //               {categories.length} space{categories.length !== 1 ? 's' : ''} configured
 //             </p>
 //           </div>
 //         </div>
-//         <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
+//         <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
 //       </button>
 
 //       {open && (
@@ -905,11 +905,11 @@ export default CodeDisplay;
 //           {/* Main script */}
 //           <div className="p-5 space-y-2">
 //             <CodeBlock code={mainCode} />
-//             <p className="text-xs text-zinc-500 leading-relaxed">
-//               A tag, not code, paste it once in your site's root HTML (e.g. <code className="text-zinc-400">public/index.html</code>'s
-//               <code className="text-zinc-400"> &lt;head&gt;</code>) or your framework's root layout/head
-//               (<code className="text-zinc-400">app/layout.tsx</code>, <code className="text-zinc-400">App.vue</code>,
-//               <code className="text-zinc-400"> index.html</code> for Angular), same tag either way, no hooks or lifecycle code needed.
+//             <p className="text-xs text-muted leading-relaxed">
+//               A tag, not code, paste it once in your site's root HTML (e.g. <code className="text-muted">public/index.html</code>'s
+//               <code className="text-muted"> &lt;head&gt;</code>) or your framework's root layout/head
+//               (<code className="text-muted">app/layout.tsx</code>, <code className="text-muted">App.vue</code>,
+//               <code className="text-muted"> index.html</code> for Angular), same tag either way, no hooks or lifecycle code needed.
 //             </p>
 //           </div>
 
@@ -917,11 +917,11 @@ export default CodeDisplay;
 //           {categories.length === 0 ? (
 //             <div className="border-t border-zinc-700 px-5 py-8 flex flex-col items-center justify-center text-center gap-3">
 //               <div className="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-//                 <Plus className="w-5 h-5 text-zinc-500" />
+//                 <Plus className="w-5 h-5 text-muted" />
 //               </div>
 //               <div>
-//                 <p className="text-sm font-medium text-zinc-300 mb-1">No ad spaces yet</p>
-//                 <p className="text-xs text-zinc-600">Add your first ad space to start serving ads on your site.</p>
+//                 <p className="text-sm font-medium text-muted mb-1">No ad spaces yet</p>
+//                 <p className="text-xs text-muted">Add your first ad space to start serving ads on your site.</p>
 //               </div>
 //               <button
 //                 onClick={onAddSpace}
@@ -935,12 +935,12 @@ export default CodeDisplay;
 //               {/* Spaces list with delete buttons */}
 //               <div className="border-t border-zinc-700">
 //                 <div className="px-5 py-3 flex items-center justify-between border-b border-zinc-700">
-//                   <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
+//                   <p className="text-xs font-semibold text-muted uppercase tracking-wide">
 //                     {categories.length} Ad Space{categories.length !== 1 ? 's' : ''}
 //                   </p>
 //                   <button
 //                     onClick={onAddSpace}
-//                     className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:border-zinc-500 transition-all"
+//                     className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-zinc-700 text-muted hover:bg-zinc-800 hover:border-zinc-500 transition-all"
 //                   >
 //                     <Plus className="w-3 h-3" /> Add Space
 //                   </button>
@@ -972,9 +972,9 @@ export default CodeDisplay;
 
 //                       {/* Meta: index, space type, page targeting */}
 //                       <div className="px-4 pt-3 flex items-center gap-2 flex-wrap">
-//                         <span className="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
+//                         <span className="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 text-main flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
 //                         <span
-//                           className="text-xs text-white bg-zinc-800 px-1.5 py-0.5 rounded capitalize"
+//                           className="text-xs text-main bg-zinc-800 px-1.5 py-0.5 rounded capitalize"
 //                           title="What you originally chose when creating this ad space"
 //                         >
 //                           {cat.originalSpaceType || cat.spaceType}
@@ -1006,12 +1006,12 @@ export default CodeDisplay;
 //                             <option value={cat.targetPath}>{cat.targetPath}</option>
 //                           )}
 //                         </select>
-//                         <span className="text-xs text-zinc-600">{cat.userCount} user{cat.userCount !== 1 ? 's' : ''}</span>
+//                         <span className="text-xs text-muted">{cat.userCount} user{cat.userCount !== 1 ? 's' : ''}</span>
 //                         {onSetLanguage && (
 //                           <button
 //                             onClick={() => onSetLanguage(cat)}
 //                             title="Set the language this ad space's copy (e.g. 'Ad Space Available') is shown in"
-//                             className="flex items-center gap-1.5 pl-1.5 pr-2 py-0.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-white hover:text-orange-400 border border-zinc-700 hover:border-orange-900 transition-all"
+//                             className="flex items-center gap-1.5 pl-1.5 pr-2 py-0.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-main hover:text-orange-400 border border-zinc-700 hover:border-orange-900 transition-all"
 //                           >
 //                             <img src={getLanguageFlagUrl(cat.defaultLanguage)} alt="" className="w-4 h-3 object-cover rounded-[2px] shrink-0" />
 //                             {getLanguageLabel(cat.defaultLanguage)}
@@ -1039,7 +1039,7 @@ export default CodeDisplay;
 //                           : (cat.displayedTierKey ?? [...cat.pricingTiers].sort((a: any, b: any) => a.price - b.price)[0]?.key);
 //                         return (
 //                           <div className="px-4 pt-3">
-//                             <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide mb-1.5">Showing on your site</p>
+//                             <p className="text-[10px] font-bold text-muted uppercase tracking-wide mb-1.5">Showing on your site</p>
 //                             <div className="flex flex-col gap-1.5">
 //                               {cat.pricingTiers.map((t: any) => {
 //                                 const isLive = liveKey === t.key;
@@ -1051,7 +1051,7 @@ export default CodeDisplay;
 //                                       isLive ? 'bg-orange-950 border-orange-900' : 'bg-zinc-800 border-zinc-700'
 //                                     }`}
 //                                   >
-//                                     <span className="text-xs font-medium text-white">
+//                                     <span className="text-xs font-medium text-main">
 //                                       {t.label} · RWF {Number(t.advertiserPrice ?? t.price).toLocaleString()}
 //                                     </span>
 //                                     <div className="flex items-center gap-1 shrink-0">
@@ -1059,7 +1059,7 @@ export default CodeDisplay;
 //                                         onClick={() => changeDisplayedTier(cat, t.key)}
 //                                         disabled={isLive}
 //                                         title={isLive ? `${t.label} is showing on your site` : `Show the ${t.label} slot publicly instead`}
-//                                         className={`px-2 py-1 rounded text-[11px] font-semibold text-white transition-all ${
+//                                         className={`px-2 py-1 rounded text-[11px] font-semibold text-main transition-all ${
 //                                           isLive ? 'bg-orange-600 cursor-default' : 'bg-zinc-700 hover:bg-zinc-600'
 //                                         }`}
 //                                       >
@@ -1068,7 +1068,7 @@ export default CodeDisplay;
 //                                       <button
 //                                         onClick={() => copyTierLink(cat, t.key)}
 //                                         title={`Copy a direct booking link for the ${t.label} slot`}
-//                                         className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-white transition-all ${
+//                                         className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-main transition-all ${
 //                                           justCopied ? 'bg-emerald-700' : 'bg-zinc-700 hover:bg-emerald-700'
 //                                         }`}
 //                                       >
@@ -1079,7 +1079,7 @@ export default CodeDisplay;
 //                                         <button
 //                                           onClick={() => onSendInvite(cat, t)}
 //                                           title={`Email someone a link to book the ${t.label} slot`}
-//                                           className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-white bg-zinc-700 hover:bg-emerald-700 transition-all"
+//                                           className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold text-main bg-zinc-700 hover:bg-emerald-700 transition-all"
 //                                         >
 //                                           <Mail className="w-3 h-3" />
 //                                           <span>Invite</span>
@@ -1098,19 +1098,19 @@ export default CodeDisplay;
 //                         <button
 //                           onClick={() => toggleConnect(cat._id)}
 //                           title="Show the code snippet that places this ad space on your site"
-//                           className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-white ${
+//                           className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-all border shrink-0 text-main ${
 //                             isConnected
 //                               ? 'bg-orange-700 border-orange-700 hover:bg-orange-600'
 //                               : 'bg-orange-600 border-orange-600 hover:bg-orange-500'
 //                           }`}
 //                         >
-//                           <Link2 className="w-3 h-3 text-white" />
+//                           <Link2 className="w-3 h-3 text-main" />
 //                           <span>{isConnected ? 'Hide code' : 'Connect it to your website'}</span>
 //                         </button>
 //                         <button
 //                           onClick={() => startDuplicate(cat)}
 //                           title="Duplicate this ad space for another page, gives that page its own independently-sold ads instead of mirroring this one's"
-//                           className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-blue-950 text-white hover:text-blue-400 transition-all border border-zinc-700 hover:border-blue-900 shrink-0"
+//                           className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-blue-950 text-main hover:text-blue-400 transition-all border border-zinc-700 hover:border-blue-900 shrink-0"
 //                         >
 //                           <Files className="w-3 h-3" />
 //                           <span>Duplicate</span>
@@ -1124,7 +1124,7 @@ export default CodeDisplay;
 //                               title={liveUrl
 //                                 ? 'Open your live site with this space\'s actual position circled in orange, and (for page-flow types) where it should sit circled in blue'
 //                                 : 'No confirmed page yet for this space — visit your site once with the ad script installed, then try again'}
-//                               className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-white hover:text-orange-400 transition-all border border-zinc-700 hover:border-orange-900 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 disabled:hover:text-white"
+//                               className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-orange-950 text-main hover:text-orange-400 transition-all border border-zinc-700 hover:border-orange-900 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 disabled:hover:text-main"
 //                             >
 //                               <Eye className="w-3 h-3" />
 //                               <span>Check live placement</span>
@@ -1137,7 +1137,7 @@ export default CodeDisplay;
 //                             setInstallGuide({ categoryId: cat._id, scriptSrc: rawSrc, label });
 //                           }}
 //                           title="Step-by-step guide for pasting the script and this space's div, for Next.js, plain HTML, WordPress, React, and Wix/Squarespace"
-//                           className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-white hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
+//                           className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-main hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
 //                         >
 //                           <BookOpen className="w-3 h-3" />
 //                           <span>Installation guide</span>
@@ -1146,7 +1146,7 @@ export default CodeDisplay;
 //                           <button
 //                             onClick={() => onCustomize(cat._id)}
 //                             title={cat.customization ? 'Edit this ad space\'s custom styling' : 'Customize how this ad space looks'}
-//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-purple-950 text-white hover:text-purple-400 transition-all border border-zinc-700 hover:border-purple-900 shrink-0"
+//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-purple-950 text-main hover:text-purple-400 transition-all border border-zinc-700 hover:border-purple-900 shrink-0"
 //                           >
 //                             <Palette className="w-3 h-3" />
 //                             <span>{cat.customization ? 'Edit Customization' : 'Customize'}</span>
@@ -1161,7 +1161,7 @@ export default CodeDisplay;
 //                           <button
 //                             onClick={() => onSendInvite(cat)}
 //                             title="Email someone a link to advertise on this space"
-//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-white hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
+//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-emerald-950 text-main hover:text-emerald-400 transition-all border border-zinc-700 hover:border-emerald-900 shrink-0"
 //                           >
 //                             <Mail className="w-3 h-3" />
 //                             <span>Invite</span>
@@ -1171,7 +1171,7 @@ export default CodeDisplay;
 //                           <button
 //                             onClick={() => onDeleteCategory(cat)}
 //                             title="Delete ad space"
-//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-red-950 text-white hover:text-red-400 transition-all border border-zinc-700 hover:border-red-900 shrink-0"
+//                             className="flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-red-950 text-main hover:text-red-400 transition-all border border-zinc-700 hover:border-red-900 shrink-0"
 //                           >
 //                             <Trash2 className="w-3 h-3" />
 //                             <span>Delete</span>
@@ -1186,7 +1186,7 @@ export default CodeDisplay;
 //                                 autoFocus
 //                                 value={duplicatePagePath}
 //                                 onChange={(e) => setDuplicatePagePath(e.target.value)}
-//                                 className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-blue-600"
+//                                 className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-muted outline-none focus:border-blue-600"
 //                               >
 //                                 <option value="" disabled>Which page is this copy for?</option>
 //                                 <option value="__all__">All Pages</option>
@@ -1201,12 +1201,12 @@ export default CodeDisplay;
 //                                 onChange={(e) => setDuplicateLabel(e.target.value)}
 //                                 onKeyDown={(e) => { if (e.key === 'Enter') submitDuplicate(cat); if (e.key === 'Escape') setDuplicatingId(null); }}
 //                                 placeholder='Which page is this copy for? e.g. "Home page"'
-//                                 className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-blue-600"
+//                                 className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-muted outline-none placeholder:text-muted focus:border-blue-600"
 //                               />
 //                             )}
 //                             {duplicateError && <p className="text-xs text-red-600 mt-1">{duplicateError}</p>}
 //                             {!duplicateError && (
-//                               <p className="text-xs text-zinc-600 mt-1">
+//                               <p className="text-xs text-muted mt-1">
 //                                 Creates a separate ad space with its own tag and its own inventory; advertisers who buy
 //                                 this one won't automatically show up on {cat.categoryName || cat.spaceType} too.
 //                               </p>
@@ -1215,13 +1215,13 @@ export default CodeDisplay;
 //                           <button
 //                             onClick={() => submitDuplicate(cat)}
 //                             disabled={duplicateSubmitting}
-//                             className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 shrink-0"
+//                             className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-main disabled:opacity-50 shrink-0"
 //                           >
 //                             {duplicateSubmitting ? 'Creating…' : 'Create'}
 //                           </button>
 //                           <button
 //                             onClick={() => setDuplicatingId(null)}
-//                             className="px-2 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-300 shrink-0"
+//                             className="px-2 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-muted shrink-0"
 //                           >
 //                             Cancel
 //                           </button>
@@ -1237,18 +1237,18 @@ export default CodeDisplay;
 //                           first, code second. */}
 //                       {isConnected && (
 //                         <div className="px-4 pb-4 flex flex-col gap-2 border-t border-zinc-200 pt-3">
-//                           <p className="text-xs text-zinc-600 leading-relaxed">
+//                           <p className="text-xs text-muted leading-relaxed">
 //                             {st !== 'floating' && (positionsSelf
 //                               ? <>Positions itself automatically (popup overlay), the div's
 //                                   spot in your markup doesn't matter, only which page it's on. </>
 //                               : <>Renders right where you paste it, drop this div exactly where you want the ad box to sit in
 //                                   your page's layout. </>)} {cat.targetPath
-//                               ? <>Set to the <strong className="text-zinc-900">{cat.targetPath}</strong> page; the dropdown above
+//                               ? <>Set to the <strong className="text-muted">{cat.targetPath}</strong> page; the dropdown above
 //                                   is set to that page, and the ad won't show (and you'll get notified) if this div ends up
 //                                   somewhere else.</>
-//                               : <>Set to <strong className="text-zinc-900">All Pages</strong>{positionsSelf ? ': paste it once in your root layout so it\'s on every page, same as the main script above.' : ': paste it on every page you want this ad to appear on.'}</>}
+//                               : <>Set to <strong className="text-muted">All Pages</strong>{positionsSelf ? ': paste it once in your root layout so it\'s on every page, same as the main script above.' : ': paste it on every page you want this ad to appear on.'}</>}
 //                             {' '}Pasting the <em>same</em> div on two different pages shows the same currently-sold ad on
-//                             both; for a second page's own, separately-sold ad, use <strong className="text-zinc-900">Duplicate</strong> instead.
+//                             both; for a second page's own, separately-sold ad, use <strong className="text-muted">Duplicate</strong> instead.
 //                           </p>
 //                           <CodeBlock code={buildPlaceholderDiv(cat._id)} />
 //                         </div>

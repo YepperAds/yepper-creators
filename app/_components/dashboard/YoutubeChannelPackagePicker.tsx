@@ -22,18 +22,18 @@ interface PackagePricing {
 
 function SqueezebackPreview() {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
+    <div className="relative aspect-video overflow-hidden rounded-lg bg-inverse">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/youtube-ad-preview/creator.png"
         alt="Video preview"
         className="absolute inset-0 h-full w-full object-contain"
       />
-      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-white bg-white shadow-lg">
+      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-border bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/youtube-ad-preview/ad.png" alt="Squeezeback placement preview" className="h-full w-full object-cover" />
       </div>
-      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-white bg-white shadow-lg">
+      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-border bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/youtube-ad-preview/ad.png" alt="" aria-hidden="true" className="h-full w-full object-cover" />
       </div>
@@ -91,28 +91,28 @@ export default function YoutubeChannelPackagePicker({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/55 sm:items-stretch" onMouseDown={(event) => {
+    <div className="fixed inset-0 z-50 flex items-end justify-end bg-inverse sm:items-stretch" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
-      <section className="h-[92dvh] w-full overflow-y-auto rounded-t-lg bg-surface-1 p-5 text-white sm:h-full sm:max-w-[560px] sm:rounded-none sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
+      <section className="h-[92dvh] w-full overflow-y-auto rounded-t-lg bg-surface-1 p-5 text-on-inverse sm:h-full sm:max-w-[560px] sm:rounded-none sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-subtle">YouTube channel</p>
             <h4 className="mt-1 text-xl font-bold">{channel.channelName}</h4>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close channel packages" className="rounded-full px-3 py-1 text-xl text-white/55 hover:bg-white/10 hover:text-white">×</button>
+          <button type="button" onClick={onClose} aria-label="Close channel packages" className="rounded-full px-3 py-1 text-xl text-on-inverse hover:bg-white/10 hover:text-on-inverse">×</button>
         </div>
         {step === 'channel' ? (
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             {channel.avatar && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={channel.avatar} alt={`${channel.channelName} channel`} className="h-20 w-20 rounded-full border border-white/15 object-cover" />
+              <img src={channel.avatar} alt={`${channel.channelName} channel`} className="h-20 w-20 rounded-full border border-border object-cover" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white">{channel.channelName}</p>
-              <p className="mt-1 text-xs text-white/55">{channel.subscribers.toLocaleString('en-US')} subscribers</p>
+              <p className="text-sm font-semibold text-on-inverse">{channel.channelName}</p>
+              <p className="mt-1 text-xs text-on-inverse">{channel.subscribers.toLocaleString('en-US')} subscribers</p>
             </div>
-            <button type="button" onClick={() => setStep('package')} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-white">
+            <button type="button" onClick={() => setStep('package')} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-on-inverse">
               Continue to prices
             </button>
           </div>
@@ -128,7 +128,7 @@ export default function YoutubeChannelPackagePicker({
                     <label
                       key={option.code}
                       className={`block cursor-pointer rounded-lg border p-3 transition-colors ${
-                        packageCode === option.code ? 'border-coral bg-coral/10' : 'border-white/10 hover:border-white/25'
+                        packageCode === option.code ? 'border-coral bg-coral/10' : 'border-border hover:border-border'
                       }`}
                     >
                       <span className="flex min-w-0 items-start gap-2">
@@ -143,9 +143,9 @@ export default function YoutubeChannelPackagePicker({
                           }}
                           className="mt-0.5 shrink-0 accent-[#e8472b]"
                         />
-                        <span className="min-w-0 text-sm font-bold text-white">Squeezeback · {option.name}</span>
+                        <span className="min-w-0 text-sm font-bold text-on-inverse">Squeezeback · {option.name}</span>
                       </span>
-                      <span className="mt-2 block pl-6 text-sm font-semibold text-white tabular-nums">
+                      <span className="mt-2 block pl-6 text-sm font-semibold text-on-inverse tabular-nums">
                         {oneMonthPrice !== undefined ? `${formatRwf(oneMonthPrice)} / month` : 'Loading price…'}
                       </span>
                       <span className="mt-1 block pl-6 text-sm text-subtle">
@@ -174,7 +174,7 @@ export default function YoutubeChannelPackagePicker({
             {pricingError && <p role="alert" className="mt-3 text-xs text-coral-text">{pricingError}</p>}
             {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Request Sent. The Yepper team will follow up.</p>}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onClick={() => setStep('channel')} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white/75 hover:bg-white/5">
+              <button type="button" onClick={() => setStep('channel')} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-on-inverse hover:bg-white/5">
                 Back
               </button>
               <div className="flex items-center gap-3">
@@ -182,7 +182,7 @@ export default function YoutubeChannelPackagePicker({
                   type="button"
                   onClick={submitRequest}
                   disabled={!packageCode || submitting || submitted}
-                  className="rounded-lg bg-coral px-4 py-2 text-sm font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-coral px-4 py-2 text-sm font-bold text-on-inverse transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? (channel.acceptsPayments ? 'Starting checkout…' : 'Sending…') : submitted ? 'Request Sent' : channel.acceptsPayments ? 'Pay for package' : 'Send booking request'}
                 </button>

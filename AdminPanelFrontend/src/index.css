@@ -58,7 +58,18 @@ select:disabled {
 :root {
   --clay-bg:           #F6EAE0;
   --clay-shadow-dark:  rgba(173, 120, 80, 0.32);
-  --clay-shadow-light: rgba(255, 255, 255, 0.95);
+  --clay-shadow-light: var(--admin-shadow-light);
+  --admin-surface: rgb(255, 255, 255);
+  --admin-text-primary: #17171a;
+  --admin-text-secondary: #475569;
+  --admin-text-on-inverse: rgb(255, 255, 255);
+  --admin-text-on-inverse-muted: rgb(255 255 255 / 80%);
+  --admin-border: #cbd5e1;
+  --admin-inverse-surface: #111827;
+  --admin-accent: #b52d19;
+  --admin-error: #b42318;
+  --admin-divider-on-inverse: rgb(255 255 255 / 0.04);
+  --admin-shadow-light: rgb(255 255 255 / 0.95);
 }
 .category-art {
   position: relative;

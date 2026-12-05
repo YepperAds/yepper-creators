@@ -103,7 +103,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
   const form = (
     <form onSubmit={saveSettings} className="space-y-5">
       <div className="max-w-xl">
-        <label htmlFor="whatsapp-phone" className="mb-2 block text-sm font-semibold text-white">
+        <label htmlFor="whatsapp-phone" className="mb-2 block text-sm font-semibold text-on-inverse">
           WhatsApp number
         </label>
         <input
@@ -113,7 +113,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
           value={settings.phoneNumber}
           onChange={(event) => setSettings((current) => ({ ...current, phoneNumber: event.target.value }))}
           placeholder="+1 415 555 2671"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-muted focus:border-coral focus:ring-2 focus:ring-coral/15"
+          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-on-inverse outline-none transition-colors placeholder:text-muted focus:border-coral focus:ring-2 focus:ring-coral/15"
           aria-describedby="whatsapp-phone-help"
         />
         <p id="whatsapp-phone-help" className="mt-2 text-xs leading-5 text-subtle">
@@ -121,7 +121,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
         </p>
       </div>
 
-      <label className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-border bg-background/60 p-4 transition-colors hover:border-white/20">
+      <label className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-border bg-background/60 p-4 transition-colors hover:border-border">
         <input
           type="checkbox"
           checked={settings.enabled}
@@ -129,7 +129,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
           className="mt-0.5 h-4 w-4 shrink-0 accent-[#25D366] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
         />
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-white">Send me weekly campaign reports</span>
+          <span className="block text-sm font-semibold text-on-inverse">Send me weekly campaign reports</span>
           <span className="mt-1 block text-xs leading-5 text-subtle">
             I agree to receive WhatsApp updates about engagement on videos in my paid creator campaigns. I can turn reports off here at any time.
           </span>
@@ -153,7 +153,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
         <button
           type="submit"
           disabled={loading || saving || (mode === 'prompt' && (!settings.phoneNumber.trim() || !settings.enabled))}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-on-inverse transition hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Saving…' : mode === 'prompt' ? 'Save and enable reports' : 'Save preferences'}
         </button>
@@ -162,7 +162,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
             type="button"
             onClick={sendTest}
             disabled={testing || saving || settings.phoneNumber !== savedPhoneNumber}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 py-2.5 text-sm font-medium text-on-inverse transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <PaperAirplaneIcon className="h-4 w-4" />
             {testing ? 'Sending test…' : 'Send test message'}
@@ -179,7 +179,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
 
   if (mode === 'prompt') {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="whatsapp-setup-title">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-inverse p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="whatsapp-setup-title">
         <section className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-2xl">
           <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
             <div className="flex items-start gap-3.5">
@@ -188,19 +188,19 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
               </span>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-subtle">Optional setup</p>
-                <h2 id="whatsapp-setup-title" className="mt-1 text-lg font-bold text-white">Get weekly campaign reports</h2>
+                <h2 id="whatsapp-setup-title" className="mt-1 text-lg font-bold text-on-inverse">Get weekly campaign reports</h2>
                 <p className="mt-1.5 text-sm leading-5 text-subtle">
                   Receive views, likes, comments, and other tracked engagement from videos in your paid campaigns.
                 </p>
               </div>
             </div>
-            <button type="button" onClick={onClose} className="rounded-lg p-2 text-subtle transition-colors hover:bg-surface-3 hover:text-white" aria-label="Close WhatsApp setup">
+            <button type="button" onClick={onClose} className="rounded-lg p-2 text-subtle transition-colors hover:bg-surface-3 hover:text-on-inverse" aria-label="Close WhatsApp setup">
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>
           <div className="p-5 sm:p-6">
             {loading ? <p className="text-sm text-subtle">Loading settings…</p> : form}
-            <button type="button" onClick={onClose} className="mt-4 text-sm font-medium text-subtle transition-colors hover:text-white">
+            <button type="button" onClick={onClose} className="mt-4 text-sm font-medium text-subtle transition-colors hover:text-on-inverse">
               Not now
             </button>
           </div>
@@ -218,7 +218,7 @@ export default function WhatsAppReportsSettings({ mode = 'settings', onClose, on
           </span>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-subtle">Notifications</p>
-            <h2 className="mt-1 text-lg font-bold tracking-tight text-white">Weekly WhatsApp reports</h2>
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-on-inverse">Weekly WhatsApp reports</h2>
             <p className="mt-1.5 max-w-xl text-sm leading-5 text-subtle">
               Get a weekly summary of engagement for creator videos you paid to advertise on.
             </p>

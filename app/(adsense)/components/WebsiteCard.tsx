@@ -22,9 +22,9 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
                 
                 <div className={`absolute top-0 left-0 right-0 ${compact ? 'h-4' : 'h-6'} bg-blue-300 border-b border-border flex items-center px-2`}>
                   <div className="flex space-x-1.5">
-                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-black rounded-full`}></div>
-                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-black rounded-full`}></div>
-                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-black rounded-full`}></div>
+                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-inverse rounded-full`}></div>
+                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-inverse rounded-full`}></div>
+                    <div className={`${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-inverse rounded-full`}></div>
                   </div>
                 </div>
                 
@@ -57,7 +57,7 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
                           zIndex: 4 - index,
                         }}
                       >
-                        <div className={`relative bg-surface-1 rounded-lg overflow-hidden shadow-lg border border-white/20 group-hover:shadow-xl transition-all duration-500`}>
+                        <div className={`relative bg-surface-1 rounded-lg overflow-hidden shadow-lg border border-border group-hover:shadow-xl transition-all duration-500`}>
                           
                           <div className={`${compact ? 'h-1.5' : 'h-2'} bg-gradient-to-r ${gradients[index]} flex items-center px-1`}>
                             <div className={`${compact ? 'w-0.5 h-0.5' : 'w-1 h-1'} bg-surface-1/60 rounded-full`}></div>
@@ -94,7 +94,7 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
               
               <div className={`relative ${compact ? 'mt-2' : 'mt-4'} flex items-center justify-center`}>
                 <div className="bg-surface-1 border-2 border-border px-3 py-1.5">
-                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-white uppercase tracking-wide`}>
+                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-bold text-on-inverse uppercase tracking-wide`}>
                     Click to see your Websites
                   </span>
                 </div>
@@ -104,7 +104,7 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
         </Link>
       ) : (
         <div className={`text-center py-8 border-2 border-border bg-surface-1 ${height} flex flex-col items-center justify-center`}>
-          <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-white mb-1`}>
+          <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-on-inverse mb-1`}>
             {searchQuery ? 'No Websites Found' : 'No Websites Yet'}
           </h3>
           <p className={`${compact ? 'text-xs' : 'text-sm'} text-subtle`}>

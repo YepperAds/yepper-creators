@@ -154,7 +154,7 @@ function WebsiteCreation() {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-main transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -178,7 +178,7 @@ function WebsiteCreation() {
                 value={formState.websiteName}
                 onChange={handleInputChange}
                 required
-                className="border-border focus:ring-0 focus:border-white"
+                className="border-border focus:ring-0 focus:border-border"
               />
               
               {/* Website URL Input */}
@@ -189,7 +189,7 @@ function WebsiteCreation() {
                 value={formState.websiteUrl}
                 onChange={handleInputChange}
                 required
-                className="border-border focus:ring-0 focus:border-white"
+                className="border-border focus:ring-0 focus:border-border"
               />
               
               {/* Logo Upload Area */}
@@ -210,8 +210,8 @@ function WebsiteCreation() {
                     onChange={handleFileChange}
                     className="hidden"
                   />
-                  <Upload className="text-white mb-3" size={32} />
-                  <p className="text-white font-medium mb-1">Click to upload logo</p>
+                  <Upload className="text-main mb-3" size={32} />
+                  <p className="text-main font-medium mb-1">Click to upload logo</p>
                   <p className="text-sm text-subtle">
                     JPEG, PNG, GIF (max 5MB)
                   </p>
@@ -230,7 +230,7 @@ function WebsiteCreation() {
               {uiState.filePreview && (
                 <div className="border border-border bg-surface-1 p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm font-medium text-white">Logo Preview</span>
+                    <span className="text-sm font-medium text-main">Logo Preview</span>
                   </div>
                   <div className="flex justify-center">
                     <img 

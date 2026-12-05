@@ -26,7 +26,7 @@ function BackToFeed({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="mb-4 flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-white bg-surface-2 rounded-full px-3 py-1.5 border border-border transition-colors"
+      className="mb-4 flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-main bg-surface-2 rounded-full px-3 py-1.5 border border-border transition-colors"
     >
       <ArrowLeftIcon className="w-4 h-4" /> Back to feed
     </button>

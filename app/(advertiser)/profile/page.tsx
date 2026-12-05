@@ -232,9 +232,9 @@ export default function ProfilePage() {
                   </div>
                 )}
               </div>
-              <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
-                <CameraIcon className="w-6 h-6 text-white mb-1" />
-                <span className="text-[10px] text-white font-bold uppercase tracking-tighter">Edit</span>
+              <div className="absolute inset-0 bg-inverse rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
+                <CameraIcon className="w-6 h-6 text-on-inverse mb-1" />
+                <span className="text-[10px] text-on-inverse font-bold uppercase tracking-tighter">Edit</span>
               </div>
             </button>
             
@@ -290,7 +290,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-end">
                   <label className="text-[11px] font-bold text-(--color-muted) uppercase tracking-wider">Username</label>
-                  {usernameStatus === 'checking' && <span className="text-[10px] text-zinc-500 animate-pulse">Checking...</span>}
+                  {usernameStatus === 'checking' && <span className="text-[10px] text-muted animate-pulse">Checking...</span>}
                   {usernameStatus === 'available' && <span className="text-[10px] text-emerald-500 font-bold flex items-center gap-1"><CheckCircleIcon className="w-3 h-3"/> Available</span>}
                   {usernameStatus === 'taken' && <span className="text-[10px] text-rose-500 font-bold flex items-center gap-1"><ExclamationCircleIcon className="w-3 h-3"/> Taken</span>}
                 </div>

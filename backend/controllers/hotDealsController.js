@@ -21,7 +21,12 @@ const {
   upsertWallet,
   generateUniqueTransactionRef,
 } = require('../AdOwner/controllers/PaymentController');
-const { TIKTOK_PACKAGES, calculateSocialItemPrice } = require('../creators/utils/socialCampaignPricing');
+const {
+  TIKTOK_PACKAGES,
+  calculateSocialItemPrice,
+  isLegacyCustomQuotePackage,
+  LEGACY_CUSTOM_QUOTE_PACKAGE_CODE,
+} = require('../creators/utils/socialCampaignPricing');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('../creators/controllers/adSpaceController');
 const { createNotification } = require('../creators/utils/notificationUtils');
 const sendEmailNotification = require('./emailService');
@@ -92,17 +97,19 @@ function formatCount(n) {
 // on-site platform tiles show (see HotDealPlatformCard.tsx) — a domain for
 // website items, or a channel name + avatar + audience count for creator items.
 async function resolveItemDisplay(item) {
-  if ((item.itemType === 'youtube' || item.itemType === 'tiktok') && item.creatorId) {
+  const platform = item.itemType === 'custom_quote' ? 'tiktok' : item.itemType;
+  if ((platform === 'youtube' || platform === 'tiktok') && item.creatorId) {
     const creator = await Creator.findById(item.creatorId);
     if (!creator) return null;
     const scRes = await query(
       `SELECT username AS channel_name, followers_count FROM social_connections WHERE creator_id = $1 AND provider = $2 LIMIT 1`,
-      [item.creatorId, item.itemType],
+      [item.creatorId, platform],
     );
     const sc = scRes.rows[0] || {};
     return {
-      type: item.itemType,
-      name: item.itemType === 'tiktok'
+      type: platform,
+      creatorUsername: creator.username || null,
+      name: platform === 'tiktok'
         ? `@${String(sc.channel_name || '').replace(/^@+/, '') || creator.full_name || 'Creator'}`
         : sc.channel_name || creator.full_name || 'Creator',
       avatar: safeImageUrl(creator.avatar),
@@ -260,6 +267,7 @@ function mapDeal(row) {
 }
 
 function mapItem(row) {
+  const quoteOnly = row.item_type === 'custom_quote' || isLegacyCustomQuotePackage(row.package_code);
   return {
     id: row.id,
     itemType: row.item_type,
@@ -267,13 +275,15 @@ function mapItem(row) {
     slotType: row.slot_type,
     durationBand: row.duration_band,
     packageCode: row.package_code,
+    serviceType: row.item_type === 'custom_quote' ? 'brand_visit' : null,
+    isLegacyCustomQuote: row.item_type === 'tiktok' && isLegacyCustomQuotePackage(row.package_code),
     commitmentMonths: row.commitment_months == null ? null : Number(row.commitment_months),
     adType: row.ad_type,
     tier: row.tier,
     websiteId: row.website_id,
     categoryId: row.category_id,
-    systemPrice: parseFloat(row.system_price),
-    dealPrice: parseFloat(row.deal_price),
+    systemPrice: quoteOnly ? null : Number(row.system_price),
+    dealPrice: quoteOnly ? null : Number(row.deal_price),
   };
 }
 
@@ -282,7 +292,7 @@ async function loadDealWithItems(dealId) {
   if (!dealRes.rowCount) return null;
   const itemsRes = await query(`SELECT * FROM hot_deal_items WHERE hot_deal_id = $1 ORDER BY created_at ASC`, [dealId]);
   const items = itemsRes.rows.map(mapItem);
-  return { ...mapDeal(dealRes.rows[0]), items, totalPrice: items.reduce((s, i) => s + i.dealPrice, 0) };
+  return { ...mapDeal(dealRes.rows[0]), items, totalPrice: items.reduce((s, i) => s + (i.dealPrice || 0), 0) };
 }
 
 // ── system-price lookups (single source of truth — never trust the client) ──
@@ -319,6 +329,9 @@ async function resolveWebsiteSystemPrice(categoryId) {
 }
 
 async function resolveTikTokSystemPrice(creatorId, packageCode, commitmentMonths) {
+  if (isLegacyCustomQuotePackage(packageCode)) {
+    throw httpError(400, 'This legacy Brand Visit item is quote-only and has no fixed price');
+  }
   const packageInfo = TIKTOK_PACKAGES.find((item) => item.code === packageCode);
   if (!packageInfo) throw httpError(400, 'Invalid TikTok package');
   if (![1, 3, 6].includes(Number(commitmentMonths))) {
@@ -354,6 +367,14 @@ async function resolveTikTokSystemPrice(creatorId, packageCode, commitmentMonths
 }
 
 async function buildItemRow(item) {
+  if (item.itemType === 'custom_quote') {
+    if (!item.creatorId) throw httpError(400, 'creatorId is required for a custom quote item');
+    return {
+      item_type: 'custom_quote', creator_id: item.creatorId, slot_type: null, duration_band: null,
+      commitment_months: null, package_code: null, ad_type: null, tier: null,
+      website_id: null, category_id: null, system_price: null, deal_price: null,
+    };
+  }
   if (item.itemType === 'youtube') {
     const commitmentMonths = Number(item.commitmentMonths);
     const { systemPrice, tier } = await resolveYoutubeSystemPrice(item.creatorId, commitmentMonths);
@@ -365,6 +386,13 @@ async function buildItemRow(item) {
   }
   if (item.itemType === 'tiktok') {
     if (!item.creatorId || !item.packageCode) throw httpError(400, 'creatorId and packageCode are required for TikTok items');
+    if (isLegacyCustomQuotePackage(item.packageCode)) {
+      return {
+        item_type: 'tiktok', creator_id: item.creatorId, slot_type: null, duration_band: null,
+        commitment_months: null, package_code: LEGACY_CUSTOM_QUOTE_PACKAGE_CODE, ad_type: null, tier: null,
+        website_id: null, category_id: null, system_price: null, deal_price: null,
+      };
+    }
     const commitmentMonths = Number(item.commitmentMonths);
     const { systemPrice, tier } = await resolveTikTokSystemPrice(item.creatorId, item.packageCode, commitmentMonths);
     return {
@@ -382,7 +410,7 @@ async function buildItemRow(item) {
       system_price: systemPrice, deal_price: item.dealPrice != null ? Number(item.dealPrice) : systemPrice,
     };
   }
-  throw httpError(400, 'itemType must be "youtube", "tiktok", or "website"');
+  throw httpError(400, 'itemType must be "youtube", "tiktok", "website", or "custom_quote"');
 }
 
 async function insertItemRows(dealId, rows) {
@@ -495,7 +523,7 @@ exports.adminListDeals = async (req, res) => {
     const data = await Promise.all(dealsRes.rows.map(async (d) => {
       const itemsRes = await query(`SELECT * FROM hot_deal_items WHERE hot_deal_id = $1`, [d.id]);
       const items = itemsRes.rows.map(mapItem);
-      return { ...mapDeal(d), itemCount: items.length, totalPrice: items.reduce((s, i) => s + i.dealPrice, 0) };
+      return { ...mapDeal(d), itemCount: items.length, totalPrice: items.reduce((s, i) => s + (i.dealPrice || 0), 0) };
     }));
     return res.json({ success: true, data });
   } catch (err) {
@@ -639,6 +667,7 @@ exports.getPublicHotDeals = async (req, res) => {
           return {
             ...item,
             creatorName: display.name,
+            creatorUsername: display.creatorUsername,
             creatorAvatar: display.avatar,
             audienceCount: display.subscribers,
           };
@@ -646,7 +675,7 @@ exports.getPublicHotDeals = async (req, res) => {
         if (display?.type === 'website') return { ...item, websiteDomain: display.domain };
         return item;
       }));
-      return { ...mapDeal(d), items, totalPrice: items.reduce((s, i) => s + i.dealPrice, 0) };
+      return { ...mapDeal(d), items, totalPrice: items.reduce((s, i) => s + (i.dealPrice || 0), 0) };
     }));
     return res.json({ success: true, data });
   } catch (err) {
@@ -664,6 +693,9 @@ exports.getPublicHotDeals = async (req, res) => {
 // payment row, created at initiate time, can be UPDATEd to 'successful'
 // instead of colliding with a freshly INSERTed one here).
 async function finalizeHotDealPurchase({ deal, advertiserId, checkoutInfo, walletApplied, tx_ref, walletId }) {
+  if (deal.items.some((item) => item.itemType === 'custom_quote' || item.isLegacyCustomQuote)) {
+    return { ok: false, status: 409, message: 'This deal includes a quote-only service and cannot be purchased as a fixed-price bundle' };
+  }
   const advertiser = await Creator.findById(advertiserId);
   const advertiserEmail = advertiser?.email || '';
   const itemResults = [];
@@ -890,6 +922,9 @@ exports.initiatePurchase = async (req, res) => {
     const deal = await loadDealWithItems(dealId);
     if (!deal) return res.status(404).json({ success: false, message: 'Deal not found' });
     if (deal.status !== 'active' || deal.soldAt) return res.status(409).json({ success: false, message: 'This deal is no longer available' });
+    if (deal.items.some((item) => item.itemType === 'custom_quote' || item.isLegacyCustomQuote)) {
+      return res.status(409).json({ success: false, message: 'This deal includes a quote-only service. Open the creator page to request a quote.' });
+    }
 
     const totalCost = deal.totalPrice;
     const advertiser = await Creator.findById(advertiserId);

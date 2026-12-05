@@ -34,9 +34,9 @@ function OAuthCallbackInner() {
 
 export default function OAuthCallbackPage() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen gap-3 bg-black">
-      <ArrowPathIcon className="w-6 h-6 text-zinc-500 animate-spin" />
-      <p className="text-sm text-zinc-500">Completing connection…</p>
+    <div className="flex flex-col items-center justify-center h-screen gap-3 bg-inverse">
+      <ArrowPathIcon className="w-6 h-6 text-muted animate-spin" />
+      <p className="text-sm text-muted">Completing connection…</p>
       <Suspense>
         <OAuthCallbackInner />
       </Suspense>

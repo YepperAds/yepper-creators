@@ -95,7 +95,7 @@ export default function VideoStudioReview() {
                 border: '1px solid rgba(220, 230, 219, 0.2)',
                 borderRadius: 10,
                 boxSizing: 'border-box',
-                color: '#fff',
+                color: 'var(--yp-text-on-inverse)',
                 display: 'block',
                 font: 'inherit',
                 marginTop: 8,

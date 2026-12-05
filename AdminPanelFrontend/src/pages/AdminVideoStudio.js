@@ -3,14 +3,14 @@ import { adminFetch } from '../utils/adminApi';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
 const panelStyle = {
-  background: '#fff',
+  background: 'var(--admin-surface)',
   border: '1px solid #e8eced',
   borderRadius: 16,
   boxShadow: '0 12px 32px rgba(13, 30, 42, 0.06)',
   padding: 22,
 };
 
-const buttonStyle = (background, color = '#fff') => ({
+const buttonStyle = (background, color = 'var(--admin-text-on-inverse)') => ({
   border: 0,
   borderRadius: 10,
   background,

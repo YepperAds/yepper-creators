@@ -28,6 +28,7 @@ function IncludedItem({
 }) {
   const dark = variant === 'dark';
   const isWebsite = item.itemType === 'website';
+  const isQuoteOnly = item.itemType === 'custom_quote' || item.isLegacyCustomQuote;
   const platformName = isWebsite ? 'Website' : item.itemType === 'youtube' ? 'YouTube' : 'TikTok';
   const name = isWebsite
     ? website?.websiteName ?? item.websiteDomain ?? 'Website placement'
@@ -55,9 +56,11 @@ function IncludedItem({
         />
       )}
       <span className="min-w-0">
-        <span className={`block truncate text-sm font-medium ${dark ? 'text-white' : 'text-[#0E0E0F]'}`}>{name}</span>
+        <span className={`block truncate text-sm font-medium ${dark ? 'text-main' : 'text-[#0E0E0F]'}`}>{name}</span>
         <span className={`block truncate text-xs ${dark ? 'text-subtle' : 'text-[#5A5A60]'}`}>
-          {isWebsite
+          {isQuoteOnly
+            ? item.isLegacyCustomQuote ? 'Custom quote (legacy)' : 'Custom quote (visit)'
+            : isWebsite
             ? website?.websiteLink ? getDomain(website.websiteLink) : platformName
             : `${platformName}${audience ? ` · ${formatCount(audience)} audience` : ''}`}
         </span>
@@ -82,7 +85,7 @@ export default function HotDealPlatformCard({
   const validItems = items.filter((item) =>
     item.itemType === 'website'
       ? (!!item.websiteId && websiteById.has(String(item.websiteId))) || !!item.websiteDomain
-      : (item.creatorId != null && creatorById.has(`${item.itemType}:${item.creatorId}`)) || !!item.creatorName,
+      : (item.creatorId != null && creatorById.has(`${item.itemType === 'custom_quote' ? 'tiktok' : item.itemType}:${item.creatorId}`)) || !!item.creatorName,
   );
 
   if (validItems.length === 0) return null;
@@ -90,7 +93,7 @@ export default function HotDealPlatformCard({
   return (
     <ul className="grid gap-3 sm:grid-cols-2" aria-label="Included placements">
       {validItems.map((item) => {
-        const creator = item.creatorId == null ? undefined : creatorById.get(`${item.itemType}:${item.creatorId}`);
+        const creator = item.creatorId == null ? undefined : creatorById.get(`${item.itemType === 'custom_quote' ? 'tiktok' : item.itemType}:${item.creatorId}`);
         const website = item.websiteId == null ? undefined : websiteById.get(String(item.websiteId));
         return <IncludedItem key={item.id} item={item} creator={creator} website={website} variant={variant} />;
       })}

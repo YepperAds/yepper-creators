@@ -292,7 +292,7 @@ const styles = {
   btnDisabled: {
     background: 'transparent',
     color: '#1e3a2a',
-    border: '1px solid rgba(255,255,255,0.04)',
+    border: '1px solid var(--admin-divider-on-inverse)',
     cursor: 'not-allowed',
   },
   footer: {

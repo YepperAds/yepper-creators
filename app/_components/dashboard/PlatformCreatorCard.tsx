@@ -70,20 +70,20 @@ export default function PlatformCreatorCard({
           <img src={creator.avatar} alt={`${channelName} profile`} className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.02]" />
         ) : (
           <span
-            className="flex h-full w-full items-center justify-center font-(--font-display) text-5xl font-bold text-white"
+            className="flex h-full w-full items-center justify-center font-(--font-display) text-5xl font-bold text-main"
             style={{ backgroundColor: avatarTint(channelName) }}
             aria-hidden="true"
           >
             {channelName.trim().replace(/^@+/, '').charAt(0).toUpperCase() || 'Y'}
           </span>
         )}
-        <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-coral text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-coral text-main opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
           <ArrowUpRightIcon className="h-5 w-5" />
         </span>
       </span>
 
       <span className="flex min-w-0 items-center gap-2 pt-3">
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{identityLabel}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-main">{identityLabel}</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={platformIcon} alt={platformName} className="h-4 w-4 shrink-0 object-contain" />
       </span>
@@ -92,7 +92,7 @@ export default function PlatformCreatorCard({
         {formatCount(creator.totalViews)} {platformName} views
         {performanceSummary ? ` · ${performanceSummary}` : ''}
       </span>
-      <span className="mt-1 tabular-nums text-sm font-medium text-white">
+      <span className="mt-1 tabular-nums text-sm font-medium text-main">
         {monthlyPrice === null ? 'View package pricing' : `From RWF ${monthlyPrice.toLocaleString('en-US')} / month`}
       </span>
     </button>

@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 const STATUS_STYLE = {
   draft:    { bg: '#f1f1f3', color: '#666' },
   active:   { bg: '#dcfce7', color: '#166534' },
-  archived: { bg: '#f1f1f3', color: '#999' },
+  archived: { bg: '#f1f1f3', color: 'var(--admin-text-secondary)' },
 };
 
 export default function AdminHotDeals() {
@@ -50,7 +50,7 @@ export default function AdminHotDeals() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Hot Deals</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>
             Bundle YouTube or TikTok creator packages with website ad spaces into one fixed-price deal.
           </p>
         </div>
@@ -64,20 +64,20 @@ export default function AdminHotDeals() {
         </div>
       )}
 
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
               {['Title', 'Category', 'Items', 'Total Price', 'Status', 'Sold', 'Actions'].map((h) => (
-                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
+                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : deals.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No Hot Deals yet</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No Hot Deals yet</td></tr>
             ) : deals.map((d) => {
               const style = STATUS_STYLE[d.status] || STATUS_STYLE.draft;
               return (
@@ -86,7 +86,7 @@ export default function AdminHotDeals() {
                     <Link to={`/hot-deals/${d.id}`} style={{ color: '#111', textDecoration: 'none' }}>{d.title}</Link>
                   </td>
                   <td style={{ padding: '12px 16px' }}><CategoryChip id={d.businessCategory} size="badge" /></td>
-                  <td style={{ padding: '12px 16px', color: '#888' }}>{d.itemCount}</td>
+                  <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{d.itemCount}</td>
                   <td style={{ padding: '12px 16px', color: '#111', fontWeight: 600 }}>{fmt(d.totalPrice)} RWF</td>
                   <td style={{ padding: '12px 16px' }}>
                     <span style={{ background: style.bg, color: style.color, padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600 }}>{d.status}</span>
@@ -100,7 +100,7 @@ export default function AdminHotDeals() {
                         {d.soldAt ? 'View' : 'Edit'}
                       </Link>
                       {!d.soldAt && d.status === 'active' && (
-                        <button onClick={() => setEmailTarget(d)} style={{ fontSize: 12, color: '#1d4ed8', border: '1px solid #bfdbfe', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
+                        <button onClick={() => setEmailTarget(d)} style={{ fontSize: 12, color: '#1d4ed8', border: '1px solid #bfdbfe', background: 'var(--admin-surface)', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
                           Send Email
                         </button>
                       )}
@@ -114,7 +114,7 @@ export default function AdminHotDeals() {
                               setError(`Could not copy the deal link: ${e.message || 'Clipboard access is unavailable.'}`);
                             }
                           }}
-                          style={{ fontSize: 12, color: '#166534', border: '1px solid #bbf7d0', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}
+                          style={{ fontSize: 12, color: '#166534', border: '1px solid #bbf7d0', background: 'var(--admin-surface)', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}
                         >
                           Copy link
                         </button>
@@ -124,13 +124,13 @@ export default function AdminHotDeals() {
                           href={`https://wa.me/?text=${encodeURIComponent(`${d.title}\n${d.shareUrl}`)}`}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ fontSize: 12, color: '#166534', border: '1px solid #bbf7d0', background: '#fff', padding: '4px 10px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                          style={{ fontSize: 12, color: '#166534', border: '1px solid #bbf7d0', background: 'var(--admin-surface)', padding: '4px 10px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}
                         >
                           WhatsApp
                         </a>
                       )}
                       {!d.soldAt && (
-                        <button onClick={() => remove(d)} style={{ fontSize: 12, color: '#b91c1c', border: '1px solid #fecaca', background: '#fff', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
+                        <button onClick={() => remove(d)} style={{ fontSize: 12, color: '#b91c1c', border: '1px solid #fecaca', background: 'var(--admin-surface)', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
                           Delete
                         </button>
                       )}
@@ -196,7 +196,7 @@ function SendDealEmailModal({ deal, adminHeaders, onClose }) {
         ) : (
           <>
             <h3 style={{ margin: '0 0 4px 0', fontSize: 18, fontWeight: 700 }}>Send "{deal.title}" by email</h3>
-            <p style={{ margin: '0 0 18px 0', color: '#888', fontSize: 13 }}>
+            <p style={{ margin: '0 0 18px 0', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
               The email includes a button that takes the recipient straight to this deal — they log in (or sign up) and land right back here to claim it.
             </p>
 
@@ -224,9 +224,9 @@ function SendDealEmailModal({ deal, adminHeaders, onClose }) {
   );
 }
 
-const btnPrimary = { background: '#111', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'inline-block' };
-const btnSecondary = { background: '#fff', color: '#555', border: '1px solid #e2e8f0', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' };
+const btnPrimary = { background: '#111', color: 'var(--admin-text-on-inverse)', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'inline-block' };
+const btnSecondary = { background: 'var(--admin-surface)', color: '#555', border: '1px solid #e2e8f0', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' };
 const overlay = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 };
-const modalCard = { background: '#fff', borderRadius: 14, padding: 28, width: '100%', maxWidth: 440, boxShadow: '0 10px 40px rgba(0,0,0,0.2)' };
-const label = { display: 'block', fontSize: 12, color: '#888', fontWeight: 600, margin: '14px 0 4px 0' };
+const modalCard = { background: 'var(--admin-surface)', borderRadius: 14, padding: 28, width: '100%', maxWidth: 440, boxShadow: '0 10px 40px rgba(0,0,0,0.2)' };
+const label = { display: 'block', fontSize: 12, color: 'var(--admin-text-secondary)', fontWeight: 600, margin: '14px 0 4px 0' };
 const input = { display: 'block', width: '100%', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 12px', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' };

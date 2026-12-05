@@ -299,8 +299,8 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
   ] as const;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-[#ffffff] shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-inverse p-4" role="dialog" aria-modal="true">
+      <div className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-surface-2 shadow-2xl overflow-hidden flex flex-col">
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-black/10">
           <div>
             <h2 className="text-base font-semibold text-black">
@@ -312,7 +312,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
                 : 'Drag to reposition, drag a corner to zoom, drag an edge to crop tighter or wider on that side. Dimmed areas outside the frame get cropped away.'}
             </p>
           </div>
-          <button onClick={onCancel} className="p-1.5 rounded-full hover:bg-black/5 text-neutral-500">
+          <button onClick={onCancel} className="p-1.5 rounded-full hover:bg-inverse text-neutral-500">
             <X size={18} />
           </button>
         </div>
@@ -365,7 +365,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
                 width: frame.w,
                 height: frame.h,
                 pointerEvents: 'none',
-                boxShadow: `${mode === 'edit' && fits ? '0 0 0 2px #22c55e' : '0 0 0 2px rgba(255,255,255,0.85)'}, 0 0 0 9999px rgba(0,0,0,0.55)`,
+                boxShadow: `${mode === 'edit' && fits ? '0 0 0 2px #22c55e' : '0 0 0 2px color-mix(in srgb, var(--yp-text-on-inverse) 85%, transparent)'}, 0 0 0 9999px rgba(0,0,0,0.55)`,
                 transition: 'box-shadow 0.15s ease',
               }}
             />
@@ -381,7 +381,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
                     left: pos.left,
                     top: pos.top,
                     width: 22, height: 22, borderRadius: 9999,
-                    background: '#fff', border: '3px solid #111',
+                    background: 'var(--yp-surface)', border: '3px solid var(--yp-text-primary)',
                     boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
                     cursor: h.cursor, zIndex: 6,
                   }}
@@ -400,7 +400,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
                     left: pos.left,
                     top: pos.top,
                     width: h.w, height: h.h, borderRadius: 6,
-                    background: '#fff', border: '3px solid #111',
+                    background: 'var(--yp-surface)', border: '3px solid var(--yp-text-primary)',
                     boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
                     cursor: h.cursor, zIndex: 6,
                   }}
@@ -409,7 +409,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
             })}
 
             {mode === 'edit' && fits && (
-              <div className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full bg-green-500 text-[#fff] text-[11px] font-semibold px-2.5 py-1 shadow">
+              <div className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full bg-green-500 text-on-inverse text-[11px] font-semibold px-2.5 py-1 shadow">
                 <Check size={12} /> Fits
               </div>
             )}
@@ -425,14 +425,14 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
             <>
               <button
                 onClick={onChangeImage}
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-neutral-600 hover:bg-black/5 transition-colors"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-neutral-600 hover:bg-inverse transition-colors"
               >
                 Change image
               </button>
               <button
                 onClick={startEditing}
                 disabled={!naturalSize}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[#fff] bg-black hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-on-inverse bg-inverse hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Resize your image
               </button>
@@ -441,7 +441,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
             <>
               <button
                 onClick={onChangeImage}
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-neutral-600 hover:bg-black/5 transition-colors"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-neutral-600 hover:bg-inverse transition-colors"
               >
                 Choose a different image
               </button>
@@ -449,7 +449,7 @@ export default function AdImageFitModal({ file, targetWidth, targetHeight, onCan
                 onClick={handleConfirm}
                 disabled={!box || exporting}
                 className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                  fits ? 'bg-green-600 text-[#fff] hover:bg-green-700' : 'bg-black text-[#fff] hover:bg-neutral-800'
+                  fits ? 'bg-green-600 text-on-inverse hover:bg-green-700' : 'bg-inverse text-on-inverse hover:bg-neutral-800'
                 }`}
               >
                 {exporting ? 'Saving…' : fits ? 'Use this fit' : 'Use anyway'}

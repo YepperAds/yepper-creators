@@ -87,11 +87,14 @@ export async function getPublicCreators(): Promise<PublicCreator[]> {
 
 export interface HotDealItem {
   id: string;
-  itemType: 'youtube' | 'tiktok' | 'website';
+  itemType: 'youtube' | 'tiktok' | 'website' | 'custom_quote';
   creatorId: number | null;
   slotType: string | null;
   durationBand: string | null;
   packageCode: string | null;
+  serviceType?: string | null;
+  creatorUsername?: string | null;
+  isLegacyCustomQuote?: boolean;
   commitmentMonths: number | null;
   adType: string | null;
   websiteId: string | null;
@@ -100,8 +103,8 @@ export interface HotDealItem {
   creatorAvatar?: string | null;
   audienceCount?: number | null;
   websiteDomain?: string | null;
-  systemPrice: number;
-  dealPrice: number;
+  systemPrice: number | null;
+  dealPrice: number | null;
 }
 
 export interface HotDeal {

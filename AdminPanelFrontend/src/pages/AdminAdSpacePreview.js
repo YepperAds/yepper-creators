@@ -32,8 +32,8 @@ const AD_DIMS = {
   'Pause':           { w: 1280, h: 720, shape: 'box' },
 };
 
-const CARD = { background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(31,38,135,0.18)', boxSizing: 'border-box' };
-const CTA  = { display: 'inline-flex', alignItems: 'center', flexShrink: 0, background: '#000', color: '#fff', padding: '9px 20px', borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: 'none' };
+const CARD = { background: 'var(--admin-surface)', borderRadius: 16, boxShadow: '0 8px 32px rgba(31,38,135,0.18)', boxSizing: 'border-box' };
+const CTA  = { display: 'inline-flex', alignItems: 'center', flexShrink: 0, background: '#000', color: 'var(--admin-text-on-inverse)', padding: '9px 20px', borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: 'none' };
 const TXT  = { fontFamily: 'Arial, Helvetica, sans-serif', color: '#111', fontWeight: 400 };
 
 function AdSlot({ type, accent = '#000' }) {
@@ -41,7 +41,7 @@ function AdSlot({ type, accent = '#000' }) {
   const isBanner = dims.shape === 'banner';
   return (
     <div style={{ position: 'relative', width: '100%', maxWidth: dims.w, margin: '0 auto' }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: '#999', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
+      <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--admin-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
         {type} &middot; {dims.w}&times;{dims.h}
       </div>
       <div
@@ -92,7 +92,7 @@ function VideoAdDemo({ accent }) {
                 </div>
               </div>
             </div>
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: '#888' }}>{s.type}: {s.caption}</p>
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>{s.type}: {s.caption}</p>
           </div>
         ))}
       </div>
@@ -106,12 +106,12 @@ const PARA = 'This is placeholder body text standing in for a real article, just
 function ClassicLayout() {
   const accent = '#111';
   return (
-    <div style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ background: 'var(--admin-surface)', border: '1px solid #e5e5e5', borderRadius: 12, overflow: 'hidden' }}>
       <div style={{ padding: '20px 24px 0' }}><AdSlot type="Header" accent={accent} /></div>
 
       <div style={{ padding: '20px 24px', borderTop: '1px solid #eee', borderBottom: '3px double #222', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: 'Georgia, serif', fontSize: 30, fontWeight: 700 }}>The Daily Chronicle</span>
-        <span style={{ fontSize: 12, color: '#888' }}>Classic Layout</span>
+        <span style={{ fontSize: 12, color: 'var(--admin-text-secondary)' }}>Classic Layout</span>
       </div>
 
       <div style={{ padding: '20px 24px' }}><AdSlot type="Above The Fold" accent={accent} /></div>
@@ -133,8 +133,8 @@ function ClassicLayout() {
 
           <p style={{ color: '#333', lineHeight: 1.7, margin: '0 0 16px' }}>{PARA} {PARA}</p>
 
-          <div style={{ margin: '24px 0', padding: '24px', border: '1px dashed #ccc', borderRadius: 12, textAlign: 'center' }}>
-            <p style={{ fontSize: 12, color: '#999', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Modal (appears as a popup over the page)</p>
+          <div style={{ margin: '24px 0', padding: '24px', border: '1px dashed var(--admin-border)', borderRadius: 12, textAlign: 'center' }}>
+            <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Modal (appears as a popup over the page)</p>
             <AdSlot type="Modal" accent={accent} />
           </div>
         </div>
@@ -150,12 +150,12 @@ function ClassicLayout() {
       <div style={{ borderTop: '1px solid #eee', padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <AdSlot type="Pro Footer" accent={accent} />
         <AdSlot type="Footer" accent={accent} />
-        <p style={{ textAlign: 'center', fontSize: 12, color: '#aaa', margin: 0 }}>&copy; The Daily Chronicle &middot; placeholder site footer</p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--admin-text-secondary)', margin: 0 }}>&copy; The Daily Chronicle &middot; placeholder site footer</p>
       </div>
 
       <div style={{ padding: '0 24px 24px', display: 'flex', justifyContent: 'flex-end' }}>
-        <div style={{ padding: 20, border: '1px dashed #ccc', borderRadius: 12, textAlign: 'center' }}>
-          <p style={{ fontSize: 12, color: '#999', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Floating (fixed corner overlay)</p>
+        <div style={{ padding: 20, border: '1px dashed var(--admin-border)', borderRadius: 12, textAlign: 'center' }}>
+          <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Floating (fixed corner overlay)</p>
           <AdSlot type="Floating" accent={accent} />
         </div>
       </div>
@@ -176,17 +176,17 @@ function MagazineLayout() {
   );
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ background: 'var(--admin-surface)', border: '1px solid #e5e5e5', borderRadius: 12, overflow: 'hidden' }}>
       <div style={{ padding: '20px 24px 0' }}><AdSlot type="Header" accent={accent} /></div>
 
       <div style={{ padding: '18px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111' }}>
-        <span style={{ fontFamily: 'Arial, sans-serif', fontWeight: 800, fontSize: 22, color: '#fff', letterSpacing: -0.5 }}>PULSE<span style={{ color: accent }}>.</span></span>
+        <span style={{ fontFamily: 'Arial, sans-serif', fontWeight: 800, fontSize: 22, color: 'var(--admin-text-on-inverse)', letterSpacing: -0.5 }}>PULSE<span style={{ color: accent }}>.</span></span>
         <div style={{ display: 'flex', gap: 16 }}>
           {['World', 'Business', 'Tech', 'Sport'].map((c) => (
-            <span key={c} style={{ color: '#ccc', fontSize: 13, fontFamily: 'Arial, sans-serif' }}>{c}</span>
+            <span key={c} style={{ color: 'var(--admin-text-secondary)', fontSize: 13, fontFamily: 'Arial, sans-serif' }}>{c}</span>
           ))}
         </div>
-        <span style={{ fontSize: 12, color: '#888' }}>Magazine Layout</span>
+        <span style={{ fontSize: 12, color: 'var(--admin-text-secondary)' }}>Magazine Layout</span>
       </div>
 
       <div style={{ padding: '20px 24px' }}><AdSlot type="Above The Fold" accent={accent} /></div>
@@ -213,8 +213,8 @@ function MagazineLayout() {
 
           <div style={{ margin: '24px 0' }}><VideoAdDemo accent={accent} /></div>
 
-          <div style={{ margin: '24px 0', padding: '24px', border: '1px dashed #ccc', borderRadius: 12, textAlign: 'center' }}>
-            <p style={{ fontSize: 12, color: '#999', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Modal (appears as a popup over the page)</p>
+          <div style={{ margin: '24px 0', padding: '24px', border: '1px dashed var(--admin-border)', borderRadius: 12, textAlign: 'center' }}>
+            <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Modal (appears as a popup over the page)</p>
             <AdSlot type="Modal" accent={accent} />
           </div>
         </div>
@@ -230,12 +230,12 @@ function MagazineLayout() {
       <div style={{ borderTop: '1px solid #eee', padding: '24px', display: 'flex', flexDirection: 'column', gap: 16, background: '#fafafa' }}>
         <AdSlot type="Pro Footer" accent={accent} />
         <AdSlot type="Footer" accent={accent} />
-        <p style={{ textAlign: 'center', fontSize: 12, color: '#aaa', margin: 0 }}>&copy; Pulse &middot; placeholder site footer</p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--admin-text-secondary)', margin: 0 }}>&copy; Pulse &middot; placeholder site footer</p>
       </div>
 
       <div style={{ padding: '0 24px 24px', display: 'flex', justifyContent: 'flex-end' }}>
-        <div style={{ padding: 20, border: '1px dashed #ccc', borderRadius: 12, textAlign: 'center' }}>
-          <p style={{ fontSize: 12, color: '#999', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Floating (fixed corner overlay)</p>
+        <div style={{ padding: 20, border: '1px dashed var(--admin-border)', borderRadius: 12, textAlign: 'center' }}>
+          <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Floating (fixed corner overlay)</p>
           <AdSlot type="Floating" accent={accent} />
         </div>
       </div>
@@ -256,7 +256,7 @@ export default function AdminAdSpacePreview() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Ad Space Preview</h2>
-        <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
+        <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>
           Every ad space type, placed where it would sit on a real site, in the same look the live "Advertise Here" widget actually renders. Switch layout to see how the same slots sit in a different site design.
         </p>
       </div>
@@ -269,8 +269,8 @@ export default function AdminAdSpacePreview() {
             style={{
               padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer',
               border: active === l.key ? '1.5px solid #111' : '1.5px solid #e2e8f0',
-              background: active === l.key ? '#111' : '#fff',
-              color: active === l.key ? '#fff' : '#555',
+              background: active === l.key ? 'var(--admin-inverse-surface)' : 'var(--admin-surface)',
+              color: active === l.key ? 'var(--admin-text-on-inverse)' : 'var(--admin-text-primary)',
             }}
           >
             {l.label}

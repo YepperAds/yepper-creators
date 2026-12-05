@@ -183,7 +183,7 @@ const Ads: React.FC = () => {
                 <Container>
                     <div className="h-16 flex items-center justify-between">
                         <Link href="/">
-                            <button className="flex items-center text-subtle hover:text-white transition-colors">
+                            <button className="flex items-center text-subtle hover:text-main transition-colors">
                                 <ArrowLeft size={18} className="mr-2" />
                                 <span className="font-medium">Back</span>
                             </button>
@@ -207,7 +207,7 @@ const Ads: React.FC = () => {
                                 placeholder="Search my campaigns..."
                                 value={searchQuery}
                                 onChange={handleSearch}
-                                className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
+                                className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
                             />
                         </div>
                     </div>
@@ -279,7 +279,7 @@ const Ads: React.FC = () => {
 
                                         <div className="p-6">
                                             <div className="mb-4">
-                                                <h3 className="text-lg font-semibold text-white">
+                                                <h3 className="text-lg font-semibold text-main">
                                                     {ad.businessName}
                                                 </h3>
                                             </div>
@@ -304,7 +304,7 @@ const Ads: React.FC = () => {
                                                             <div className="text-xs text-subtle">
                                                                 Views
                                                             </div>
-                                                            <div className="text-sm font-semibold text-white">
+                                                            <div className="text-sm font-semibold text-main">
                                                                 {formatNumber(ad.views ?? 0)}
                                                             </div>
                                                         </div>
@@ -314,7 +314,7 @@ const Ads: React.FC = () => {
                                                             <div className="text-xs text-subtle">
                                                                 Clicks
                                                             </div>
-                                                            <div className="text-sm font-semibold text-white">
+                                                            <div className="text-sm font-semibold text-main">
                                                                 {formatNumber(ad.clicks ?? 0)}
                                                             </div>
                                                         </div>
@@ -356,7 +356,7 @@ const Ads: React.FC = () => {
                 ) : (
                     <div className="flex items-center justify-center min-h-96">
                         <div className="text-center">
-                            <h2 className="text-2xl font-semibold mb-4 text-white">
+                            <h2 className="text-2xl font-semibold mb-4 text-main">
                                 {searchQuery ? 'No Campaigns Found' : 'No Campaigns Yet'}
                             </h2>
                             <p className="text-subtle mb-6">

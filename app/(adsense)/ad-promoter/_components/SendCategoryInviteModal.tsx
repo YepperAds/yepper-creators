@@ -35,14 +35,14 @@ const SendCategoryInviteModal = ({ category, tier, onClose }: any) => {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="fixed inset-0 backdrop-blur-sm bg-black/30" onClick={onClose}></div>
+            <div className="fixed inset-0 backdrop-blur-sm bg-inverse" onClick={onClose}></div>
 
             <div className="relative w-full max-w-md mx-4">
                 <div className="bg-white rounded-2xl overflow-hidden border border-border shadow-2xl">
                     <div className="p-8 relative z-10">
                         <div className="flex items-center mb-6">
                             <div className="p-2.5 rounded-full bg-emerald-600">
-                                <Mail className="text-white" size={22} />
+                                <Mail className="text-on-inverse" size={22} />
                             </div>
                             <div className="ml-4">
                                 <h2 className="text-xl font-bold text-background">Send Ad Invite</h2>
@@ -60,7 +60,7 @@ const SendCategoryInviteModal = ({ category, tier, onClose }: any) => {
                                         {email} now has a link straight into booking "{spaceLabel}".
                                     </p>
                                 </div>
-                                <button onClick={onClose} className="w-full h-12 rounded-xl bg-black/5 text-background font-medium hover:bg-black/10 transition-colors duration-200">
+                                <button onClick={onClose} className="w-full h-12 rounded-xl bg-inverse text-background font-medium hover:bg-inverse transition-colors duration-200">
                                     Done
                                 </button>
                             </>
@@ -90,14 +90,14 @@ const SendCategoryInviteModal = ({ category, tier, onClose }: any) => {
                                     <button
                                         onClick={onClose}
                                         disabled={sending}
-                                        className="flex-1 h-12 rounded-xl bg-black/5 text-background font-medium hover:bg-black/10 transition-colors duration-200"
+                                        className="flex-1 h-12 rounded-xl bg-inverse text-background font-medium hover:bg-inverse transition-colors duration-200"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={send}
                                         disabled={sending}
-                                        className="flex-1 h-12 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors duration-200 disabled:opacity-60"
+                                        className="flex-1 h-12 rounded-xl bg-emerald-600 text-on-inverse font-medium hover:bg-emerald-700 transition-colors duration-200 disabled:opacity-60"
                                     >
                                         {sending ? 'Sending…' : 'Send Invite'}
                                     </button>

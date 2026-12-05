@@ -14,7 +14,7 @@ export default function Hero() {
       <div className="mx-auto max-w-7xl">
         {/* ── Signature Floating Gradient Banner Card ─────────────────── */}
         <div
-          className="relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.8rem] px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20 text-white shadow-[0_28px_80px_rgba(232,71,43,0.20)] border border-white/25"
+          className="relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.8rem] px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20 text-on-inverse shadow-[0_28px_80px_rgba(232,71,43,0.20)] border border-border"
           style={{
             background: 'linear-gradient(135deg, #E8472B 0%, #D43845 28%, #A83676 60%, #1090C8 100%)',
           }}
@@ -24,7 +24,7 @@ export default function Hero() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.25]"
             style={{
-              backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.5px)',
+              backgroundImage: 'radial-gradient(var(--yp-highlight-35) 1.5px, transparent 1.5px)',
               backgroundSize: '20px 20px',
             }}
           />
@@ -36,27 +36,27 @@ export default function Hero() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-20 -bottom-20 h-80 w-80 rounded-full bg-black/10 blur-3xl"
+            className="pointer-events-none absolute -left-20 -bottom-20 h-80 w-80 rounded-full bg-inverse blur-3xl"
           />
 
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             {/* ── Left Content Block ─────────────────────────────────── */}
             <div className="max-w-xl">
               {/* Pill badge */}
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-white/15 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                 Direct Media Marketplace
               </div>
 
               {/* Bold headline — exactly matching the reference card */}
-              <h1 className="font-(--font-display) text-[2.8rem] font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-[3.8rem] lg:text-[4.5rem]">
+              <h1 className="font-(--font-display) text-[2.8rem] font-bold leading-[1.02] tracking-[-0.035em] text-on-inverse sm:text-[3.8rem] lg:text-[4.5rem]">
                 Real ad space,
                 <br />
                 booked directly.
               </h1>
 
               {/* Subtitle */}
-              <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/90">
+              <p className="mt-5 text-base sm:text-lg leading-relaxed text-on-inverse">
                 Yepper connects website owners, YouTube creators, and TikTok channels with advertisers. No agencies, no middlemen, no guesswork.
               </p>
 
@@ -70,21 +70,21 @@ export default function Hero() {
                 </Link>
                 <Link
                   href="#explore"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-[0.98]"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-white/10 px-7 text-sm font-semibold text-on-inverse backdrop-blur-sm transition hover:bg-white/20 active:scale-[0.98]"
                 >
                   Explore listings
                 </Link>
               </div>
 
               {/* Channel indicators */}
-              <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/20 pt-5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+              <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-on-inverse">
                   Available across
                 </span>
                 {CHANNELS.map((ch) => (
                   <span
                     key={ch.label}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-inverse"
                   >
                     <Image
                       src={ch.icon}

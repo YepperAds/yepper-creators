@@ -139,7 +139,7 @@ const PendingAds = () => {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -181,18 +181,18 @@ const PendingAds = () => {
 
                 {/* Ad Info */}
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-white mb-2">{ad.businessName}</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse mb-2">{ad.businessName}</h3>
                   <p className="text-subtle text-sm">{ad.adDescription}</p>
                 </div>
                 
                 {/* Website Details */}
                 <div className="space-y-4">
-                  <h4 className="text-base font-semibold text-white">Selected Websites:</h4>
+                  <h4 className="text-base font-semibold text-on-inverse">Selected Websites:</h4>
                   {ad.websiteDetails.map((detail: any) => (
                     <div key={detail.website._id} className="border border-border p-4 bg-surface-2">
                       <div className="flex items-center justify-between mb-3">
-                        <h5 className="font-medium text-white">{detail.website.websiteName}</h5>
-                        <span className={`text-xs px-2 py-1 border ${detail.approved ? 'bg-black text-[#fff]' : 'border-border bg-surface-3 text-white'}>
+                        <h5 className="font-medium text-on-inverse">{detail.website.websiteName}</h5>
+                        <span className={`text-xs px-2 py-1 border ${detail.approved ? 'bg-inverse text-on-inverse' : 'border-border bg-surface-3 text-on-inverse'}>
                           }`}>
                             {detail.approved ? 'Approved' : 'Pending'}
                         </span>
@@ -231,8 +231,8 @@ const PendingAds = () => {
         ) : (
           <div className="flex items-center justify-center min-h-96">
             <div className="text-center">
-              <AlertCircle size={64} className="mx-auto mb-6 text-white" />
-              <h2 className="text-2xl font-semibold mb-4 text-white">No Pending Ads</h2>
+              <AlertCircle size={64} className="mx-auto mb-6 text-on-inverse" />
+              <h2 className="text-2xl font-semibold mb-4 text-on-inverse">No Pending Ads</h2>
               <p className="text-subtle mb-6">All advertisements have been reviewed.</p>
               <Button onClick={() => router.push('/')} variant="primary">
                 Return to Dashboard

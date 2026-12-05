@@ -17,7 +17,6 @@ import { getToken } from '@/app/(adsense)/utils/token';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 const TIKTOK_CAMPAIGN_PACKAGES = [
-  { code: 'brand_visit_video', label: 'Brand Visit Video' },
   { code: 'creator_location_video', label: 'Creator-Location Video' },
   { code: 'creator_captured_photo', label: 'Creator-Captured Photo' },
   { code: 'advertiser_image_post', label: 'Advertiser-Provided Image Post' },
@@ -112,7 +111,7 @@ function buildCategories(websites: PublicWebsite[], creators: PublicCreator[]): 
 function CompactWebsiteCard({ website, onClick }: { website: PublicWebsite; onClick: () => void }) {
   const [logoBroken, setLogoBroken] = useState(false);
   return (
-    <button onClick={onClick} className="group w-full min-w-0 rounded-xl border border-white/10 bg-[#171717] p-3 text-left transition hover:border-white/25 hover:bg-[#1b1b1b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+    <button onClick={onClick} className="group w-full min-w-0 rounded-xl border border-border bg-[#171717] p-3 text-left transition hover:border-border hover:bg-[#1b1b1b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
       <span className="mb-3 flex min-w-0 items-center gap-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-slate-500">
           {website.imageUrl && !logoBroken ? (
@@ -121,13 +120,13 @@ function CompactWebsiteCard({ website, onClick }: { website: PublicWebsite; onCl
           ) : <GlobeAltIcon className="h-5 w-5" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{website.websiteName}</span>
-          <span className="mt-0.5 block truncate text-[11px] text-white/50">{website.websiteLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+          <span className="block truncate text-sm font-semibold text-on-inverse">{website.websiteName}</span>
+          <span className="mt-0.5 block truncate text-[11px] text-on-inverse">{website.websiteLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
         </span>
       </span>
       <WebsiteAdPreview website={website} className="mb-3" />
-      <span className="flex items-center justify-between gap-2 text-xs font-semibold text-white/75">
-        <span>Browse ad spaces</span><ArrowRightIcon className="h-4 w-4 text-white/50 transition-transform group-hover:translate-x-0.5" />
+      <span className="flex items-center justify-between gap-2 text-xs font-semibold text-on-inverse">
+        <span>Browse ad spaces</span><ArrowRightIcon className="h-4 w-4 text-on-inverse transition-transform group-hover:translate-x-0.5" />
       </span>
     </button>
   );
@@ -155,7 +154,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
   const [selectedPartnerChannel, setSelectedPartnerChannel] = useState<PublicCreator | null>(null);
   const [bundleYoutubeId, setBundleYoutubeId] = useState('');
   const [bundleTikTokId, setBundleTikTokId] = useState('');
-  const [bundleTikTokPackageCode, setBundleTikTokPackageCode] = useState('brand_visit_video');
+  const [bundleTikTokPackageCode, setBundleTikTokPackageCode] = useState('creator_location_video');
   const [bundleCommitmentMonths, setBundleCommitmentMonths] = useState(1);
   const [bundleQuote, setBundleQuote] = useState<SocialCampaignQuote | null>(null);
   const [bundleQuoteLoading, setBundleQuoteLoading] = useState(false);
@@ -303,11 +302,11 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
       <div>
         <button
           onClick={backFromWebsite}
-          className="mb-4 flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-white bg-surface-1 rounded-full px-3 py-1.5 border border-border transition-colors"
+          className="mb-4 flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-on-inverse bg-surface-1 rounded-full px-3 py-1.5 border border-border transition-colors"
         >
           <ArrowLeftIcon className="w-4 h-4" /> Back
         </button>
-        <h3 className="text-lg font-bold text-white font-(--font-display) mb-1">{activeWebsite.websiteName}</h3>
+        <h3 className="text-lg font-bold text-on-inverse font-(--font-display) mb-1">{activeWebsite.websiteName}</h3>
         <p className="text-sm text-subtle mb-5">
           {activeWebsite.isProspect && !activeWebsite.acceptsPayments ? 'Select the ad space(s) you\'re interested in.' : 'Choose the ad space you want to book.'}
         </p>
@@ -354,11 +353,11 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
                       </div>
                       <div className="flex items-center justify-between gap-3 p-4">
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-white">{space.categoryName}</p>
+                          <p className="text-sm font-bold text-on-inverse">{space.categoryName}</p>
                           {description && <p className="text-xs text-muted mt-0.5">{description}</p>}
                         </div>
                         <div className={`shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${selected ? 'bg-coral border-coral' : 'border-border group-hover:border-coral/60'}`}>
-                          {selected && <CheckIcon className="w-4 h-4 text-white" />}
+                          {selected && <CheckIcon className="w-4 h-4 text-on-inverse" />}
                         </div>
                       </div>
                     </label>
@@ -369,7 +368,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
               <button
                 onClick={submitInterest}
                 disabled={selectedSpaceIds.length === 0 || submittingInterest}
-                className="w-full py-3 rounded-xl bg-coral text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full py-3 rounded-xl bg-coral text-sm font-bold text-on-inverse disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {submittingInterest ? 'Submitting…' : 'Request selected ad space(s)'}
               </button>
@@ -408,14 +407,14 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
                           <div className="w-full h-full flex items-center justify-center text-muted text-xs">No preview</div>
                         )}
                         {full && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                            <p className="text-xs font-bold text-white uppercase tracking-wide">Fully booked</p>
+                          <div className="absolute inset-0 flex items-center justify-center bg-inverse">
+                            <p className="text-xs font-bold text-on-inverse uppercase tracking-wide">Fully booked</p>
                           </div>
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-3 p-4">
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-white">{space.categoryName} — {tier.label}</p>
+                          <p className="text-sm font-bold text-on-inverse">{space.categoryName} — {tier.label}</p>
                           <p className="text-xs text-muted mt-0.5">{tierDescription(tier)}</p>
                         </div>
                         <p className="text-sm font-bold text-coral-text shrink-0">RWF {tier.advertiserPrice ?? tier.price}</p>
@@ -441,13 +440,13 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
                       <div className="w-full h-full flex items-center justify-center text-muted text-xs">No preview</div>
                     )}
                     {space.isFullyBooked && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                        <p className="text-xs font-bold text-white uppercase tracking-wide">Fully booked</p>
+                      <div className="absolute inset-0 flex items-center justify-center bg-inverse">
+                        <p className="text-xs font-bold text-on-inverse uppercase tracking-wide">Fully booked</p>
                       </div>
                     )}
                   </div>
                   <div className="p-4">
-                    <p className="text-sm font-bold text-white">{space.categoryName}</p>
+                    <p className="text-sm font-bold text-on-inverse">{space.categoryName}</p>
                     {description && <p className="text-xs text-muted mt-0.5">{description}</p>}
                   </div>
                 </button>
@@ -477,7 +476,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
     <div className="mx-auto w-full max-w-[1440px] space-y-7 pb-8">
       <button
         onClick={onBackToFeed}
-        className="flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-white bg-surface-1 rounded-full px-3 py-1.5 border border-border transition-colors"
+        className="flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-on-inverse bg-surface-1 rounded-full px-3 py-1.5 border border-border transition-colors"
       >
         <ArrowLeftIcon className="w-4 h-4" /> Back
       </button>
@@ -489,71 +488,71 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         creators={creators.length > 0 ? creators : MOCK_CREATORS}
       />
 
-      <header className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#191919] to-[#111] p-5 sm:p-7">
+      <header className="rounded-2xl border border-border bg-gradient-to-br from-[#191919] to-[#111] p-5 sm:p-7">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-coral-text">Advertise on Yepper</p>
-          <h3 className="mt-2 text-2xl font-bold tracking-tight text-white font-(--font-display) sm:text-3xl">Choose where your ad appears</h3>
-          <p className="mt-2 text-sm leading-6 text-white/60">Reach audiences on registered websites and creator channels. Select a placement to see its available options.</p>
+          <h3 className="mt-2 text-2xl font-bold tracking-tight text-on-inverse font-(--font-display) sm:text-3xl">Choose where your ad appears</h3>
+          <p className="mt-2 text-sm leading-6 text-on-inverse">Reach audiences on registered websites and creator channels. Select a placement to see its available options.</p>
         </div>
         <div className="mt-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter advertising platforms">
           {platformFilters.map((filter) => (
             <button key={filter.id} type="button" role="tab" aria-selected={platformFilter === filter.id} onClick={() => setPlatformFilter(filter.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${platformFilter === filter.id ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-white/65 hover:border-white/25 hover:text-white'}`}>
-              {filter.label}<span className={`ml-2 text-xs ${platformFilter === filter.id ? 'text-black/55' : 'text-white/40'}`}>{filter.count}</span>
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${platformFilter === filter.id ? 'border-border bg-white text-black' : 'border-border bg-white/[0.04] text-on-inverse hover:border-border hover:text-on-inverse'}`}>
+              {filter.label}<span className={`ml-2 text-xs ${platformFilter === filter.id ? 'text-black/55' : 'text-on-inverse'}`}>{filter.count}</span>
             </button>
           ))}
         </div>
       </header>
 
       {campaignYoutubeCreators.length > 0 && campaignTikTokCreators.length > 0 && (
-        <section className="border-y border-white/10 py-5" aria-label="YouTube and TikTok campaign estimate">
+        <section className="border-y border-border py-5" aria-label="YouTube and TikTok campaign estimate">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h4 className="text-base font-bold text-white">YouTube + TikTok bundle estimate</h4>
-              <p className="mt-1 text-xs text-white/55">Cross-platform discount applies only when both accounts belong to the same creator. Separate production costs are excluded.</p>
+              <h4 className="text-base font-bold text-on-inverse">YouTube + TikTok bundle estimate</h4>
+              <p className="mt-1 text-xs text-on-inverse">Cross-platform discount applies only when both accounts belong to the same creator. Separate production costs are excluded.</p>
             </div>
             {bundleQuote?.bundled && <span className="text-xs font-bold text-emerald-300">{Math.round(bundleQuote.bundleDiscountRate * 100)}% bundle discount applied</span>}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-xs font-semibold text-white/75">
+            <label className="text-xs font-semibold text-on-inverse">
               YouTube channel
-              <select value={selectedBundleYoutube ? String(selectedBundleYoutube.id) : ''} onChange={(event) => { setBundleYoutubeId(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#161616] px-3 py-2.5 text-sm text-white">
+              <select value={selectedBundleYoutube ? String(selectedBundleYoutube.id) : ''} onChange={(event) => { setBundleYoutubeId(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-border bg-[#161616] px-3 py-2.5 text-sm text-on-inverse">
                 {campaignYoutubeCreators.map((creator) => <option key={creator.id} value={creator.id}>{creator.channelName || creator.username} · {(creator.subscribers ?? 0).toLocaleString()} subs</option>)}
               </select>
             </label>
-            <label className="text-xs font-semibold text-white/75">
+            <label className="text-xs font-semibold text-on-inverse">
               TikTok creator
-              <select value={selectedBundleTikTok ? String(selectedBundleTikTok.id) : ''} onChange={(event) => { setBundleTikTokId(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#161616] px-3 py-2.5 text-sm text-white">
+              <select value={selectedBundleTikTok ? String(selectedBundleTikTok.id) : ''} onChange={(event) => { setBundleTikTokId(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-border bg-[#161616] px-3 py-2.5 text-sm text-on-inverse">
                 {campaignTikTokCreators.map((creator) => <option key={creator.id} value={creator.id}>{creator.channelName || creator.username} · {(creator.followers ?? 0).toLocaleString()} followers</option>)}
               </select>
             </label>
-            <label className="text-xs font-semibold text-white/75">
+            <label className="text-xs font-semibold text-on-inverse">
               TikTok package
-              <select value={selectedBundlePackageCode ?? ''} onChange={(event) => { setBundleTikTokPackageCode(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#161616] px-3 py-2.5 text-sm text-white">
+              <select value={selectedBundlePackageCode ?? ''} onChange={(event) => { setBundleTikTokPackageCode(event.target.value); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-border bg-[#161616] px-3 py-2.5 text-sm text-on-inverse">
                 {availableBundlePackages.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
               </select>
             </label>
-            <label className="text-xs font-semibold text-white/75">
+            <label className="text-xs font-semibold text-on-inverse">
               Commitment
-              <select value={bundleCommitmentMonths} onChange={(event) => { setBundleCommitmentMonths(Number(event.target.value)); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#161616] px-3 py-2.5 text-sm text-white">
+              <select value={bundleCommitmentMonths} onChange={(event) => { setBundleCommitmentMonths(Number(event.target.value)); setBundleQuote(null); }} className="mt-1.5 w-full rounded-lg border border-border bg-[#161616] px-3 py-2.5 text-sm text-on-inverse">
                 <option value={1}>1 month</option>
                 <option value={3}>3 months</option>
                 <option value={6}>6 months</option>
               </select>
-              <span className="mt-1 block text-[11px] font-normal text-white/50">Commitment discounts apply only when you commit and pay upfront.</span>
+              <span className="mt-1 block text-[11px] font-normal text-on-inverse">Commitment discounts apply only when you commit and pay upfront.</span>
             </label>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] text-white/45">Estimate only. These platform bookings are completed separately.</p>
+            <p className="text-[11px] text-on-inverse">Estimate only. These platform bookings are completed separately.</p>
             <div className="flex items-center gap-3">
               {bundleQuote && (
                 <div className="text-right">
                   {bundleQuote.crossPlatformDiscount > 0 && (
-                    <p className="text-xs font-medium text-white/65">
+                    <p className="text-xs font-medium text-on-inverse">
                       Cross-platform discount ({Math.round(bundleQuote.bundleDiscountRate * 100)}%): −RWF {bundleQuote.crossPlatformDiscount.toLocaleString()}
                     </p>
                   )}
-                  <p className="text-sm font-bold text-white">Combined total: RWF {bundleQuote.total.toLocaleString()}</p>
+                  <p className="text-sm font-bold text-on-inverse">Combined total: RWF {bundleQuote.total.toLocaleString()}</p>
                 </div>
               )}
               <button type="button" onClick={calculateBundleQuote} disabled={bundleQuoteLoading || !availableBundlePackages.length} className="rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-black disabled:opacity-50">
@@ -569,8 +568,8 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         {showWebsites && websiteList.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between gap-3">
-              <div><h4 className="text-base font-bold text-white">Registered websites</h4><p className="mt-1 text-xs text-white/50">Choose a site to browse its ad placements.</p></div>
-              <span className="text-xs text-white/40">{websiteList.length} {websiteList.length === 1 ? 'site' : 'sites'}</span>
+              <div><h4 className="text-base font-bold text-on-inverse">Registered websites</h4><p className="mt-1 text-xs text-on-inverse">Choose a site to browse its ad placements.</p></div>
+              <span className="text-xs text-on-inverse">{websiteList.length} {websiteList.length === 1 ? 'site' : 'sites'}</span>
             </div>
             <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {websiteList.map((w) => <CompactWebsiteCard key={w.id} website={w} onClick={() => openWebsite(w)} />)}
@@ -581,8 +580,8 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         {showYoutube && websiteCreators.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between gap-3">
-              <div><h4 className="text-base font-bold text-white">YouTube channels</h4><p className="mt-1 text-xs text-white/50">Select channels to choose an advertising package, or browse ad options for connected creators.</p></div>
-              <span className="text-xs text-white/40">{websiteCreators.length} {websiteCreators.length === 1 ? 'channel' : 'channels'}</span>
+              <div><h4 className="text-base font-bold text-on-inverse">YouTube channels</h4><p className="mt-1 text-xs text-on-inverse">Select channels to choose an advertising package, or browse ad options for connected creators.</p></div>
+              <span className="text-xs text-on-inverse">{websiteCreators.length} {websiteCreators.length === 1 ? 'channel' : 'channels'}</span>
             </div>
             <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {websiteCreators.map((creator) => {
@@ -603,8 +602,8 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         {showTiktok && tiktokCreators.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between gap-3">
-              <div><h4 className="text-base font-bold text-white">TikTok creators</h4><p className="mt-1 text-xs text-white/50">Connect with audiences through short-form video.</p></div>
-              <span className="text-xs text-white/40">{tiktokCreators.length} {tiktokCreators.length === 1 ? 'creator' : 'creators'}</span>
+              <div><h4 className="text-base font-bold text-on-inverse">TikTok creators</h4><p className="mt-1 text-xs text-on-inverse">Connect with audiences through short-form video.</p></div>
+              <span className="text-xs text-on-inverse">{tiktokCreators.length} {tiktokCreators.length === 1 ? 'creator' : 'creators'}</span>
             </div>
             <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {tiktokCreators.map((creator) => <PlatformCreatorCard key={`tiktok-${creator.id}`} creator={creator} onClick={() => setCollaborateWith(creator)} className="w-full min-w-0" />)}
@@ -613,9 +612,9 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         )}
 
         {((platformFilter === 'websites' && websiteList.length === 0) || (platformFilter === 'youtube' && websiteCreators.length === 0) || (platformFilter === 'tiktok' && tiktokCreators.length === 0) || (platformFilter === 'all' && websiteList.length + creatorList.length === 0)) && (
-          <div className="rounded-2xl border border-dashed border-white/15 px-5 py-12 text-center">
-            <p className="font-semibold text-white">No placements available yet</p>
-            <p className="mt-1 text-sm text-white/50">Check back soon as more websites and creator channels join Yepper.</p>
+          <div className="rounded-2xl border border-dashed border-border px-5 py-12 text-center">
+            <p className="font-semibold text-on-inverse">No placements available yet</p>
+            <p className="mt-1 text-sm text-on-inverse">Check back soon as more websites and creator channels join Yepper.</p>
           </div>
         )}
       </div>

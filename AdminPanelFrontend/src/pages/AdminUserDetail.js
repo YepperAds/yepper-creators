@@ -31,7 +31,7 @@ export default function AdminUserDetail() {
 
   useEffect(() => { load(); }, [userId]);
 
-  if (loading) return <div style={{ color: '#888', padding: 40 }}>Loading…</div>;
+  if (loading) return <div style={{ color: 'var(--admin-text-secondary)', padding: 40 }}>Loading…</div>;
   if (!data)   return <div style={{ color: '#e53e3e', padding: 40 }}>Failed to load user.</div>;
 
   const { user, websites, grants } = data;
@@ -40,13 +40,13 @@ export default function AdminUserDetail() {
     <div>
       {/* Breadcrumb */}
       <div style={{ marginBottom: 20, fontSize: 13 }}>
-        <Link to="/users" style={{ color: '#888', textDecoration: 'none' }}>← Users</Link>
+        <Link to="/users" style={{ color: 'var(--admin-text-secondary)', textDecoration: 'none' }}>← Users</Link>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>{user.name}</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>{user.email} · Joined {new Date(user.createdAt).toLocaleDateString()}</p>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{user.email} · Joined {new Date(user.createdAt).toLocaleDateString()}</p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button
@@ -56,7 +56,7 @@ export default function AdminUserDetail() {
           </button>
           <button
             onClick={() => setGrantTarget({ user })}
-            style={{ background: '#111', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>
+            style={{ background: '#111', color: 'var(--admin-text-on-inverse)', border: 'none', padding: '10px 22px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>
             🎁 Grant Traffic/Views
           </button>
         </div>
@@ -73,12 +73,12 @@ export default function AdminUserDetail() {
         {/* Websites */}
         <Section title={`Websites (${websites.length})`}>
           {websites.length === 0
-            ? <p style={{ color: '#aaa', margin: 0, fontSize: 13 }}>No websites yet.</p>
+            ? <p style={{ color: 'var(--admin-text-secondary)', margin: 0, fontSize: 13 }}>No websites yet.</p>
             : websites.map(w => (
               <div key={w._id} style={{ marginBottom: 12, paddingBottom: 12, borderBottom: '1px solid #f5f5f5' }}>
                 <div style={{ fontWeight: 500, fontSize: 14 }}>{w.websiteName}</div>
-                <div style={{ color: '#888', fontSize: 12 }}>{w.websiteLink}</div>
-                <div style={{ marginTop: 4, display: 'flex', gap: 10, fontSize: 12, color: '#aaa' }}>
+                <div style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>{w.websiteLink}</div>
+                <div style={{ marginTop: 4, display: 'flex', gap: 10, fontSize: 12, color: 'var(--admin-text-secondary)' }}>
                   <span>Traffic: <strong style={{ color: '#555' }}>{(w.monthlyTraffic || 0).toLocaleString()}/mo</strong></span>
                   <span>Tier: <strong style={{ color: '#555', textTransform: 'capitalize' }}>{w.trafficTier}</strong></span>
                 </div>
@@ -91,13 +91,13 @@ export default function AdminUserDetail() {
       {/* Grants history */}
       <Section title={`Grant History (${grants.length})`}>
         {grants.length === 0
-          ? <p style={{ color: '#aaa', margin: 0, fontSize: 13 }}>No grants have been created for this user.</p>
+          ? <p style={{ color: 'var(--admin-text-secondary)', margin: 0, fontSize: 13 }}>No grants have been created for this user.</p>
           : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid #f0f0f0' }}>
                   {['Website','Status','Traffic Set','Views Set','Granted by','Created','Expires'].map(h => (
-                    <th key={h} style={{ textAlign: 'left', padding: '6px 0', color: '#aaa', fontWeight: 500 }}>{h}</th>
+                    <th key={h} style={{ textAlign: 'left', padding: '6px 0', color: 'var(--admin-text-secondary)', fontWeight: 500 }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -106,15 +106,15 @@ export default function AdminUserDetail() {
                   const sc = STATUS_COLORS[g.status] || STATUS_COLORS.expired;
                   return (
                     <tr key={g._id} style={{ borderBottom: '1px solid #fafafa' }}>
-                      <td style={{ padding: '10px 0' }}>{g.websiteId?.websiteName || <em style={{ color: '#ccc' }}>Any</em>}</td>
+                      <td style={{ padding: '10px 0' }}>{g.websiteId?.websiteName || <em style={{ color: 'var(--admin-text-secondary)' }}>Any</em>}</td>
                       <td style={{ padding: '10px 0' }}>
                         <span style={{ background: sc.bg, color: sc.color, padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600, textTransform: 'capitalize' }}>{g.status}</span>
                       </td>
                       <td style={{ padding: '10px 0', color: '#666' }}>{g.grantedTraffic?.toLocaleString() || '—'}</td>
                       <td style={{ padding: '10px 0', color: '#666' }}>{g.grantedViews?.toLocaleString() || '—'}</td>
-                      <td style={{ padding: '10px 0', color: '#888' }}>{g.grantedBy}</td>
-                      <td style={{ padding: '10px 0', color: '#aaa' }}>{new Date(g.createdAt).toLocaleDateString()}</td>
-                      <td style={{ padding: '10px 0', color: '#aaa' }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
+                      <td style={{ padding: '10px 0', color: 'var(--admin-text-secondary)' }}>{g.grantedBy}</td>
+                      <td style={{ padding: '10px 0', color: 'var(--admin-text-secondary)' }}>{new Date(g.createdAt).toLocaleDateString()}</td>
+                      <td style={{ padding: '10px 0', color: 'var(--admin-text-secondary)' }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
                     </tr>
                   );
                 })}
@@ -137,7 +137,7 @@ export default function AdminUserDetail() {
 }
 
 const Section = ({ title, children }) => (
-  <div style={{ background: '#fff', borderRadius: 12, padding: '22px 24px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', marginBottom: 20 }}>
+  <div style={{ background: 'var(--admin-surface)', borderRadius: 12, padding: '22px 24px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', marginBottom: 20 }}>
     <h3 style={{ margin: '0 0 16px 0', fontSize: 15, fontWeight: 600, color: '#111' }}>{title}</h3>
     {children}
   </div>
@@ -145,7 +145,7 @@ const Section = ({ title, children }) => (
 
 const Row = ({ label, value, color }) => (
   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid #f7f7f7', fontSize: 13 }}>
-    <span style={{ color: '#888' }}>{label}</span>
+    <span style={{ color: 'var(--admin-text-secondary)' }}>{label}</span>
     <span style={{ color: color || '#333', fontWeight: 500 }}>{value ?? '—'}</span>
   </div>
 );

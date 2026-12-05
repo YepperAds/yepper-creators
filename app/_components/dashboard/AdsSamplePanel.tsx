@@ -26,7 +26,7 @@ export default function AdsSamplePanel() {
         {SAMPLE_ADS.map((ad, i) => (
           <div
             key={i}
-            className="select-none cursor-default rounded-2xl border border-white/5 bg-surface-3 overflow-hidden shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset]"
+            className="select-none cursor-default rounded-2xl border border-border bg-surface-3 overflow-hidden shadow-[0_1px_0_0_var(--yp-highlight-04)_inset]"
           >
             <div className="relative aspect-[4/3] w-full">
               <Image
@@ -38,10 +38,10 @@ export default function AdsSamplePanel() {
                 draggable={false}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-white">
+              <span className="absolute top-2.5 left-2.5 rounded-full bg-inverse backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-on-inverse">
                 Ad
               </span>
-              <span className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-full bg-(--color-coral) px-2.5 py-1 text-[10px] font-semibold text-white">
+              <span className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-full bg-(--color-coral) px-2.5 py-1 text-[10px] font-semibold text-on-inverse">
                 Booked
               </span>
             </div>
@@ -49,7 +49,7 @@ export default function AdsSamplePanel() {
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-(--color-coral)/15 text-xs font-bold text-(--color-coral-text)">
                 {ad.business.charAt(0)}
               </span>
-              <span className="min-w-0 truncate text-sm font-medium text-white">{ad.business}</span>
+              <span className="min-w-0 truncate text-sm font-medium text-on-inverse">{ad.business}</span>
             </div>
           </div>
         ))}

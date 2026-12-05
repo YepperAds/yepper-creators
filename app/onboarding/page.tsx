@@ -28,7 +28,7 @@ function UsernameIndicator({ status, reason }: { status: UsernameStatus; reason:
   if (status === 'idle') return null;
   if (status === 'checking') {
     return (
-      <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+      <span className="flex items-center gap-1.5 text-xs text-muted">
         <span className="w-3 h-3 border border-zinc-500 border-t-white rounded-full animate-spin inline-block" />
         Checking…
       </span>
@@ -160,14 +160,14 @@ export default function OnboardingPage() {
   // ── Loading ──────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-black">
+      <div className="h-screen w-full flex items-center justify-center bg-inverse">
         <div className="w-6 h-6 border-2 border-zinc-700 border-t-white rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="h-screen overflow-hidden flex bg-black">
+    <div className="h-screen overflow-hidden flex bg-inverse">
 
       {/* LEFT: form panel */}
       <div className="relative flex flex-col w-full lg:w-[65%] h-screen overflow-y-auto">
@@ -188,8 +188,8 @@ export default function OnboardingPage() {
                   <CheckCircleIcon className="h-7 w-7 text-emerald-400" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold text-white">Welcome, @{username}!</h2>
-                  <p className="mt-1.5 text-sm text-zinc-400">Taking you to your dashboard…</p>
+                  <h2 className="text-xl font-semibold text-on-inverse">Welcome, @{username}!</h2>
+                  <p className="mt-1.5 text-sm text-muted">Taking you to your dashboard…</p>
                 </div>
                 <div className="w-5 h-5 border-2 border-zinc-700 border-t-white rounded-full animate-spin mt-1" />
               </div>
@@ -206,15 +206,15 @@ export default function OnboardingPage() {
                       className="w-10 h-10 rounded-full border border-zinc-700 object-cover"
                     />
                     <div>
-                      <p className="text-sm font-medium text-white leading-tight">{user.fullname}</p>
-                      <p className="text-xs text-zinc-500 leading-tight">{user.email}</p>
+                      <p className="text-sm font-medium text-on-inverse leading-tight">{user.fullname}</p>
+                      <p className="text-xs text-muted leading-tight">{user.email}</p>
                     </div>
                   </div>
                 )}
 
                 <div className="mb-7">
-                  <h1 className="text-2xl font-bold text-white">Set up your profile</h1>
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <h1 className="text-2xl font-bold text-on-inverse">Set up your profile</h1>
+                  <p className="mt-2 text-sm text-muted">
                     Just two quick things and you&apos;re in.
                   </p>
                 </div>
@@ -223,11 +223,11 @@ export default function OnboardingPage() {
 
                   {/* ── Username ──────────────────────────────────────────── */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
+                    <label className="text-xs font-semibold text-muted uppercase tracking-wide">
                       Username <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-sm select-none">@</span>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm select-none">@</span>
                       <input
                         ref={usernameRef}
                         type="text"
@@ -238,7 +238,7 @@ export default function OnboardingPage() {
                         autoComplete="off"
                         autoCapitalize="none"
                         spellCheck={false}
-                        className={`w-full rounded-lg border bg-zinc-900 pl-8 pr-4 py-3 text-sm text-white placeholder:text-zinc-600
+                        className={`w-full rounded-lg border bg-zinc-900 pl-8 pr-4 py-3 text-sm text-on-inverse placeholder:text-muted
                           outline-none focus:ring-2 focus:ring-white/5 transition-all
                           ${usernameStatus === 'available'
                             ? 'border-emerald-500/50 focus:border-emerald-500/70'
@@ -253,7 +253,7 @@ export default function OnboardingPage() {
 
                   {/* ── What best describes you ─────────────────────────── */}
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
+                    <label className="text-xs font-semibold text-muted uppercase tracking-wide">
                       What best describes you? <span className="text-rose-500">*</span>
                     </label>
                     <div className="grid grid-cols-3 gap-2">
@@ -267,8 +267,8 @@ export default function OnboardingPage() {
                             className={`relative flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3
                               text-center transition-all duration-150 cursor-pointer
                               ${selected
-                                ? 'border-white bg-white/10 text-white'
-                                : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 hover:bg-zinc-800/60'
+                                ? 'border-border bg-white/10 text-on-inverse'
+                                : 'border-zinc-800 bg-zinc-900 text-muted hover:border-zinc-600 hover:text-muted hover:bg-zinc-800/60'
                               }`}
                           >
                             <span className="text-xl leading-none">{type.emoji}</span>

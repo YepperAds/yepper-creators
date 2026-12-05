@@ -89,6 +89,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     if (bookingPlatform) setSelectedPlatform(bookingPlatform);
     const requestedQuotePlatform = creator.platforms.find((account) => account.platform === params.get('quotePlatform'));
     if (requestedQuotePlatform) setQuotePlatform(requestedQuotePlatform);
+    const requestedService = params.get('quoteServiceType');
+    if (requestedService && SERVICE_OPTIONS.some(([value]) => value === requestedService)) setServiceType(requestedService);
   }, [creator.platforms, creator.slug]);
 
   const loginFor = useCallback((platform?: string, quote = false) => {
@@ -224,7 +226,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
             {creator.bio && <p className="mt-3 max-w-2xl text-sm leading-6 text-(--color-muted)">{creator.bio}</p>}
           </div>
           {activeProfilePlatform && (
-                <button type="button" onClick={() => openPackages(activeProfilePlatform)} className="rounded-lg bg-coral px-5 py-3 text-sm font-bold text-white hover:bg-coral-dark">
+                <button type="button" onClick={() => openPackages(activeProfilePlatform)} className="rounded-lg bg-coral px-5 py-3 text-sm font-bold text-main hover:bg-coral-dark">
                   {activeProfilePlatform.platform === 'instagram' || !creator.acceptsPayments
                     ? 'Request a custom quote'
                     : authenticated ? 'Explore packages' : 'Log in to book'}
@@ -334,7 +336,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               {message && <p role="status" className="text-sm text-(--color-muted) sm:col-span-2">{message}</p>}
               <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
                 <p className="text-xs text-(--color-muted)">Your request will be linked to the {campaignSource} campaign source.</p>
-                <button type="submit" disabled={submitting || !location.trim() || !preferredDates.trim() || !brief.trim() || (!!latitude !== !!longitude)} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                <button type="submit" disabled={submitting || !location.trim() || !preferredDates.trim() || !brief.trim() || (!!latitude !== !!longitude)} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-main disabled:opacity-50">
                   {submitting ? 'Sending request…' : authenticated ? 'Send quote request' : 'Log in to request quote'}
                 </button>
               </div>

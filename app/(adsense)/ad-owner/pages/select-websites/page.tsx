@@ -204,7 +204,7 @@ function WebsiteSelection() {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -229,7 +229,7 @@ function WebsiteSelection() {
               placeholder="Search websites..."
               value={searchTerm}
               onChange={(e: any) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
+              className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-on-inverse placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
             />
           </div>
         </div>
@@ -237,7 +237,7 @@ function WebsiteSelection() {
         {filteredWebsites.length === 0 ? (
           <div className="flex items-center justify-center min-h-96">
             <div className="text-center">
-              <h2 className="text-2xl font-semibold mb-4 text-white">No websites available</h2>
+              <h2 className="text-2xl font-semibold mb-4 text-on-inverse">No websites available</h2>
               <p className="text-subtle">Please check back later</p>
             </div>
           </div>
@@ -266,17 +266,17 @@ function WebsiteSelection() {
                         }}
                       />
                     ) : (
-                      <Globe size={40} className="mr-3 text-white" />
+                      <Globe size={40} className="mr-3 text-on-inverse" />
                     )}
                     <div>
-                      <h3 className="text-lg font-semibold text-white">{website.websiteName}</h3>
+                      <h3 className="text-lg font-semibold text-on-inverse">{website.websiteName}</h3>
                       <p className="text-sm text-subtle break-all">{website.websiteLink}</p>
                     </div>
                   </div>
                   
                   <div className={`w-6 h-6 border flex items-center justify-center ${
                     selectedWebsites.includes(website._id) 
-                      ? 'border-border bg-black text-[#fff]' 
+                      ? 'border-border bg-inverse text-on-inverse' 
                       : 'border-border'
                   }`}>
                     {selectedWebsites.includes(website._id) && <Check size={14} />}
@@ -284,7 +284,7 @@ function WebsiteSelection() {
                 </div>
                 
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="default" className="text-xs px-2 py-1 bg-black text-[#fff]">
+                  <Badge variant="default" className="text-xs px-2 py-1 bg-inverse text-on-inverse">
                     {formatCategoryForDisplay(website.businessCategories)}
                   </Badge>
                   

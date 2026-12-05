@@ -194,7 +194,7 @@ export default function HomeExplore({
       <AnimatePresence>
         {accountChooserOpen && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-inverse p-4"
             initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.15 }}
             onMouseDown={(event) => { if (event.target === event.currentTarget) setAccountChooserOpen(false); }}
@@ -262,7 +262,7 @@ function AccountPlatformButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 items-center gap-4 rounded-lg border border-border bg-surface-3 px-4 py-3 text-left transition-colors hover:border-white/25 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      className="flex min-h-16 items-center gap-4 rounded-lg border border-border bg-surface-3 px-4 py-3 text-left transition-colors hover:border-border hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-main">
         {image ? (
@@ -320,9 +320,9 @@ function ShelfHeading({ title, onShowAll }: { title: string; onShowAll: () => vo
 //       disabled={!onClick}
 //       className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
 //         active
-//           ? 'bg-surface-3 text-white'
+//           ? 'bg-surface-3 text-on-inverse'
 //           : onClick
-//           ? 'text-white opacity-70 hover:opacity-100 hover:bg-surface-2'
+//           ? 'text-on-inverse opacity-70 hover:opacity-100 hover:bg-surface-2'
 //           : 'text-muted cursor-default'
 //       }`}
 //     >

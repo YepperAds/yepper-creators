@@ -127,7 +127,7 @@ function AddYourOwnPrice({
           ] : null)}
           className="w-4 h-4 accent-coral"
         />
-        <span className="text-sm font-medium text-white">Add the price you want</span>
+        <span className="text-sm font-medium text-on-inverse">Add the price you want</span>
       </label>
       <p className="text-xs text-muted">
         Exactly 3 rotation slots. You set your own price for one — the other two are fixed to Elite and to whatever
@@ -137,7 +137,7 @@ function AddYourOwnPrice({
       {enabled && (
         <div className="space-y-2 pt-3 border-t border-border">
           <div className="flex items-center gap-2">
-            <span className="w-20 text-xs font-semibold text-white shrink-0">Your price</span>
+            <span className="w-20 text-xs font-semibold text-on-inverse shrink-0">Your price</span>
             <div className="flex-1 flex items-center gap-1.5">
               <span className="text-xs text-muted shrink-0">RWF</span>
               <input
@@ -146,19 +146,19 @@ function AddYourOwnPrice({
                 value={customPrice || ''}
                 placeholder="e.g. 900000"
                 onChange={(e) => setCustomPrice(Number(e.target.value) || 0)}
-                className="w-full px-2 py-1.5 rounded-lg border border-border bg-surface-1 text-sm text-white outline-none focus:border-white/40"
+                className="w-full px-2 py-1.5 rounded-lg border border-border bg-surface-1 text-sm text-on-inverse outline-none focus:border-border"
               />
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-20 text-xs font-semibold text-white shrink-0">Elite</span>
+            <span className="w-20 text-xs font-semibold text-on-inverse shrink-0">Elite</span>
             <div className="flex-1 flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-border bg-surface-2 text-sm text-muted">
               RWF {elitePrice.toLocaleString()}
               <span className="text-[10px] uppercase tracking-wide ml-auto">Fixed</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-20 text-xs font-semibold text-white shrink-0">{getTierLabel(currentTierKey)}</span>
+            <span className="w-20 text-xs font-semibold text-on-inverse shrink-0">{getTierLabel(currentTierKey)}</span>
             <div className="flex-1 flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-border bg-surface-2 text-sm text-muted">
               RWF {currentPrice.toLocaleString()}
               <span className="text-[10px] uppercase tracking-wide ml-auto">Fixed — your site's current tier</span>
@@ -440,23 +440,23 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
     const details = categoryDetails[activeCategory];
 
     return (
-      <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div className="fixed inset-0 bg-inverse flex items-center justify-center p-4 z-50">
         <div className="bg-surface-1 border border-border rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-y-auto">
 
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-surface-3 border border-border rounded-xl text-white">
+              <div className="p-2.5 bg-surface-3 border border-border rounded-xl text-on-inverse">
                 {details.icon}
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-white">{details.name}</h2>
+                <h2 className="text-xl font-semibold text-on-inverse">{details.name}</h2>
                 <p className="text-sm text-muted capitalize">{details.category} · {details.position}</p>
               </div>
             </div>
             <button
               onClick={handleCloseModal}
-              className="p-2 hover:bg-surface-3 border border-border rounded-lg text-muted hover:text-white transition-colors"
+              className="p-2 hover:bg-surface-3 border border-border rounded-lg text-muted hover:text-on-inverse transition-colors"
             >
               <X size={16} />
             </button>
@@ -467,7 +467,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
             {showFullImage ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-semibold text-white">Preview Image</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse">Preview Image</h3>
                   <Button variant="outline" onClick={() => setShowFullImage(false)} size="sm">
                     Back to Details
                   </Button>
@@ -509,7 +509,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
                         <select
                           value={categoryData[activeCategory]?.targetPath || ''}
                           onChange={(e) => updateCategoryData(activeCategory, 'targetPath', e.target.value || null)}
-                          className="w-full bg-surface-1 border border-border rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-white/40"
+                          className="w-full bg-surface-1 border border-border rounded-xl px-3 py-2.5 text-sm text-on-inverse outline-none focus:border-border"
                         >
                           <option value="">All Pages (shows on every page)</option>
                           {websitePages.map((p) => (
@@ -565,7 +565,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
 
                 {/* Right: preview */}
                 <div className="space-y-6">
-                  <h3 className="text-lg font-semibold text-white">Description &amp; Preview</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse">Description &amp; Preview</h3>
 
                   <div
                     className="cursor-pointer group"
@@ -580,7 +580,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-white mb-2">About this space</h4>
+                    <h4 className="font-semibold text-on-inverse mb-2">About this space</h4>
                     <p className="text-subtle text-sm mb-4">{details.description}</p>
                     <div className="space-y-1.5 text-sm text-muted">
                       <div>Position: <span className="text-subtle capitalize">{details.position}</span></div>
@@ -627,7 +627,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
 
         {/* Page header */}
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-white mb-2">Select Ad Spaces</h1>
+          <h1 className="text-2xl font-bold text-on-inverse mb-2">Select Ad Spaces</h1>
           <p className="text-subtle">Choose and configure advertising spaces for your website</p>
         </div>
 
@@ -643,7 +643,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
               placeholder="Search ad spaces…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-border bg-surface-2 text-white placeholder-muted rounded-xl focus:outline-none focus:ring-1 focus:ring-white transition-colors text-sm"
+              className="w-full pl-10 pr-4 py-2.5 border border-border bg-surface-2 text-on-inverse placeholder-muted rounded-xl focus:outline-none focus:ring-1 focus:ring-white transition-colors text-sm"
             />
           </div>
 
@@ -655,7 +655,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                   activeFilter === filter.id
                     ? 'bg-white text-background border-transparent'
-                    : 'bg-transparent text-subtle border-border hover:bg-surface-2 hover:text-white'
+                    : 'bg-transparent text-subtle border-border hover:bg-surface-2 hover:text-on-inverse'
                 }`}
               >
                 {filter.name}
@@ -688,7 +688,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
 
                     {/* Card header */}
                     <div className="mb-4 pr-20">
-                      <h3 className="text-base font-semibold text-white">{details.name}</h3>
+                      <h3 className="text-base font-semibold text-on-inverse">{details.name}</h3>
                     </div>
 
                     {/* Preview image */}
@@ -710,7 +710,7 @@ const AddNewCategory: React.FC<AddNewCategoryProps> = ({
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
                 <Search size={56} className="mx-auto mb-6 text-muted" />
-                <h2 className="text-2xl font-semibold mb-3 text-white">No ad spaces found</h2>
+                <h2 className="text-2xl font-semibold mb-3 text-on-inverse">No ad spaces found</h2>
                 <p className="text-subtle">Try adjusting your search or filter criteria</p>
               </div>
             </div>

@@ -20,17 +20,17 @@ function WebsiteCard({ website, onOpen }: { website: PublicWebsite; onOpen: (web
   }
 
   return (
-    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface-2 p-4 transition-colors hover:border-white/20 sm:p-5">
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface-2 p-4 transition-colors hover:border-border sm:p-5">
       <div className="mb-4 flex min-w-0 items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white text-slate-500">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white text-slate-500">
           {website.imageUrl && !logoBroken ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={website.imageUrl} alt="" className="h-full w-full object-contain" onError={() => setLogoBroken(true)} />
           ) : <GlobeAltIcon className="h-6 w-6" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-white">{website.websiteName}</span>
-          <span className="mt-0.5 block truncate text-xs text-white/55">{domain}</span>
+          <span className="block truncate text-sm font-bold text-main">{website.websiteName}</span>
+          <span className="mt-0.5 block truncate text-xs text-main">{domain}</span>
         </span>
         <span className="shrink-0" title={`${website.trafficTier} tier`}>
           <TierBadge tier={website.trafficTier} className="h-5 w-5" />
@@ -39,18 +39,18 @@ function WebsiteCard({ website, onOpen }: { website: PublicWebsite; onOpen: (web
 
       <WebsiteAdPreview website={website} />
 
-      <div className="mb-4 min-h-16 flex-1 border-t border-white/[0.08] pt-3">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/45">Ad categories</p>
+      <div className="mb-4 min-h-16 flex-1 border-t border-border/[0.08] pt-3">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-main">Ad categories</p>
         {realCategories.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {realCategories.slice(0, 3).map((category) => (
-              <span key={category} className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-white/75">{category}</span>
+              <span key={category} className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-main">{category}</span>
             ))}
             {realCategories.length > 3 && (
-              <span className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-white/55">+{realCategories.length - 3}</span>
+              <span className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-main">+{realCategories.length - 3}</span>
             )}
           </div>
-        ) : <p className="text-xs text-white/50">Categories not listed</p>}
+        ) : <p className="text-xs text-main">Categories not listed</p>}
       </div>
 
       <button

@@ -88,7 +88,7 @@ export default function AdminPricing() {
 
   const dirtyCount = Object.keys(dirty).length;
 
-  if (loading) return <div style={{ padding: 40, color: '#888' }}>Loading prices…</div>;
+  if (loading) return <div style={{ padding: 40, color: 'var(--admin-text-secondary)' }}>Loading prices…</div>;
 
   return (
     <div>
@@ -98,7 +98,7 @@ export default function AdminPricing() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Pricing</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>
             Edit ad-space prices per tier and the margin you charge. Changes can apply to every unpaid space instantly.
           </p>
         </div>
@@ -115,14 +115,14 @@ export default function AdminPricing() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>Margin you charge advertisers</div>
-            <div style={{ color: '#888', fontSize: 13 }}>The owner keeps 100% of the price below. Advertisers pay <b>base + this %</b>.</div>
+            <div style={{ color: 'var(--admin-text-secondary)', fontSize: 13 }}>The owner keeps 100% of the price below. Advertisers pay <b>base + this %</b>.</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ position: 'relative' }}>
               <input type="number" value={margin} min={0} max={1000}
                 onChange={(e) => setMargin(e.target.value)}
                 style={{ ...S.input, width: 110, paddingRight: 26, fontSize: 18, fontWeight: 700 }} />
-              <span style={{ position: 'absolute', right: 10, top: 11, color: '#888' }}>%</span>
+              <span style={{ position: 'absolute', right: 10, top: 11, color: 'var(--admin-text-secondary)' }}>%</span>
             </div>
             <button onClick={saveMargin} disabled={saving} style={S.btnPrimary}>Save margin</button>
           </div>
@@ -148,7 +148,7 @@ export default function AdminPricing() {
       )}
 
       {/* Matrix */}
-      <div style={{ overflowX: 'auto', border: '1px solid #eee', borderRadius: 12, background: '#fff' }}>
+      <div style={{ overflowX: 'auto', border: '1px solid #eee', borderRadius: 12, background: 'var(--admin-surface)' }}>
         <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 760 }}>
           <thead>
             <tr>
@@ -156,15 +156,15 @@ export default function AdminPricing() {
               {tiers.map((t) => (
                 <th key={t.key} style={S.th}>
                   <div style={{ fontWeight: 700 }}>{t.label}</div>
-                  <div style={{ fontSize: 10, color: '#999', fontWeight: 400 }}>{t.range}</div>
+                  <div style={{ fontSize: 10, color: 'var(--admin-text-secondary)', fontWeight: 400 }}>{t.range}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {spaceTypes.map((space, ri) => (
-              <tr key={space} style={{ background: ri % 2 ? '#fcfcfd' : '#fff' }}>
-                <td style={{ ...S.tdName, position: 'sticky', left: 0, background: ri % 2 ? '#fcfcfd' : '#fff' }}>{space}</td>
+              <tr key={space} style={{ background: ri % 2 ? '#fcfcfd' : 'var(--admin-surface)' }}>
+                <td style={{ ...S.tdName, position: 'sticky', left: 0, background: ri % 2 ? '#fcfcfd' : 'var(--admin-surface)' }}>{space}</td>
                 {tiers.map((t) => {
                   const base = matrix[t.key]?.[space] ?? '';
                   const isDirty = dirty[`${t.key}|${space}`];
@@ -189,7 +189,7 @@ export default function AdminPricing() {
         </table>
       </div>
 
-      <p style={{ color: '#999', fontSize: 12.5, marginTop: 14, lineHeight: 1.6 }}>
+      <p style={{ color: 'var(--admin-text-secondary)', fontSize: 12.5, marginTop: 14, lineHeight: 1.6 }}>
         Prices are RWF / month, per space. Editing a cell changes the price for that space on <b>every website in that tier</b>.
         With “apply to existing” on, your saved change re-prices every <b>unpaid</b> matching space immediately — spaces that already have a paid booking are never touched.
       </p>
@@ -198,14 +198,14 @@ export default function AdminPricing() {
 }
 
 const S = {
-  toast: { position: 'fixed', top: 20, right: 20, background: '#111', color: '#fff', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' },
-  card: { background: '#fff', border: '1px solid #eee', borderRadius: 12, padding: '20px 24px' },
-  btnPrimary: { background: '#111', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
-  btnGhost: { background: '#fff', color: '#333', border: '1px solid #ddd', padding: '10px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
+  toast: { position: 'fixed', top: 20, right: 20, background: '#111', color: 'var(--admin-text-on-inverse)', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' },
+  card: { background: 'var(--admin-surface)', border: '1px solid #eee', borderRadius: 12, padding: '20px 24px' },
+  btnPrimary: { background: '#111', color: 'var(--admin-text-on-inverse)', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
+  btnGhost: { background: 'var(--admin-surface)', color: '#333', border: '1px solid #ddd', padding: '10px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
   input: { border: '1px solid #ddd', borderRadius: 8, padding: '8px 12px', fontSize: 14, outline: 'none' },
   toggleWrap: { display: 'inline-flex', background: '#f0f0f2', borderRadius: 8, padding: 3 },
   toggle: { border: 'none', background: 'transparent', padding: '7px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600, color: '#666', cursor: 'pointer' },
-  toggleOn: { background: '#fff', color: '#111', boxShadow: '0 1px 3px rgba(0,0,0,0.12)' },
+  toggleOn: { background: 'var(--admin-surface)', color: '#111', boxShadow: '0 1px 3px rgba(0,0,0,0.12)' },
   th: { padding: '12px 10px', fontSize: 12, color: '#555', borderBottom: '1px solid #eee', textAlign: 'center', whiteSpace: 'nowrap' },
   tdName: { padding: '8px 12px', fontSize: 13.5, fontWeight: 500, color: '#222', borderBottom: '1px solid #f2f2f2', whiteSpace: 'nowrap' },
   td: { padding: '6px 8px', borderBottom: '1px solid #f2f2f2', textAlign: 'center' },

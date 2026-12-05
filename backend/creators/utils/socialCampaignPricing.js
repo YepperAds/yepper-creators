@@ -31,6 +31,11 @@ const TIKTOK_PACKAGES = Object.freeze([
   { code: 'story', name: 'Story', description: 'Advertiser purchases a TikTok story placement.' },
 ]);
 const TIKTOK_SPONSORSHIP_PACKAGE_CODE = 'creator_location_video';
+const LEGACY_CUSTOM_QUOTE_PACKAGE_CODE = 'brand_visit_video';
+
+function isLegacyCustomQuotePackage(packageCode) {
+  return packageCode === LEGACY_CUSTOM_QUOTE_PACKAGE_CODE;
+}
 
 function findTier(tiers, audienceCount) {
   const count = Number(audienceCount);
@@ -214,6 +219,8 @@ module.exports = {
   TIKTOK_TIERS,
   TIKTOK_PACKAGES,
   TIKTOK_SPONSORSHIP_PACKAGE_CODE,
+  LEGACY_CUSTOM_QUOTE_PACKAGE_CODE,
+  isLegacyCustomQuotePackage,
   TIKTOK_PERFORMANCE_LEVELS,
   getTikTokPerformance,
   retainTikTokPerformanceLevel,

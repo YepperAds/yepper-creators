@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh overflow-hidden bg-[#0b0b0b] text-white lg:grid lg:grid-cols-2">
+    <div className="min-h-dvh overflow-hidden bg-[#0b0b0b] text-on-inverse lg:grid lg:grid-cols-2">
       <section className="relative flex min-h-dvh flex-col overflow-y-auto font-(--font-poppins)">
         <div className="absolute left-7 top-7 z-10 w-32 sm:left-10 sm:top-9 lg:left-12">
           <Image
@@ -30,7 +30,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <div className="absolute bottom-6 left-7 sm:left-10 lg:left-12">
-          <p className="text-[11px] text-white/30">
+          <p className="text-[11px] text-on-inverse">
             © {new Date().getFullYear()} Yepper Inc.
           </p>
         </div>
@@ -44,7 +44,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           sizes="50vw"
           className="object-cover"
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-black/20" />
+        <div aria-hidden="true" className="absolute inset-0 bg-inverse" />
       </aside>
     </div>
   );

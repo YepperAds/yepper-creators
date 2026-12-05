@@ -238,7 +238,7 @@ const WithdrawalRequest = () => {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-main transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -253,8 +253,8 @@ const WithdrawalRequest = () => {
           
           {/* Balance Card */}
           <div className="border border-border bg-surface-1 p-6 mb-8">
-            <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wide">Available Balance</h3>
-            <p className="text-3xl font-bold text-white">{formatCurrency(wallet?.balance)}</p>
+            <h3 className="text-sm font-semibold text-main mb-2 uppercase tracking-wide">Available Balance</h3>
+            <p className="text-3xl font-bold text-main">{formatCurrency(wallet?.balance)}</p>
             {withdrawCountdown && (
               <p className="text-sm text-error mt-2">
                 Next withdrawal available in {withdrawCountdown}
@@ -264,11 +264,11 @@ const WithdrawalRequest = () => {
 
           {/* Withdrawal Form */}
           <form onSubmit={handleSubmit} className="border border-border bg-surface-1 p-8">
-            <h2 className="text-2xl font-bold text-white mb-6">Request Withdrawal</h2>
+            <h2 className="text-2xl font-bold text-main mb-6">Request Withdrawal</h2>
 
             {/* Amount */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Withdrawal Amount *
               </label>
               <input
@@ -280,7 +280,7 @@ const WithdrawalRequest = () => {
                 min="0"
                 max={wallet?.balance || 0}
                 placeholder="0.00"
-                className={`w-full px-4 py-3 border ${formErrors.amount ? 'border-error' : 'border-border'} bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0`}
+                className={`w-full px-4 py-3 border ${formErrors.amount ? 'border-error' : 'border-border'} bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0`}
               />
               {formErrors.amount && (
                 <p className="text-error text-sm mt-1">{formErrors.amount}</p>
@@ -289,7 +289,7 @@ const WithdrawalRequest = () => {
 
             {/* Bank Name */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Bank Name *
               </label>
               <input
@@ -298,7 +298,7 @@ const WithdrawalRequest = () => {
                 value={formData.bankName}
                 onChange={handleInputChange}
                 placeholder="Enter bank name"
-                className={`w-full px-4 py-3 border ${formErrors.bankName ? 'border-error' : 'border-border'} bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0`}
+                className={`w-full px-4 py-3 border ${formErrors.bankName ? 'border-error' : 'border-border'} bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0`}
               />
               {formErrors.bankName && (
                 <p className="text-error text-sm mt-1">{formErrors.bankName}</p>
@@ -307,7 +307,7 @@ const WithdrawalRequest = () => {
 
             {/* Account Number */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Account Number *
               </label>
               <input
@@ -316,7 +316,7 @@ const WithdrawalRequest = () => {
                 value={formData.accountNumber}
                 onChange={handleInputChange}
                 placeholder="Enter account number"
-                className={`w-full px-4 py-3 border ${formErrors.accountNumber ? 'border-error' : 'border-border'} bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0`}
+                className={`w-full px-4 py-3 border ${formErrors.accountNumber ? 'border-error' : 'border-border'} bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0`}
               />
               {formErrors.accountNumber && (
                 <p className="text-error text-sm mt-1">{formErrors.accountNumber}</p>
@@ -325,7 +325,7 @@ const WithdrawalRequest = () => {
 
             {/* Account Name */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Account Name *
               </label>
               <input
@@ -334,7 +334,7 @@ const WithdrawalRequest = () => {
                 value={formData.accountName}
                 onChange={handleInputChange}
                 placeholder="Enter account holder name"
-                className={`w-full px-4 py-3 border ${formErrors.accountName ? 'border-error' : 'border-border'} bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0`}
+                className={`w-full px-4 py-3 border ${formErrors.accountName ? 'border-error' : 'border-border'} bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0`}
               />
               {formErrors.accountName && (
                 <p className="text-error text-sm mt-1">{formErrors.accountName}</p>
@@ -343,7 +343,7 @@ const WithdrawalRequest = () => {
 
             {/* Country */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Country *
               </label>
               <input
@@ -352,7 +352,7 @@ const WithdrawalRequest = () => {
                 value={formData.country}
                 onChange={handleInputChange}
                 placeholder="Enter country"
-                className={`w-full px-4 py-3 border ${formErrors.country ? 'border-error' : 'border-border'} bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0`}
+                className={`w-full px-4 py-3 border ${formErrors.country ? 'border-error' : 'border-border'} bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0`}
               />
               {formErrors.country && (
                 <p className="text-error text-sm mt-1">{formErrors.country}</p>
@@ -361,7 +361,7 @@ const WithdrawalRequest = () => {
 
             {/* Routing Number */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 Routing Number (Optional)
               </label>
               <input
@@ -370,13 +370,13 @@ const WithdrawalRequest = () => {
                 value={formData.routingNumber}
                 onChange={handleInputChange}
                 placeholder="Enter routing number"
-                className="w-full px-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0"
+                className="w-full px-4 py-3 border border-border bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0"
               />
             </div>
 
             {/* SWIFT Code */}
             <div className="mb-8">
-              <label className="block text-sm font-semibold text-white mb-2">
+              <label className="block text-sm font-semibold text-main mb-2">
                 SWIFT Code (Optional)
               </label>
               <input
@@ -385,7 +385,7 @@ const WithdrawalRequest = () => {
                 value={formData.swiftCode}
                 onChange={handleInputChange}
                 placeholder="Enter SWIFT code"
-                className="w-full px-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0"
+                className="w-full px-4 py-3 border border-border bg-surface-1 text-main placeholder-muted focus:outline-none focus:ring-0"
               />
             </div>
 
@@ -421,7 +421,7 @@ const WithdrawalRequest = () => {
       {/* Success Toast */}
       {success && (
         <div className="fixed bottom-6 right-6 border border-border bg-surface-1 p-4 shadow-lg animate-slide-up max-w-sm z-50">
-          <p className="text-sm text-white font-medium">{success}</p>
+          <p className="text-sm text-main font-medium">{success}</p>
         </div>
       )}
 

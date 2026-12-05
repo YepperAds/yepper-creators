@@ -54,9 +54,9 @@ const ZoneMapPreview = ({ zone }: { zone?: string | null }) => {
           );
         })}
       </div>
-      <span className="text-xs text-zinc-500">
-        Last seen in: <span className="font-semibold text-zinc-900">{active?.label || zone}</span> zone
-        <span className="block text-[10px] text-zinc-600">as of your site's last visitor</span>
+      <span className="text-xs text-muted">
+        Last seen in: <span className="font-semibold text-muted">{active?.label || zone}</span> zone
+        <span className="block text-[10px] text-muted">as of your site's last visitor</span>
       </span>
     </div>
   );

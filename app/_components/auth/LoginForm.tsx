@@ -23,7 +23,7 @@ export default function LoginForm() {
         disabled={googleLoading}
         style={{ fontFamily: 'var(--font-poppins)' }}
         className="w-full flex items-center justify-center gap-3 rounded-xl border border-border
-          bg-surface-2 hover:bg-surface-3 text-white text-sm font-medium
+          bg-surface-2 hover:bg-surface-3 text-main text-sm font-medium
           py-3 px-4 transition-colors disabled:opacity-60"
       >
         {googleLoading
@@ -47,9 +47,9 @@ export default function LoginForm() {
 
       <p className="text-center text-xs text-muted">
         By continuing you agree to Yepper&apos;s{' '}
-        <Link href="/terms" className="text-subtle hover:text-white underline underline-offset-2">Terms</Link>
+        <Link href="/terms" className="text-subtle hover:text-main underline underline-offset-2">Terms</Link>
         {' '}and{' '}
-        <Link href="/privacy" className="text-subtle hover:text-white underline underline-offset-2">Privacy Policy</Link>
+        <Link href="/privacy" className="text-subtle hover:text-main underline underline-offset-2">Privacy Policy</Link>
       </p>
     </div>
   );

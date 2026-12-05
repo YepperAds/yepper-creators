@@ -143,7 +143,7 @@ export default function WalletPage() {
           <button
             onClick={retryCancellation ? cancelPendingWithdrawal : fetchWallet}
             disabled={loading}
-            className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[var(--yp-divider)] bg-surface-2 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] disabled:opacity-50"
+            className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[var(--yp-divider)] bg-surface-2 px-4 py-2 text-sm font-medium text-on-inverse transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] disabled:opacity-50"
           >
             <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             {retryCancellation ? 'Try again' : 'Refresh'}
@@ -157,7 +157,7 @@ export default function WalletPage() {
           <button
             type="button"
             onClick={fetchWallet}
-            className="shrink-0 font-semibold text-white underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
+            className="shrink-0 font-semibold text-on-inverse underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]"
           >
             Refresh
           </button>
@@ -191,7 +191,7 @@ export default function WalletPage() {
             {loading ? (
               <div className="mt-2 h-8 w-36 animate-pulse rounded-lg bg-surface-3" aria-label="Loading balance" />
             ) : (
-              <p className="mt-1 text-3xl font-bold tabular-nums text-white">
+              <p className="mt-1 text-3xl font-bold tabular-nums text-on-inverse">
                 {fmt(balance)} <span className="text-lg font-medium text-muted">{currency}</span>
               </p>
             )}
@@ -201,7 +201,7 @@ export default function WalletPage() {
         <button
           onClick={() => setWithdrawOpen(true)}
           disabled={!canWithdraw}
-          className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--yp-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--yp-accent)] px-5 py-2.5 text-sm font-semibold text-on-inverse transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)] disabled:cursor-not-allowed disabled:opacity-40"
           title={
             pendingWithdrawal
               ? 'You already have a pending withdrawal request'
@@ -213,7 +213,7 @@ export default function WalletPage() {
           <ArrowUpTrayIcon className="w-4 h-4" />
           Withdraw
           {withdrawCountdown && (
-            <span className="ml-1 rounded-full bg-black/15 px-2 py-1 text-xs font-semibold">{withdrawCountdown}</span>
+            <span className="ml-1 rounded-full bg-inverse px-2 py-1 text-xs font-semibold">{withdrawCountdown}</span>
           )}
         </button>
       </div>
@@ -221,7 +221,7 @@ export default function WalletPage() {
       {/* Transactions */}
       <div className="overflow-hidden rounded-lg bg-surface-2">
         <div className="border-b border-[var(--yp-divider)] px-4 py-4 sm:px-6">
-          <h2 className="text-lg font-bold text-white">Recent transactions</h2>
+          <h2 className="text-lg font-bold text-on-inverse">Recent transactions</h2>
         </div>
 
         {loading ? (
@@ -244,12 +244,12 @@ export default function WalletPage() {
             {txns.map((tx) => (
               <div key={tx.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
                 <div>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-on-inverse">
                     {tx.note ?? (tx.direction === 'in' ? 'Earnings' : 'Withdrawal')}
                   </p>
                   <p className="mt-1 text-sm text-muted">{relativeTime(tx.created_at)}</p>
                 </div>
-                <span className={`shrink-0 text-sm font-bold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-white'}`}>
+                <span className={`shrink-0 text-sm font-bold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-on-inverse'}`}>
                   {tx.direction === 'in' ? '+' : '-'}{fmt(tx.amount)} {currency}
                 </span>
               </div>

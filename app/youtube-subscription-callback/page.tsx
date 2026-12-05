@@ -58,7 +58,7 @@ function SubscriptionCallbackContent() {
         {state !== 'verifying' && (
           <button
             onClick={() => router.push('/')}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white"
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-main"
           >
             Back to dashboard
           </button>

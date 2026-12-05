@@ -7,7 +7,16 @@ const {
   calculateSocialCampaignPrice,
   getTikTokPerformance,
   retainTikTokPerformanceLevel,
+  isLegacyCustomQuotePackage,
 } = require('./socialCampaignPricing');
+
+test('legacy Brand Visit package is classified as a quote-only item, never a fixed-price package', () => {
+  assert.equal(isLegacyCustomQuotePackage('brand_visit_video'), true);
+  assert.equal(isLegacyCustomQuotePackage('creator_location_video'), false);
+  assert.throws(() => calculateSocialItemPrice({
+    platform: 'tiktok', audienceCount: 1_000, packageCode: 'brand_visit_video',
+  }), /Invalid TikTok package/);
+});
 
 test('calculates platform-specific prices and commitment discounts once', () => {
   const youtube = calculateSocialItemPrice({
@@ -16,6 +25,7 @@ test('calculates platform-specific prices and commitment discounts once', () => 
     packageCode: 'youtube_video',
     commitmentMonths: 3,
   });
+
   assert.equal(youtube.tier, 'Nano');
   assert.equal(youtube.monthlyPrice, 48_935);
   assert.equal(youtube.totalPrice, 146_805);
@@ -40,9 +50,6 @@ test('calculates platform-specific prices and commitment discounts once', () => 
   assert.equal(sixMonthTikTok.monthlyPrice, 22_500);
   assert.equal(sixMonthTikTok.totalPrice, 135_000);
   assert.equal(sixMonthTikTok.commitmentDiscountRate, 0.1);
-  assert.throws(() => calculateSocialItemPrice({
-    platform: 'tiktok', audienceCount: 1_000, packageCode: 'brand_visit_video',
-  }), /Invalid TikTok package/);
 });
 
 test('matches workbook YouTube monthly rates and contract totals for every tier', () => {

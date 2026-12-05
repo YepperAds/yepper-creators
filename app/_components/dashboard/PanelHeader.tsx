@@ -16,7 +16,7 @@ export default function PanelHeader({
     return (
       <div className="mb-8 flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">{title}</h1>
+          <h1 className="text-2xl font-bold text-main">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
         </div>
         {action}
@@ -26,7 +26,7 @@ export default function PanelHeader({
 
   return (
     <div className="mb-8 text-center">
-      <h1 className="text-xl sm:text-2xl font-bold text-white">{title}</h1>
+      <h1 className="text-xl sm:text-2xl font-bold text-main">{title}</h1>
       {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
     </div>
   );

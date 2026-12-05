@@ -157,15 +157,15 @@ function AdTile({ item, onOpen }: { item: AdCardItem; onOpen: () => void }) {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
 
-        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#fff] backdrop-blur-sm">
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-inverse px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-on-inverse backdrop-blur-sm">
           {item.kind !== 'website' ? <FilmIcon className="h-3 w-3" /> : <GlobeAltIcon className="h-3 w-3" />}
           {item.kind === 'tiktok' ? 'TikTok' : item.kind === 'youtube' ? 'YouTube' : 'Website'}
         </span>
 
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <p className="line-clamp-2 text-base font-bold leading-snug text-[#fff] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{item.title}</p>
-          <p className="mt-0.5 truncate text-xs text-[#fff]/70">{item.subtitle}</p>
-          <div className="mt-2.5 flex items-center gap-4 text-sm text-[#fff]/90">
+          <p className="line-clamp-2 text-base font-bold leading-snug text-on-inverse [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{item.title}</p>
+          <p className="mt-0.5 truncate text-xs text-on-inverse">{item.subtitle}</p>
+          <div className="mt-2.5 flex items-center gap-4 text-sm text-on-inverse">
             <span className="flex items-center gap-1"><EyeIcon className="h-4 w-4" />{fmt(item.views)}</span>
             <span className="flex items-center gap-1">
               {item.kind === 'youtube' ? <HeartIcon className="h-4 w-4" /> : <CursorArrowRaysIcon className="h-4 w-4" />}
@@ -180,7 +180,7 @@ function AdTile({ item, onOpen }: { item: AdCardItem; onOpen: () => void }) {
           title="Copy TikTok bio tracking link"
           aria-label="Copy TikTok bio tracking link"
           onClick={copyTrackingLink}
-          className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-black/75 px-2.5 py-2 text-[10px] font-bold text-white backdrop-blur-sm hover:bg-black"
+          className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-border bg-inverse px-2.5 py-2 text-[10px] font-bold text-on-inverse backdrop-blur-sm hover:bg-inverse"
         >
           <LinkIcon className="h-3.5 w-3.5" />
           {trackingLinkCopied ? 'Copied' : 'Copy bio link'}
@@ -229,14 +229,14 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
   const youtubePlayerUrl = youtubeEmbedUrl(item.videoUrl);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-inverse p-3 sm:p-6" onClick={onClose} role="dialog" aria-modal="true">
       <div
         className="relative w-[97vw] max-w-[1600px] h-full max-h-[92vh] rounded-3xl bg-surface-2 border border-border overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 flex items-center justify-center w-9 h-9 rounded-full bg-black/60 text-[#fff] hover:bg-black/80 transition-colors"
+          className="absolute top-4 right-4 z-20 flex items-center justify-center w-9 h-9 rounded-full bg-inverse text-on-inverse hover:bg-inverse transition-colors"
         >
           <XMarkIcon className="w-5 h-5" />
         </button>
@@ -244,7 +244,7 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
         <div className="grid lg:grid-cols-2 h-full">
           {/* Left: image, details, stats, performance over time */}
           <div className="h-full overflow-y-auto">
-            <div className="relative w-full aspect-[16/9] shrink-0 bg-black">
+            <div className="relative w-full aspect-[16/9] shrink-0 bg-inverse">
               {item.kind === 'youtube' && youtubePlayerUrl ? (
                 <iframe
                   src={youtubePlayerUrl}
@@ -270,7 +270,7 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
                   {item.kind !== 'website' ? <FilmIcon className="w-3 h-3" /> : <GlobeAltIcon className="w-3 h-3" />}
                   {item.kind === 'tiktok' ? 'TikTok' : item.kind === 'youtube' ? 'YouTube' : 'Website'}
                 </span>
-                <h2 className="text-2xl font-bold text-white mt-3 font-(--font-display)">{item.title}</h2>
+                <h2 className="text-2xl font-bold text-on-inverse mt-3 font-(--font-display)">{item.title}</h2>
                 <p className="text-sm text-muted mt-1">{item.subtitle}</p>
                 {item.trackingCode && <p className="text-xs font-mono text-emerald-400 mt-1">{item.trackingCode}</p>}
               </div>
@@ -278,17 +278,17 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl bg-background px-4 py-3">
                   <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><EyeIcon className="w-4 h-4" />Views</div>
-                  <p className="text-xl font-bold text-white">{fmt(item.views)}</p>
+                  <p className="text-xl font-bold text-on-inverse">{fmt(item.views)}</p>
                 </div>
                 {item.kind === 'website' ? (
                   <>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><CursorArrowRaysIcon className="w-4 h-4" />Clicks</div>
-                      <p className="text-xl font-bold text-white">{fmt(item.clicks)}</p>
+                      <p className="text-xl font-bold text-on-inverse">{fmt(item.clicks)}</p>
                     </div>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="text-muted text-xs mb-1">CTR</div>
-                      <p className="text-xl font-bold text-white">
+                      <p className="text-xl font-bold text-on-inverse">
                         {item.views ? (((item.clicks ?? 0) / item.views) * 100).toFixed(1) : '0.0'}%
                       </p>
                     </div>
@@ -297,22 +297,22 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
                   <>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><CursorArrowRaysIcon className="w-4 h-4" />Link clicks</div>
-                      <p className="text-xl font-bold text-white">{fmt(item.clicks)}</p>
+                      <p className="text-xl font-bold text-on-inverse">{fmt(item.clicks)}</p>
                     </div>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><HeartIcon className="w-4 h-4" />Likes</div>
-                      <p className="text-xl font-bold text-white">{fmt(item.likes)}</p>
+                      <p className="text-xl font-bold text-on-inverse">{fmt(item.likes)}</p>
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><HeartIcon className="w-4 h-4" />Likes</div>
-                      <p className="text-xl font-bold text-white">{fmt(item.likes)}</p>
+                      <p className="text-xl font-bold text-on-inverse">{fmt(item.likes)}</p>
                     </div>
                     <div className="rounded-xl bg-background px-4 py-3">
                       <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><ChatBubbleLeftIcon className="w-4 h-4" />Comments</div>
-                      <p className="text-xl font-bold text-white">{fmt(item.comments)}</p>
+                      <p className="text-xl font-bold text-on-inverse">{fmt(item.comments)}</p>
                     </div>
                   </>
                 )}
@@ -360,11 +360,11 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
                 <div className="grid grid-cols-2 gap-3 mt-3 mb-4">
                   <div className="rounded-xl bg-background px-4 py-3">
                     <div className="flex items-center gap-1.5 text-muted text-[11px] mb-1"><EyeIcon className="w-3.5 h-3.5" />Views (30d)</div>
-                    <p className="text-lg font-bold text-white">{fmt(analytics.totalViews)}</p>
+                    <p className="text-lg font-bold text-on-inverse">{fmt(analytics.totalViews)}</p>
                   </div>
                   <div className="rounded-xl bg-background px-4 py-3">
                     <div className="flex items-center gap-1.5 text-muted text-[11px] mb-1"><UsersIcon className="w-3.5 h-3.5" />Unique visitors</div>
-                    <p className="text-lg font-bold text-white">{fmt(analytics.uniqueVisitors)}</p>
+                    <p className="text-lg font-bold text-on-inverse">{fmt(analytics.uniqueVisitors)}</p>
                   </div>
                 </div>
                 <div className="rounded-xl overflow-hidden border border-border">
@@ -517,7 +517,7 @@ export default function AdsPage({ onBack }: { onBack: () => void }) {
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-            <p className="text-sm font-semibold text-white">No ads running yet</p>
+            <p className="text-sm font-semibold text-on-inverse">No ads running yet</p>
             <p className="text-xs text-muted mt-1">Ads you post or place will show up here.</p>
           </div>
         ) : (

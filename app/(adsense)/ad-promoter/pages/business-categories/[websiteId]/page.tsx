@@ -203,7 +203,7 @@ function BusinessCategorySelection() {
             <div className="h-16 flex items-center justify-between">
               <button 
                 onClick={handleBack}
-                className="flex items-center text-subtle hover:text-white transition-colors"
+                className="flex items-center text-subtle hover:text-main transition-colors"
               >
                 <ArrowLeft size={18} className="mr-2" />
                 <span className="font-medium">Back</span>
@@ -224,14 +224,14 @@ function BusinessCategorySelection() {
 
           {selectedCategories.length > 0 && (
             <div className="mb-8 p-6 border border-border bg-surface-1">
-              <h3 className="font-semibold text-white mb-4">Selected Categories:</h3>
+              <h3 className="font-semibold text-main mb-4">Selected Categories:</h3>
               <div className="flex flex-wrap gap-2">
                 {selectedCategories.map((categoryId: any) => {
                   const category = businessCategories.find(c => c.id === categoryId);
                   return (
                     <span
                       key={categoryId}
-                      className="inline-flex items-center px-3 py-1 text-sm font-medium bg-surface-3 text-white border border-border"
+                      className="inline-flex items-center px-3 py-1 text-sm font-medium bg-surface-3 text-main border border-border"
                     >
                       {category?.name}
                     </span>
@@ -272,8 +272,8 @@ function BusinessCategorySelection() {
           ) : (
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
-                <Building2 size={64} className="mx-auto mb-6 text-white" />
-                <h2 className="text-2xl font-semibold mb-4 text-white">No Categories Available</h2>
+                <Building2 size={64} className="mx-auto mb-6 text-main" />
+                <h2 className="text-2xl font-semibold mb-4 text-main">No Categories Available</h2>
                 <Button onClick={() => window.location.reload()} variant="primary">
                   Refresh
                 </Button>

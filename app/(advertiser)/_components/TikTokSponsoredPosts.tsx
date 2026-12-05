@@ -98,7 +98,7 @@ export default function TikTokSponsoredPosts({ onClose }: { onClose: () => void 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-inverse md:items-center md:p-4">
       <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-lg bg-(--color-surface-1) p-4 sm:p-6 md:rounded-lg">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -136,7 +136,7 @@ export default function TikTokSponsoredPosts({ onClose }: { onClose: () => void 
                   <img src={post.creativeImageUrl} alt={`${post.brandName} ad creative`} className="mt-3 max-h-56 w-full rounded-lg bg-(--color-surface-1) object-contain" />
                 )}
                 {post.destinationUrl && (
-                  <a href={post.destinationUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block break-all text-sm font-semibold text-white underline underline-offset-2">
+                  <a href={post.destinationUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block break-all text-sm font-semibold text-on-inverse underline underline-offset-2">
                     Campaign destination: {new URL(post.destinationUrl).hostname}
                   </a>
                 )}
@@ -164,13 +164,13 @@ export default function TikTokSponsoredPosts({ onClose }: { onClose: () => void 
                       Published TikTok video link
                       <input value={videoLinks[post.id] || ''} onChange={(event) => setVideoLinks((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="https://www.tiktok.com/@you/video/..." className="mt-1.5 w-full rounded-lg border border-(--color-border) bg-(--color-surface-1) px-3 py-2.5 text-sm font-normal text-(--color-white) placeholder:text-(--color-muted)" />
                     </label>
-                    <button type="button" onClick={() => submitPost(post)} disabled={submitting === post.id || (Boolean(post.destinationUrl) && !linkAdded[post.id]) || !videoLinks[post.id]?.trim()} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-coral-dark focus-visible:ring-2 focus-visible:ring-coral disabled:cursor-not-allowed disabled:opacity-40">
+                    <button type="button" onClick={() => submitPost(post)} disabled={submitting === post.id || (Boolean(post.destinationUrl) && !linkAdded[post.id]) || !videoLinks[post.id]?.trim()} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-bold text-on-inverse transition-colors hover:bg-coral-dark focus-visible:ring-2 focus-visible:ring-coral disabled:cursor-not-allowed disabled:opacity-40">
                       {submitting === post.id ? 'Verifying…' : 'Submit published post'}
                     </button>
                   </div>
                 ) : (
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-(--color-border) pt-3 text-xs">
-                    <a href={post.videoUrl || undefined} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-2">View post</a>
+                    <a href={post.videoUrl || undefined} target="_blank" rel="noopener noreferrer" className="font-semibold text-on-inverse underline underline-offset-2">View post</a>
                     <span className="text-sm text-(--color-muted)">{post.views.toLocaleString()} video views</span>
                     <span className="text-sm text-(--color-muted)">{post.clicks.toLocaleString()} link clicks</span>
                   </div>

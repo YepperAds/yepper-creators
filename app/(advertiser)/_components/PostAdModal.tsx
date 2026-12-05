@@ -702,7 +702,7 @@ export default function PostAdModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse backdrop-blur-sm">
       <div className="bg-(--color-surface-1) border border-(--color-border) rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
 
         <div className="flex items-center justify-between mb-5">
@@ -799,7 +799,7 @@ export default function PostAdModal({
               type="button"
               onClick={downloadProcessedVideo}
               disabled={downloading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-on-inverse disabled:cursor-wait disabled:opacity-70"
             >
               <ArrowDownTrayIcon className="w-4 h-4" />
               {downloading
@@ -849,7 +849,7 @@ export default function PostAdModal({
                     onChange={(e) => setPublishedUrl(e.target.value)}
                     placeholder="https://youtube.com/watch?v=…"
                     disabled={confirming}
-                    className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-white/30 disabled:opacity-50"
+                    className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-border disabled:opacity-50"
                   />
                 </div>
 
@@ -997,7 +997,7 @@ export default function PostAdModal({
                 onChange={(e) => setAdTitle(e.target.value)}
                 placeholder="Enter video title…"
                 disabled={adUploading}
-                className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-white/30 disabled:opacity-50"
+                className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-border disabled:opacity-50"
               />
             </div>}
 
@@ -1009,7 +1009,7 @@ export default function PostAdModal({
                 placeholder="Add a description, mentions, hashtags…"
                 rows={3}
                 disabled={adUploading}
-                className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-white/30 resize-none disabled:opacity-50"
+                className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-border resize-none disabled:opacity-50"
               />
               <p className="text-[10px] text-(--color-muted) mt-1">A tracking code (e.g. <span className="font-mono text-emerald-400">#YPR-YT-001</span>) will be appended automatically.</p>
             </div>}
@@ -1051,7 +1051,7 @@ export default function PostAdModal({
               <button
                 onClick={handleUpload}
                 disabled={!adFile || adUploading || adFile.size > MAX_AWS_VIDEO_SIZE_BYTES || (adFile.size > MAX_VIDEO_SIZE_BYTES && !hasSelectedClaim)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-40"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 text-sm font-bold text-on-inverse disabled:opacity-40"
               >
                 <CloudArrowUpIcon className="w-4 h-4" />
                 {adUploading ? 'Uploading…' : adFile && adFile.size > MAX_VIDEO_SIZE_BYTES ? 'Upload & Process Long Video' : 'Upload & Process'}
@@ -1361,7 +1361,7 @@ export default function PostAdModal({
 //   };
 
 //   return (
-//     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+//     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse backdrop-blur-sm">
 //       <div className="bg-(--color-surface-1) border border-(--color-border) rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
 
 //         <div className="flex items-center justify-between mb-5">
@@ -1479,7 +1479,7 @@ export default function PostAdModal({
 //                 onChange={(e) => setAdTitle(e.target.value)}
 //                 placeholder="Enter video title…"
 //                 disabled={adUploading}
-//                 className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-white/30 disabled:opacity-50"
+//                 className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-border disabled:opacity-50"
 //               />
 //             </div>
 
@@ -1492,7 +1492,7 @@ export default function PostAdModal({
 //                 placeholder="Add a description, mentions, hashtags…"
 //                 rows={3}
 //                 disabled={adUploading}
-//                 className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-white/30 resize-none disabled:opacity-50"
+//                 className="w-full bg-(--color-surface-2) border border-(--color-border) rounded-xl px-4 py-2.5 text-sm text-(--color-white) outline-none placeholder:text-(--color-muted) focus:border-border resize-none disabled:opacity-50"
 //               />
 //               <p className="text-[10px] text-(--color-muted) mt-1">A tracking code (e.g. <span className="font-mono text-emerald-400">#YPR-YT-001</span>) will be appended automatically.</p>
 //             </div>
@@ -1540,7 +1540,7 @@ export default function PostAdModal({
 //               <button
 //                 onClick={handlePostAd}
 //                 disabled={!adFile || adUploading}
-//                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-40"
+//                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 text-sm font-bold text-on-inverse disabled:opacity-40"
 //               >
 //                 <CloudArrowUpIcon className="w-4 h-4" />
 //                 {adUploading ? 'Uploading…' : 'Upload & Post'}

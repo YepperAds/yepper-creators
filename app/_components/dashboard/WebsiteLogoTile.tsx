@@ -29,13 +29,13 @@ export default function WebsiteLogoTile({ website, className }: { website: Publi
   const showLogo = !!website.imageUrl && !logoBroken;
 
   return (
-    <div className={`flex flex-col overflow-hidden bg-[#fff] ${className ?? ''}`}>
+    <div className={`flex flex-col overflow-hidden bg-surface-2 ${className ?? ''}`}>
       {/* Browser chrome: real domain in the address-bar position. The logo
           used to also sit here, favicon-size, but that just duplicated the
           much bigger one below and made the real logo look like an
           afterthought; one clear placement beats two small ones. */}
       <div className="h-9 shrink-0 flex items-center px-2 bg-[#f1f5f9] border-b border-black/10">
-        <span className="flex-1 min-w-0 h-5 rounded-full bg-[#fff] ring-1 ring-black/10 flex items-center px-2.5">
+        <span className="flex-1 min-w-0 h-5 rounded-full bg-surface-2 ring-1 ring-black/10 flex items-center px-2.5">
           <span className="text-[11px] font-medium text-slate-500 truncate leading-none">{domainOf(website.websiteLink)}</span>
         </span>
       </div>
@@ -47,7 +47,7 @@ export default function WebsiteLogoTile({ website, className }: { website: Publi
             the logo and name are legible on any site's actual colors this
             way, instead of fighting a per-site gradient for contrast). */}
         <div className="h-[26%] flex items-center gap-[6%] px-[10%] bg-[#F2F2F3] border-b border-black/5">
-          <span className="flex items-center justify-center w-[16%] aspect-square rounded-full bg-[#fff] ring-2 ring-black/10 shrink-0 overflow-hidden">
+          <span className="flex items-center justify-center w-[16%] aspect-square rounded-full bg-surface-2 ring-2 ring-black/10 shrink-0 overflow-hidden">
             {showLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

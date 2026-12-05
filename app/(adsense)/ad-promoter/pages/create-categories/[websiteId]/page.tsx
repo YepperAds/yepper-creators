@@ -33,13 +33,13 @@ function CategoryModal({ activeCategory, details, categoryData, updateCategoryDa
   const [showFullImage, setShowFullImage] = useState(false);
   if (!details) return null;
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-inverse flex items-center justify-center p-4 z-50">
       <div className="bg-surface-1 border border-border max-w-7xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-black text-[#fff]">{details.icon}</div>
+            <div className="p-2 bg-inverse text-on-inverse">{details.icon}</div>
             <div>
-              <h2 className="text-xl font-semibold text-white">{details.name}</h2>
+              <h2 className="text-xl font-semibold text-on-inverse">{details.name}</h2>
               <p className="text-sm text-subtle">{details.category} • {details.position}</p>
             </div>
           </div>
@@ -51,7 +51,7 @@ function CategoryModal({ activeCategory, details, categoryData, updateCategoryDa
           {showFullImage ? (
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-white">Preview Image</h3>
+                <h3 className="text-lg font-semibold text-on-inverse">Preview Image</h3>
                 <Button variant="outline" onClick={() => setShowFullImage(false)} size="sm">
                   Back to Details
                 </Button>
@@ -99,14 +99,14 @@ function CategoryModal({ activeCategory, details, categoryData, updateCategoryDa
               </div>
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">Description & Preview</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse mb-4">Description & Preview</h3>
                   <div className="space-y-4">
                     <div className="cursor-pointer group" onClick={() => setShowFullImage(true)}>
                       <img src={details.image} alt={`${details.name} preview`} className="w-full border border-border group-hover:opacity-80 transition-opacity" />
                       <p className="text-xs text-muted mt-1 text-center">Click to view full size</p>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-white mb-2">About this category</h4>
+                      <h4 className="font-semibold text-on-inverse mb-2">About this category</h4>
                       <p className="text-subtle mb-4">{details.description}</p>
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -495,7 +495,7 @@ const CategoryCreation = () => {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -521,7 +521,7 @@ const CategoryCreation = () => {
                 placeholder="Search ad spaces..."
                 value={searchTerm}
                 onChange={(e: any) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0"
+                className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-on-inverse placeholder-muted focus:outline-none focus:ring-0"
               />
             </div>
           </div>
@@ -533,8 +533,8 @@ const CategoryCreation = () => {
                 onClick={() => setActiveFilter(filter.id)}
                 className={`px-4 py-2 text-sm border border-border transition-colors ${
                   activeFilter === filter.id
-                    ? 'bg-black text-[#fff]'
-                    : 'bg-surface-1 text-white hover:bg-surface-3'
+                    ? 'bg-inverse text-on-inverse'
+                    : 'bg-surface-1 text-on-inverse hover:bg-surface-3'
                 }`}
               >
                 {filter.name}
@@ -562,9 +562,9 @@ const CategoryCreation = () => {
                     <div className="flex items-center gap-3">
                       <div className={`p-2 ${
                         completedCategories.includes(category) 
-                          ? 'bg-black text-[#fff]' 
+                          ? 'bg-inverse text-on-inverse' 
                           : 'bg-surface-1 border-border'
-                      } text-white`}>
+                      } text-on-inverse`}>
                         {completedCategories.includes(category) ? (
                           <Check size={20} />
                         ) : (
@@ -575,7 +575,7 @@ const CategoryCreation = () => {
                         {/* <div className="text-xs font-medium text-muted uppercase">
                           {details.category}
                         </div> */}
-                        <h3 className="text-lg font-semibold text-white">{details.name}</h3>
+                        <h3 className="text-lg font-semibold text-on-inverse">{details.name}</h3>
                       </div>
                     </div>
                   </div>
@@ -600,7 +600,7 @@ const CategoryCreation = () => {
                       {details.position}
                     </span>
                     {completedCategories.includes(category) && categoryData[category]?.price && (
-                      <span className="text-sm font-bold text-white">
+                      <span className="text-sm font-bold text-on-inverse">
                         RWF {categoryData[category].price}/mo
                       </span>
                     )}
@@ -612,7 +612,7 @@ const CategoryCreation = () => {
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
                 <Search size={64} className="mx-auto mb-6 text-muted" />
-                <h2 className="text-2xl font-semibold mb-4 text-white">
+                <h2 className="text-2xl font-semibold mb-4 text-on-inverse">
                   No ad spaces found
                 </h2>
                 <p className="text-subtle">Try adjusting your search or filter criteria</p>

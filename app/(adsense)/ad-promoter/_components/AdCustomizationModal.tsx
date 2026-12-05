@@ -443,18 +443,18 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
         )}
         <div style={adStyle} className="ad-container">
           <div style={{
-            background: 'rgba(255, 255, 255, 0.1)',
+            background: 'var(--yp-highlight-10)',
             padding: '8px 16px',
             fontSize: '11px',
             fontWeight: '500',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+            borderBottom: '1px solid var(--yp-highlight-10)'
           }}>
             <span style={{ opacity: 0.7 }}>Yepper Ad</span>
             <span style={{
-              background: 'rgba(255, 255, 255, 0.2)',
+              background: 'var(--yp-highlight-20)',
               padding: '3px 8px',
               borderRadius: '12px',
               fontSize: '9px'
@@ -475,7 +475,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                 margin: settings.imagePosition === 'left' ? undefined : '0 auto',
                 borderRadius: '12px',
                 overflow: 'hidden',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                backgroundColor: 'var(--yp-highlight-10)',
               }} className="ad-image">
                 <div style={{
                   width: '100%',
@@ -540,7 +540,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center z-50">
         <div className="bg-surface-1 p-8">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-border mx-auto"></div>
         </div>
@@ -549,11 +549,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-surface-1 w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">Customize Ad Space</h2>
+          <h2 className="text-2xl font-bold text-on-inverse">Customize Ad Space</h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-surface-3 transition-colors"
@@ -574,8 +574,8 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                 onClick={() => setActiveSlot(i)}
                 className={`px-3 py-1.5 text-xs font-medium border transition-colors ${
                   activeSlot === i
-                    ? 'border-border bg-surface-2 text-white'
-                    : 'border-border text-subtle hover:text-white'
+                    ? 'border-border bg-surface-2 text-on-inverse'
+                    : 'border-border text-subtle hover:text-on-inverse'
                 }`}
               >
                 Ad Space {i + 1}
@@ -597,8 +597,8 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                     onClick={() => setActiveTab(tab)}
                     className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${
                       activeTab === tab
-                        ? 'text-white border-b-2 border-border'
-                        : 'text-subtle hover:text-white'
+                        ? 'text-on-inverse border-b-2 border-border'
+                        : 'text-subtle hover:text-on-inverse'
                     }`}
                   >
                     {tab}
@@ -610,7 +610,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
               {activeTab === 'layout' && (
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-white mb-3">Orientation Presets</label>
+                    <label className="block text-sm font-medium text-on-inverse mb-3">Orientation Presets</label>
                     <div className="grid grid-cols-2 gap-2">
                       {orientationPresets.map(preset => (
                         <button
@@ -618,7 +618,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                           onClick={() => handlePresetSelect(preset)}
                           className={`p-3 border text-xs font-medium transition-colors ${
                             settings.orientation === preset.value
-                              ? 'border-border bg-surface-2 text-white'
+                              ? 'border-border bg-surface-2 text-on-inverse'
                               : 'border-border hover:border-muted text-subtle'
                           }`}
                         >
@@ -629,7 +629,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Width: {settings.width}px
                     </label>
                     <input
@@ -644,7 +644,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Height: {settings.height}px
                     </label>
                     <input
@@ -659,7 +659,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-3">Image Position</label>
+                    <label className="block text-sm font-medium text-on-inverse mb-3">Image Position</label>
                     <div className="grid grid-cols-2 gap-2">
                       {['top', 'left'].map(pos => (
                         <button
@@ -667,7 +667,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                           onClick={() => updateSetting('imagePosition', pos)}
                           className={`p-2 border text-sm capitalize transition-colors ${
                             settings.imagePosition === pos
-                              ? 'border-border bg-surface-2 text-white'
+                              ? 'border-border bg-surface-2 text-on-inverse'
                               : 'border-border hover:border-muted text-subtle'
                           }`}
                         >
@@ -680,7 +680,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   <div>
                     {settings.imagePosition === 'left' ? (
                       <>
-                        <label className="block text-sm font-medium text-white mb-2">
+                        <label className="block text-sm font-medium text-on-inverse mb-2">
                           Image Width: {settings.imageWidthPercent}% of card
                         </label>
                         <input
@@ -694,7 +694,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                       </>
                     ) : (
                       <>
-                        <label className="block text-sm font-medium text-white mb-2">
+                        <label className="block text-sm font-medium text-on-inverse mb-2">
                           Image Height: {settings.imageHeight}px tall
                         </label>
                         <input
@@ -705,7 +705,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                           onChange={(e: any) => handleImageHeightChange(parseInt(e.target.value))}
                           className="w-full accent-black"
                         />
-                        <label className="block text-sm font-medium text-white mb-2 mt-4">
+                        <label className="block text-sm font-medium text-on-inverse mb-2 mt-4">
                           Image Width: {settings.topImageWidthPercent}% of card
                         </label>
                         <input
@@ -725,7 +725,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Border Radius: {settings.borderRadius}px
                     </label>
                     <input
@@ -739,7 +739,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Padding: {settings.padding}px
                     </label>
                     <input
@@ -759,11 +759,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                 <div className="space-y-6">
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <label className="block text-sm font-medium text-white">Color Template</label>
+                      <label className="block text-sm font-medium text-on-inverse">Color Template</label>
                       <button
                         onClick={handleResetSlot}
                         disabled={saving}
-                        className="text-xs text-subtle hover:text-white flex items-center gap-1 disabled:opacity-50"
+                        className="text-xs text-subtle hover:text-on-inverse flex items-center gap-1 disabled:opacity-50"
                       >
                         <RotateCcw size={12} /> Reset this space
                       </button>
@@ -776,7 +776,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                           title={t.label}
                           aria-label={t.label}
                           className={`h-12 border-2 transition-colors ${
-                            settings.template === t.key ? 'border-white' : 'border-border hover:border-muted'
+                            settings.template === t.key ? 'border-border' : 'border-border hover:border-muted'
                           }`}
                           style={{ background: t.swatch }}
                         />
@@ -791,7 +791,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-white mb-1">Background</label>
+                      <label className="block text-xs font-medium text-on-inverse mb-1">Background</label>
                       <input
                         type="color"
                         value={toHexColor(settings.backgroundColor, '#ffffff')}
@@ -801,7 +801,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                       <p className="text-xs text-subtle mt-1">Title/CTA colors auto-adjust for contrast.</p>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-white mb-1">Title Text</label>
+                      <label className="block text-xs font-medium text-on-inverse mb-1">Title Text</label>
                       <input
                         type="color"
                         value={toHexColor(settings.titleColor, '#000000')}
@@ -810,7 +810,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-white mb-1">CTA Background</label>
+                      <label className="block text-xs font-medium text-on-inverse mb-1">CTA Background</label>
                       <input
                         type="color"
                         value={toHexColor(settings.ctaBackground, '#000000')}
@@ -819,7 +819,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-white mb-1">CTA Text</label>
+                      <label className="block text-xs font-medium text-on-inverse mb-1">CTA Text</label>
                       <input
                         type="color"
                         value={toHexColor(settings.ctaColor, '#ffffff')}
@@ -830,11 +830,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">Font</label>
+                    <label className="block text-sm font-medium text-on-inverse mb-2">Font</label>
                     <select
                       value={settings.fontFamily}
                       onChange={(e: any) => updateSetting('fontFamily', e.target.value)}
-                      className="w-full px-3 py-2 border border-border bg-surface-1 text-sm focus:outline-none focus:ring-1 focus:ring-white focus:border-white"
+                      className="w-full px-3 py-2 border border-border bg-surface-1 text-sm focus:outline-none focus:ring-1 focus:ring-white focus:border-border"
                     >
                       {FONT_OPTIONS.map(f => (
                         <option key={f.key} value={f.key}>{f.label}</option>
@@ -843,11 +843,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">Shadow</label>
+                    <label className="block text-sm font-medium text-on-inverse mb-2">Shadow</label>
                     <select
                       value={settings.shadow}
                       onChange={(e: any) => updateSetting('shadow', e.target.value)}
-                      className="w-full px-3 py-2 border border-border bg-surface-1 text-sm focus:outline-none focus:ring-1 focus:ring-white focus:border-white"
+                      className="w-full px-3 py-2 border border-border bg-surface-1 text-sm focus:outline-none focus:ring-1 focus:ring-white focus:border-border"
                     >
                       {shadowOptions.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -856,11 +856,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div className="flex items-center justify-between py-2">
-                    <label className="text-sm font-medium text-white">Glassmorphism</label>
+                    <label className="text-sm font-medium text-on-inverse">Glassmorphism</label>
                     <button
                       onClick={() => updateSetting('glassmorphism', !settings.glassmorphism)}
                       className={`relative w-12 h-6 transition-colors ${
-                        settings.glassmorphism ? 'bg-black' : 'bg-gray-300'
+                        settings.glassmorphism ? 'bg-inverse' : 'bg-gray-300'
                       }`}
                     >
                       <div className={`absolute top-1 w-4 h-4 bg-surface-1 transition-transform ${
@@ -875,11 +875,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
               {activeTab === 'content' && (
                 <div className="space-y-6">
                   <div className="flex items-center justify-between py-2">
-                    <label className="text-sm font-medium text-white">Show Image</label>
+                    <label className="text-sm font-medium text-on-inverse">Show Image</label>
                     <button
                       onClick={() => updateSetting('showImage', !settings.showImage)}
                       className={`relative w-12 h-6 transition-colors ${
-                        settings.showImage ? 'bg-black' : 'bg-gray-300'
+                        settings.showImage ? 'bg-inverse' : 'bg-gray-300'
                       }`}
                     >
                       <div className={`absolute top-1 w-4 h-4 bg-surface-1 transition-transform ${
@@ -889,11 +889,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div className="flex items-center justify-between py-2">
-                    <label className="text-sm font-medium text-white">Show Description</label>
+                    <label className="text-sm font-medium text-on-inverse">Show Description</label>
                     <button
                       onClick={() => updateSetting('showDescription', !settings.showDescription)}
                       className={`relative w-12 h-6 transition-colors ${
-                        settings.showDescription ? 'bg-black' : 'bg-gray-300'
+                        settings.showDescription ? 'bg-inverse' : 'bg-gray-300'
                       }`}
                     >
                       <div className={`absolute top-1 w-4 h-4 bg-surface-1 transition-transform ${
@@ -906,7 +906,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </p>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Title Size: {settings.titleSize}px
                     </label>
                     <input
@@ -920,7 +920,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-white mb-2">
+                    <label className="block text-sm font-medium text-on-inverse mb-2">
                       Description Size: {settings.descriptionSize}px
                     </label>
                     <input
@@ -939,7 +939,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
               {activeTab === 'code' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between mb-3">
-                    <label className="block text-sm font-medium text-white">Custom CSS Editor</label>
+                    <label className="block text-sm font-medium text-on-inverse">Custom CSS Editor</label>
                   </div>
 
                   {cssError && (
@@ -970,7 +970,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                     onClick={() => setPreviewDevice(device.name)}
                     className={`p-2 transition-colors ${
                       previewDevice === device.name
-                        ? 'bg-surface-3 text-white'
+                        ? 'bg-surface-3 text-on-inverse'
                         : 'text-subtle hover:bg-surface-2'
                     }`}
                     aria-label={`Preview on ${device.name}`}
@@ -999,11 +999,11 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-6 py-2 text-sm font-medium bg-black text-[#fff] hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="px-6 py-2 text-sm font-medium bg-inverse text-on-inverse hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
             {saving ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-border"></div>
                 Saving...
               </>
             ) : (

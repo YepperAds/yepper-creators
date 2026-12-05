@@ -44,6 +44,14 @@ export default function HotDealsSection({
   if (!deals.length) return null;
 
   const pickDeal = (deal: HotDeal) => {
+    const quoteItem = deal.items.find((item) => item.itemType === 'custom_quote' || item.isLegacyCustomQuote);
+    if (quoteItem) {
+      const slug = quoteItem.creatorUsername || quoteItem.creatorId;
+      if (slug) {
+        window.location.href = `/creator/${encodeURIComponent(String(slug))}?quotePlatform=tiktok&quoteServiceType=brand_visit`;
+        return;
+      }
+    }
     if (requireLogin) {
       redirectToLoginForDeal(deal.id);
       return;
@@ -57,7 +65,7 @@ export default function HotDealsSection({
         <h2
           id="hot-deals-title"
           className={`font-(--font-display) text-[22px] font-bold leading-tight ${
-            isLight ? 'text-[color:var(--mkt-ink)]' : 'text-white'
+            isLight ? 'text-[color:var(--mkt-ink)]' : 'text-main'
           }`}
         >
           Hot Deals
@@ -76,8 +84,9 @@ export default function HotDealsSection({
       >
         {deals.map((deal) => {
           const category = getBusinessCategory(deal.businessCategory);
-          const savings = deal.items.reduce((sum, item) => sum + (item.systemPrice - item.dealPrice), 0);
-          const cardTone = isLight ? 'bg-white text-[#0E0E0F]' : 'bg-surface-2 text-white';
+          const savings = deal.items.reduce((sum, item) => sum + (item.systemPrice || 0) - (item.dealPrice || 0), 0);
+          const quoteOnly = deal.items.some((item) => item.itemType === 'custom_quote' || item.isLegacyCustomQuote);
+          const cardTone = isLight ? 'bg-white text-[#0E0E0F]' : 'bg-surface-2 text-main';
           const detailTone = isLight ? 'text-[#5A5A60]' : 'text-muted';
 
           return (
@@ -133,11 +142,11 @@ export default function HotDealsSection({
                   isLight ? 'border-black/10' : 'border-[var(--yp-divider)]'
                 }`}>
                   <div>
-                    <p className={`text-sm ${detailTone}`}>Package price</p>
+                    <p className={`text-sm ${detailTone}`}>{quoteOnly ? 'Pricing' : 'Package price'}</p>
                     <p className="text-lg font-bold tabular-nums">
-                      RWF {deal.totalPrice.toLocaleString()}
+                      {quoteOnly ? 'Includes custom quote' : `RWF ${deal.totalPrice.toLocaleString()}`}
                     </p>
-                    {savings > 0 && (
+                    {!quoteOnly && savings > 0 && (
                       <p className={`mt-1 text-sm ${detailTone}`}>
                         Save RWF {savings.toLocaleString()}
                       </p>
@@ -146,9 +155,9 @@ export default function HotDealsSection({
                   <button
                     type="button"
                     onClick={() => pickDeal(deal)}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--yp-accent)] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)]"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--yp-accent)] px-4 text-sm font-semibold text-main transition-colors duration-150 hover:bg-[#C73820] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--yp-surface)]"
                   >
-                    View package <ArrowRightIcon className="h-4 w-4" />
+                    {quoteOnly ? 'Request a quote' : 'View package'} <ArrowRightIcon className="h-4 w-4" />
                   </button>
                 </div>
               </div>

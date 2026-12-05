@@ -33,7 +33,7 @@ const StepShell = ({ step, label, onBack, embedded, children }: { step: number; 
     return (
       <div>
         <div className="flex items-center mb-6">
-          <button onClick={onBack} className="flex items-center text-subtle hover:text-white transition-colors text-sm">
+          <button onClick={onBack} className="flex items-center text-subtle hover:text-on-inverse transition-colors text-sm">
             <ArrowLeft size={16} className="mr-1.5" /> Back
           </button>
         </div>
@@ -46,7 +46,7 @@ const StepShell = ({ step, label, onBack, embedded, children }: { step: number; 
       <header className="border-b border-border bg-background">
         <div className="max-w-6xl mx-auto px-4">
           <div className="h-16 flex items-center">
-            <button onClick={onBack} className="flex items-center text-subtle hover:text-white transition-colors">
+            <button onClick={onBack} className="flex items-center text-subtle hover:text-on-inverse transition-colors">
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
             </button>
@@ -266,7 +266,7 @@ const AddWebsiteForm = ({
 
           <button
             onClick={handleNext}
-            className="w-full bg-black text-[#fff] py-3 hover:bg-gray-800 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-inverse text-on-inverse py-3 hover:bg-gray-800 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
           >
             Continue
           </button>
@@ -283,14 +283,14 @@ const AddWebsiteForm = ({
       <StepShell step={2} label="Business Categories" onBack={handleBack} embedded={embedded}>
         <div className="flex items-start justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-white mb-2">What kind of businesses can advertise on your site?</h1>
+            <h1 className="text-2xl font-bold text-on-inverse mb-2">What kind of businesses can advertise on your site?</h1>
             <p className="text-subtle">Select the business types for <strong>{websiteData.name}</strong>.</p>
           </div>
         </div>
 
         {selectedBusinessCategories.length > 0 && (
           <div className="mb-8 p-5 border border-border bg-surface-1">
-            <h3 className="font-semibold text-white mb-3">Selected:</h3>
+            <h3 className="font-semibold text-on-inverse mb-3">Selected:</h3>
             <div className="flex flex-wrap gap-2">
               {selectedBusinessCategories.map(id => {
                 const cat = businessCategories.find(c => c.id === id);
@@ -330,14 +330,14 @@ const AddWebsiteForm = ({
         ) : (
           <div className="flex items-center justify-center min-h-96">
             <div className="text-center">
-              <h2 className="text-2xl font-semibold mb-4 text-white">No Categories Available</h2>
-              <button onClick={fetchBusinessCategories} className="bg-black text-[#fff] px-6 py-2 hover:bg-gray-800">Refresh</button>
+              <h2 className="text-2xl font-semibold mb-4 text-on-inverse">No Categories Available</h2>
+              <button onClick={fetchBusinessCategories} className="bg-inverse text-on-inverse px-6 py-2 hover:bg-gray-800">Refresh</button>
             </div>
           </div>
         )}
 
         <div className="mt-12 flex justify-between items-center">
-          <button onClick={handleBack} className="px-8 py-3 border border-border bg-surface-1 text-white hover:bg-surface-3 font-medium">
+          <button onClick={handleBack} className="px-8 py-3 border border-border bg-surface-1 text-on-inverse hover:bg-surface-3 font-medium">
             Back
           </button>
           <button
@@ -347,7 +347,7 @@ const AddWebsiteForm = ({
               setCurrentStep(3);
             }}
             disabled={selectedBusinessCategories.length === 0}
-            className="bg-black text-[#fff] px-8 py-3 hover:bg-gray-800 font-medium disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
+            className="bg-inverse text-on-inverse px-8 py-3 hover:bg-gray-800 font-medium disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
           >
             Continue
           </button>
@@ -366,7 +366,7 @@ const AddWebsiteForm = ({
       <div className="max-w-2xl mx-auto">
         <div className="border border-border bg-surface-1 p-8 space-y-6">
           <div>
-            <h2 className="text-lg font-bold text-white mb-1">Register your website's pages (optional)</h2>
+            <h2 className="text-lg font-bold text-on-inverse mb-1">Register your website's pages (optional)</h2>
           </div>
 
           {pages.length > 0 && (
@@ -374,7 +374,7 @@ const AddWebsiteForm = ({
               {pages.map((p) => (
                 <div key={p.path} className="flex items-center justify-between gap-2 px-4 py-2.5 bg-surface-2">
                   <div className="min-w-0">
-                    <span className="text-sm font-semibold text-white">{p.label}</span>
+                    <span className="text-sm font-semibold text-on-inverse">{p.label}</span>
                     <span className="text-xs text-subtle ml-2 font-mono">{p.path}</span>
                   </div>
                   <button
@@ -393,18 +393,18 @@ const AddWebsiteForm = ({
               value={pageLabel}
               onChange={(e) => setPageLabel(e.target.value)}
               placeholder="Label, e.g. Home"
-              className="flex-1 px-3 py-2 border border-border bg-surface-1 text-sm text-white outline-none focus:border-white/40"
+              className="flex-1 px-3 py-2 border border-border bg-surface-1 text-sm text-on-inverse outline-none focus:border-border"
             />
             <input
               value={pagePath}
               onChange={(e) => setPagePath(e.target.value)}
               placeholder="Path, e.g. /blog (full URL is fine too)"
               onKeyDown={(e) => { if (e.key === 'Enter') addPageRow(); }}
-              className="flex-1 px-3 py-2 border border-border bg-surface-1 text-sm text-white outline-none focus:border-white/40 font-mono"
+              className="flex-1 px-3 py-2 border border-border bg-surface-1 text-sm text-on-inverse outline-none focus:border-border font-mono"
             />
             <button
               onClick={addPageRow}
-              className="shrink-0 px-4 py-2 border border-border text-sm font-medium text-white hover:bg-surface-2"
+              className="shrink-0 px-4 py-2 border border-border text-sm font-medium text-on-inverse hover:bg-surface-2"
             >
               Add
             </button>
@@ -421,7 +421,7 @@ const AddWebsiteForm = ({
           <button
             onClick={handleFinalSubmit}
             disabled={isSubmitting}
-            className="w-full bg-black text-[#fff] py-3 hover:bg-gray-800 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-inverse text-on-inverse py-3 hover:bg-gray-800 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isSubmitting
               ? <><Loader size={16} className="animate-spin" /> Creating Website…</>

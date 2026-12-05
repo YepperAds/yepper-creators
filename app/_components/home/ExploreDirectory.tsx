@@ -82,12 +82,12 @@ export default function ExploreDirectory({
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-[#0E0E0F] text-white shadow-xs'
+                    ? 'bg-[#0E0E0F] text-on-inverse shadow-xs'
                     : 'border border-[#E4E2DC] bg-white text-[#5A5A60] hover:border-[#0E0E0F] hover:text-[#0E0E0F]'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-[#F0EDE8] text-[#7A7A80]'}`}>
+                <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${active ? 'bg-white/20 text-on-inverse' : 'bg-[#F0EDE8] text-[#7A7A80]'}`}>
                   {tab.count}
                 </span>
               </button>
@@ -104,7 +104,7 @@ export default function ExploreDirectory({
               onClick={() => setSelectedCategory('all')}
               className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
                 selectedCategory === 'all'
-                  ? 'bg-[#0E0E0F] text-white'
+                  ? 'bg-[#0E0E0F] text-on-inverse'
                   : 'bg-[#F0EDE8] text-[#5A5A60] hover:bg-[#E4E2DC]'
               }`}
             >
@@ -117,7 +117,7 @@ export default function ExploreDirectory({
                 onClick={() => setSelectedCategory(cat)}
                 className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
                   selectedCategory === cat
-                    ? 'bg-[#0E0E0F] text-white'
+                    ? 'bg-[#0E0E0F] text-on-inverse'
                     : 'bg-[#F0EDE8] text-[#5A5A60] hover:bg-[#E4E2DC]'
                 }`}
               >
@@ -233,13 +233,13 @@ export default function ExploreDirectory({
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#202025] to-[#111114]">
-                      <PlayIcon className="h-8 w-8 text-white/30" />
+                      <PlayIcon className="h-8 w-8 text-on-inverse" />
                     </div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                   {/* Platform badge */}
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-inverse px-2.5 py-1 text-[10px] font-bold text-on-inverse backdrop-blur-md">
                     <Image src={icon} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" />
                     {platform}
                   </span>
@@ -256,18 +256,18 @@ export default function ExploreDirectory({
                       <img
                         src={creator.avatar}
                         alt=""
-                        className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-sm shrink-0"
+                        className="h-9 w-9 rounded-full border-2 border-border object-cover shadow-sm shrink-0"
                       />
                     ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white text-xs font-bold text-[#0E0E0F]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-border bg-white text-xs font-bold text-[#0E0E0F]">
                         {creator.channelName?.[0] || 'C'}
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-white drop-shadow-sm">
+                      <p className="truncate text-sm font-bold text-on-inverse drop-shadow-sm">
                         {creator.channelName || creator.name}
                       </p>
-                      <p className="truncate text-[11px] text-white/80">
+                      <p className="truncate text-[11px] text-on-inverse">
                         {isTikTok && creator.username ? `@${creator.username.replace(/^@+/, '')}` : creator.whatTheyDo || `${platform} channel`}
                       </p>
                     </div>

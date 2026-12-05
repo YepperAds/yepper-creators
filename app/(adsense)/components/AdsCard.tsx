@@ -78,7 +78,7 @@ const AdsCard = ({ filteredAds, searchQuery, compact = false }: any) => {
               {/* CTA */}
               <div className={`relative ${compact ? 'mt-2' : 'mt-4'} flex items-center justify-center`}>
                 <div className="bg-surface-2 border border-border px-3 py-1.5 rounded-lg">
-                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-semibold text-white uppercase tracking-wide`}>
+                  <span className={`${compact ? 'text-[10px]' : 'text-xs'} font-semibold text-main uppercase tracking-wide`}>
                     Click to see your Ads
                   </span>
                 </div>
@@ -88,7 +88,7 @@ const AdsCard = ({ filteredAds, searchQuery, compact = false }: any) => {
         </Link>
       ) : (
         <div className={`text-center py-8 border border-border bg-surface-1 rounded-2xl ${height} flex flex-col items-center justify-center`}>
-          <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-white mb-1`}>
+          <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-main mb-1`}>
             {searchQuery ? 'No Campaigns Found' : 'No Active Campaigns Yet'}
           </h3>
           <p className={`${compact ? 'text-xs' : 'text-sm'} text-muted`}>

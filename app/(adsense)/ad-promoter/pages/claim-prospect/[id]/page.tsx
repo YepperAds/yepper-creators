@@ -90,7 +90,7 @@ export default function ClaimProspectPage() {
       <div className="min-h-screen w-full flex items-center justify-center bg-background px-4">
         <div className="max-w-md text-center">
           <AlertTriangle className="mx-auto mb-4 text-subtle" size={32} />
-          <h1 className="text-xl font-semibold text-white mb-2">This listing isn't available</h1>
+          <h1 className="text-xl font-semibold text-on-inverse mb-2">This listing isn't available</h1>
           <p className="text-subtle text-sm">It may have already been claimed, or the link is no longer valid.</p>
         </div>
       </div>
@@ -112,9 +112,9 @@ export default function ClaimProspectPage() {
             )}
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-wide text-subtle font-semibold mb-1">Your website is set up on Yepper</p>
-              <h1 className="text-2xl font-bold text-white truncate">{site.websiteName}</h1>
+              <h1 className="text-2xl font-bold text-on-inverse truncate">{site.websiteName}</h1>
               {siteUrl && (
-                <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-subtle hover:text-white underline underline-offset-2 break-all">
+                <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-subtle hover:text-on-inverse underline underline-offset-2 break-all">
                   {site.websiteLink}
                 </a>
               )}
@@ -132,7 +132,7 @@ export default function ClaimProspectPage() {
             <div className="space-y-2">
               {(site.spaces || []).map((s: any) => (
                 <div key={s.id} className="flex items-center justify-between border border-border px-4 py-3">
-                  <span className="text-white text-sm font-medium">{s.categoryName}</span>
+                  <span className="text-on-inverse text-sm font-medium">{s.categoryName}</span>
                   <span className="text-subtle text-sm">RWF {Number(s.price || 0).toLocaleString()}/month</span>
                 </div>
               ))}
@@ -155,7 +155,7 @@ export default function ClaimProspectPage() {
               type="button"
               onClick={handleGoogleLogin}
               disabled={isGoogleLoading}
-              className="w-full flex items-center justify-center px-4 py-3.5 rounded-xl border-2 border-border bg-surface-2 hover:bg-surface-3 transition-all duration-200 font-semibold text-white text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center px-4 py-3.5 rounded-xl border-2 border-border bg-surface-2 hover:bg-surface-3 transition-all duration-200 font-semibold text-on-inverse text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isGoogleLoading ? (
                 <Loader2 className="mr-3 h-5 w-5 animate-spin" />
@@ -169,7 +169,7 @@ export default function ClaimProspectPage() {
               type="button"
               onClick={handleClaim}
               disabled={isClaiming}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-black text-white py-3.5 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-inverse text-on-inverse py-3.5 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isClaiming ? (
                 <><Loader size={16} className="animate-spin" /> Claiming…</>

@@ -11,10 +11,10 @@ export default function LoginPage() {
   return (
     <div style={{ fontFamily: 'var(--font-poppins)' }}>
       <div className="mb-8 text-center">
-        <h2 className="mb-3 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
+        <h2 className="mb-3 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-main sm:text-5xl">
           Make your next move with Yepper
         </h2>
-        <p className="mx-auto max-w-sm text-[15px] leading-6 text-white/60">
+        <p className="mx-auto max-w-sm text-[15px] leading-6 text-main">
           Reach new audiences, grow your platform, and make every campaign count.
         </p>
       </div>

@@ -19,7 +19,7 @@ const TIER_COLOR = {
 
 /* ── shared styles ─────────────────────────────────────────────────────────── */
 const card = {
-  background: '#fff',
+  background: 'var(--admin-surface)',
   borderRadius: 12,
   boxShadow: '0 1px 4px rgba(0,0,0,0.07)',
   marginBottom: 28,
@@ -36,7 +36,7 @@ const th = {
   padding: '10px 16px',
   fontSize: 11,
   fontWeight: 600,
-  color: '#94a3b8',
+  color: 'var(--admin-text-secondary)',
   textTransform: 'uppercase',
   letterSpacing: '0.05em',
 };
@@ -66,7 +66,7 @@ function AdvertiserWarningModal({ label, itemName, advertisers, onConfirm, onCan
       padding: 16,
     }}>
       <div style={{
-        background: '#fff', borderRadius: 14, width: '100%', maxWidth: 480,
+        background: 'var(--admin-surface)', borderRadius: 14, width: '100%', maxWidth: 480,
         boxShadow: '0 20px 60px rgba(0,0,0,0.22)', overflow: 'hidden',
       }}>
         {/* Header */}
@@ -92,7 +92,7 @@ function AdvertiserWarningModal({ label, itemName, advertisers, onConfirm, onCan
                 <div style={{ fontWeight: 600, fontSize: 13, color: '#1e293b' }}>{a.businessName}</div>
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{a.email}</div>
                 {a.spaces && a.spaces.length > 0 && (
-                  <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+                  <div style={{ fontSize: 11, color: 'var(--admin-text-secondary)', marginTop: 4 }}>
                     📍 {a.spaces.join(', ')}
                   </div>
                 )}
@@ -106,13 +106,13 @@ function AdvertiserWarningModal({ label, itemName, advertisers, onConfirm, onCan
           <button
             onClick={onCancel}
             disabled={busy}
-            style={{ fontSize: 13, color: '#475569', border: '1px solid #e2e8f0', background: '#fff', padding: '8px 18px', borderRadius: 8, cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 13, color: '#475569', border: '1px solid #e2e8f0', background: 'var(--admin-surface)', padding: '8px 18px', borderRadius: 8, cursor: 'pointer', fontWeight: 500 }}>
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={busy}
-            style={{ fontSize: 13, color: '#fff', background: busy ? '#fca5a5' : '#ef4444', border: 'none', padding: '8px 18px', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 600 }}>
+            style={{ fontSize: 13, color: 'var(--admin-text-on-inverse)', background: 'var(--admin-error)', border: 'none', padding: '8px 18px', borderRadius: 8, cursor: busy ? 'not-allowed' : 'pointer', fontWeight: 600 }}>
             {busy ? 'Deleting…' : `Yes, Delete ${label}`}
           </button>
         </div>
@@ -236,8 +236,8 @@ function TierPicker({ tier, onSet, busy }) {
           onClick={() => onSet(value)}
           disabled={busy}
           style={{
-            fontSize: 11, fontWeight: 600, color: '#fff',
-            background: busy ? '#93c5fd' : '#2563eb', border: 'none',
+            fontSize: 11, fontWeight: 600, color: 'var(--admin-text-on-inverse)',
+            background: '#1d4ed8', border: 'none',
             borderRadius: 6, padding: '3px 9px', cursor: busy ? 'not-allowed' : 'pointer',
           }}
         >
@@ -364,7 +364,7 @@ export default function AdminUserContent() {
   };
 
   /* ── render ── */
-  if (loading) return <div style={{ color: '#94a3b8', padding: 40 }}>Loading…</div>;
+  if (loading) return <div style={{ color: 'var(--admin-text-secondary)', padding: 40 }}>Loading…</div>;
   if (!data)   return <div style={{ color: '#ef4444', padding: 40 }}>Failed to load content.</div>;
 
   const { websites, adSpaces, ads } = data;
@@ -378,7 +378,7 @@ export default function AdminUserContent() {
         <div style={{
           position: 'fixed', top: 24, right: 28, zIndex: 9999,
           background: toast.ok ? '#0f172a' : '#ef4444',
-          color: '#fff', padding: '12px 20px', borderRadius: 10,
+          color: 'var(--admin-text-on-inverse)', padding: '12px 20px', borderRadius: 10,
           fontSize: 13, fontWeight: 500, boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
         }}>
           {toast.ok ? '✓' : '✗'} {toast.msg}
@@ -386,12 +386,12 @@ export default function AdminUserContent() {
       )}
 
       {/* Breadcrumb */}
-      <div style={{ marginBottom: 20, fontSize: 13, color: '#94a3b8' }}>
-        <Link to="/users" style={{ color: '#94a3b8', textDecoration: 'none' }}>← Users</Link>
+      <div style={{ marginBottom: 20, fontSize: 13, color: 'var(--admin-text-secondary)' }}>
+        <Link to="/users" style={{ color: 'var(--admin-text-secondary)', textDecoration: 'none' }}>← Users</Link>
         {user && (
           <>
             <span style={{ margin: '0 6px' }}>/</span>
-            <Link to={`/users/${userId}`} style={{ color: '#94a3b8', textDecoration: 'none' }}>{user.name}</Link>
+            <Link to={`/users/${userId}`} style={{ color: 'var(--admin-text-secondary)', textDecoration: 'none' }}>{user.name}</Link>
             <span style={{ margin: '0 6px' }}>/</span>
             <span style={{ color: '#334155' }}>Content</span>
           </>
@@ -401,7 +401,7 @@ export default function AdminUserContent() {
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
         <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>User Content</h2>
-        {user && <p style={{ margin: 0, color: '#94a3b8', fontSize: 14 }}>{user.name} · {user.email}</p>}
+        {user && <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{user.name} · {user.email}</p>}
       </div>
 
       {/* Summary pills */}
@@ -412,7 +412,7 @@ export default function AdminUserContent() {
           { label: 'Ads',       value: ads.length,       color: '#059669' },
           { label: 'YouTube Slots Claimed', value: claimedYoutubeSlots, color: '#dc2626' },
         ].map(({ label, value, color }) => (
-          <div key={label} style={{ background: '#fff', borderRadius: 10, padding: '14px 22px', boxShadow: '0 1px 4px rgba(0,0,0,0.07)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div key={label} style={{ background: 'var(--admin-surface)', borderRadius: 10, padding: '14px 22px', boxShadow: '0 1px 4px rgba(0,0,0,0.07)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 22, fontWeight: 800, color }}>{value}</span>
             <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>{label}</span>
           </div>
@@ -423,7 +423,7 @@ export default function AdminUserContent() {
       <div style={card}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid #f0f0f0' }}>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-            YouTube Content <span style={{ color: '#94a3b8', fontWeight: 400 }}>({youtube.channel ? 'Connected' : 'Not connected'})</span>
+            YouTube Content <span style={{ color: 'var(--admin-text-secondary)', fontWeight: 400 }}>({youtube.channel ? 'Connected' : 'Not connected'})</span>
           </h3>
           {youtube.channel && (
             <div style={{ marginTop: 8, display: 'flex', gap: 16, flexWrap: 'wrap', color: '#64748b', fontSize: 12 }}>
@@ -438,7 +438,7 @@ export default function AdminUserContent() {
               <span>{fmt(youtube.channel.total_posts)} videos</span>
             </div>
           )}
-          <p style={{ margin: '6px 0 0 0', fontSize: 12, color: '#94a3b8' }}>
+          <p style={{ margin: '6px 0 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>
             Review all five creator ad positions. Clearing a claim makes that percentage available again without deleting payment history or the published video.
           </p>
         </div>
@@ -501,7 +501,7 @@ export default function AdminUserContent() {
       {/* ── WEBSITES ──────────────────────────────────────────────── */}
       <div style={card}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Websites <span style={{ color: '#94a3b8', fontWeight: 400 }}>({websites.length})</span></h3>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Websites <span style={{ color: 'var(--admin-text-secondary)', fontWeight: 400 }}>({websites.length})</span></h3>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead style={tableHead}>
@@ -518,14 +518,14 @@ export default function AdminUserContent() {
                 <tr key={w.id}>
                   <td style={td}>
                     <div style={{ fontWeight: 600, color: '#1e293b' }}>{w.website_name}</div>
-                    {w.image_url && <div style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>Has image</div>}
+                    {w.image_url && <div style={{ color: 'var(--admin-text-secondary)', fontSize: 11, marginTop: 2 }}>Has image</div>}
                   </td>
                   <td style={td}>
                     <a href={w.website_link} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12, textDecoration: 'none' }}>
                       {w.website_link}
                     </a>
                   </td>
-                  <td style={{ ...td, color: '#475569' }}>{fmt(w.monthly_traffic)}<span style={{ color: '#94a3b8' }}>/mo</span></td>
+                  <td style={{ ...td, color: '#475569' }}>{fmt(w.monthly_traffic)}<span style={{ color: 'var(--admin-text-secondary)' }}>/mo</span></td>
                   <td style={td}>
                     <TierPicker
                       tier={w.traffic_tier}
@@ -538,7 +538,7 @@ export default function AdminUserContent() {
                       {w.verification_status || 'pending'}
                     </span>
                   </td>
-                  <td style={{ ...td, color: '#94a3b8', fontSize: 12 }}>{date(w.created_at)}</td>
+                  <td style={{ ...td, color: 'var(--admin-text-secondary)', fontSize: 12 }}>{date(w.created_at)}</td>
                   <td style={td}>
                     <SmartDeleteButton
                       label="Website"
@@ -557,8 +557,8 @@ export default function AdminUserContent() {
       {/* ── AD SPACES ─────────────────────────────────────────────── */}
       <div style={card}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid #f0f0f0' }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ad Spaces <span style={{ color: '#94a3b8', fontWeight: 400 }}>({adSpaces.length})</span></h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: 12, color: '#94a3b8' }}>Ad spaces this user registered on their websites to sell to advertisers.</p>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ad Spaces <span style={{ color: 'var(--admin-text-secondary)', fontWeight: 400 }}>({adSpaces.length})</span></h3>
+          <p style={{ margin: '4px 0 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>Ad spaces this user registered on their websites to sell to advertisers.</p>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead style={tableHead}>
@@ -577,7 +577,7 @@ export default function AdminUserContent() {
                   <tr key={s.id}>
                     <td style={td}>
                       <div style={{ fontWeight: 600, color: '#1e293b' }}>{s.category_name}</div>
-                      {s.description && <div style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>{s.description.slice(0, 50)}{s.description.length > 50 ? '…' : ''}</div>}
+                      {s.description && <div style={{ color: 'var(--admin-text-secondary)', fontSize: 11, marginTop: 2 }}>{s.description.slice(0, 50)}{s.description.length > 50 ? '…' : ''}</div>}
                     </td>
                     <td style={{ ...td, color: '#475569', fontSize: 12 }}>{s.space_type}</td>
                     <td style={{ ...td, fontSize: 12, color: '#475569' }}>{site?.website_name || <em style={{ color: '#cbd5e1' }}>#{s.website_id}</em>}</td>
@@ -590,7 +590,7 @@ export default function AdminUserContent() {
                       />
                     </td>
                     <td style={{ ...td, color: '#64748b', fontSize: 12, textTransform: 'capitalize' }}>{s.default_language}</td>
-                    <td style={{ ...td, color: '#94a3b8', fontSize: 12 }}>{date(s.created_at)}</td>
+                    <td style={{ ...td, color: 'var(--admin-text-secondary)', fontSize: 12 }}>{date(s.created_at)}</td>
                     <td style={td}>
                       <SmartDeleteButton
                         label="Space"
@@ -610,8 +610,8 @@ export default function AdminUserContent() {
       {/* ── ADS ───────────────────────────────────────────────────── */}
       <div style={card}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid #f0f0f0' }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ads (Advertiser) <span style={{ color: '#94a3b8', fontWeight: 400 }}>({ads.length})</span></h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: 12, color: '#94a3b8' }}>Ads this user created as an advertiser to run on other websites.</p>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ads (Advertiser) <span style={{ color: 'var(--admin-text-secondary)', fontWeight: 400 }}>({ads.length})</span></h3>
+          <p style={{ margin: '4px 0 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>Ads this user created as an advertiser to run on other websites.</p>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead style={tableHead}>
@@ -633,7 +633,7 @@ export default function AdminUserContent() {
                   <tr key={a.id}>
                     <td style={td}>
                       <div style={{ fontWeight: 600, color: '#1e293b' }}>{a.business_name}</div>
-                      {a.business_location && <div style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>{a.business_location}</div>}
+                      {a.business_location && <div style={{ color: 'var(--admin-text-secondary)', fontSize: 11, marginTop: 2 }}>{a.business_location}</div>}
                     </td>
                     <td style={{ ...td, fontSize: 12 }}>
                       {a.business_link
@@ -647,7 +647,7 @@ export default function AdminUserContent() {
                         {active > 0 ? `${active} active` : 'Inactive'}
                       </span>
                     </td>
-                    <td style={{ ...td, color: '#94a3b8', fontSize: 12 }}>{date(a.created_at)}</td>
+                    <td style={{ ...td, color: 'var(--admin-text-secondary)', fontSize: 12 }}>{date(a.created_at)}</td>
                     <td style={td}>
                       <SmartDeleteButton
                         label="Ad"

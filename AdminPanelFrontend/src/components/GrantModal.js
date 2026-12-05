@@ -49,9 +49,9 @@ export default function GrantModal({ user, websites: propWebsites, onClose, onSu
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
           <div>
             <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>🎁 Grant Traffic/Views</h3>
-            <p style={{ margin: '4px 0 0 0', color: '#888', fontSize: 13 }}>for <strong>{user.name}</strong> ({user.email})</p>
+            <p style={{ margin: '4px 0 0 0', color: 'var(--admin-text-secondary)', fontSize: 13 }}>for <strong>{user.name}</strong> ({user.email})</p>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#aaa' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--admin-text-secondary)' }}>✕</button>
         </div>
 
         {result ? (
@@ -65,11 +65,11 @@ export default function GrantModal({ user, websites: propWebsites, onClose, onSu
                 : `Grant created. Note: email could not be sent — you can resend from the Grants page.`
               }
             </p>
-            <p style={{ color: '#888', fontSize: 12, margin: '0 0 24px 0' }}>
+            <p style={{ color: 'var(--admin-text-secondary)', fontSize: 12, margin: '0 0 24px 0' }}>
               The user will also see a "Set Analytics" button on their website dashboard.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-              <button onClick={onSuccess} style={btn('#111', '#fff')}>Done</button>
+              <button onClick={onSuccess} style={btn('var(--admin-inverse-surface)', 'var(--admin-text-on-inverse)')}>Done</button>
               <button onClick={() => { setResult(null); setWebsiteId(''); setNotes(''); }} style={btn('#f4f5f7', '#333')}>Create another</button>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default function GrantModal({ user, websites: propWebsites, onClose, onSu
                   <option key={w._id} value={w._id}>{w.websiteName} ({w.websiteLink})</option>
                 ))}
               </select>
-              <p style={{ color: '#aaa', fontSize: 12, margin: '6px 0 0 0' }}>
+              <p style={{ color: 'var(--admin-text-secondary)', fontSize: 12, margin: '6px 0 0 0' }}>
                 If blank, the user can set numbers for any of their websites.
               </p>
             </div>
@@ -129,7 +129,7 @@ export default function GrantModal({ user, websites: propWebsites, onClose, onSu
 
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button type="button" onClick={onClose} style={btn('#f4f5f7', '#333')}>Cancel</button>
-              <button type="submit" disabled={loading} style={{ ...btn('#111', '#fff'), opacity: loading ? 0.7 : 1 }}>
+              <button type="submit" disabled={loading} style={{ ...btn('var(--admin-inverse-surface)', 'var(--admin-text-on-inverse)'), cursor: loading ? 'wait' : 'pointer' }}>
                 {loading ? 'Creating…' : '✉️ Create & Send Email'}
               </button>
             </div>
@@ -145,9 +145,9 @@ const overlay = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
 };
 const modal = {
-  background: '#fff', borderRadius: 14, padding: 32, width: '100%', maxWidth: 520,
+  background: 'var(--admin-surface)', borderRadius: 14, padding: 32, width: '100%', maxWidth: 520,
   boxShadow: '0 20px 60px rgba(0,0,0,0.25)', maxHeight: '90vh', overflowY: 'auto',
 };
 const label  = { display: 'block', fontSize: 13, fontWeight: 500, color: '#444', marginBottom: 6 };
-const select = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 12px', fontSize: 14, fontFamily: 'inherit', outline: 'none', background: '#fff' };
+const select = { display: 'block', width: '100%', boxSizing: 'border-box', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 12px', fontSize: 14, fontFamily: 'inherit', outline: 'none', background: 'var(--admin-surface)' };
 const btn    = (bg, color) => ({ background: bg, color, border: 'none', borderRadius: 8, padding: '10px 22px', cursor: 'pointer', fontWeight: 600, fontSize: 14, fontFamily: 'inherit' });

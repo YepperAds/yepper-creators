@@ -268,7 +268,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                     onClick={() => setActiveTab(id)}
                                     className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all border-b-2 ${
                                         isActive
-                                            ? 'text-white border-white'
+                                            ? 'text-on-inverse border-border'
                                             : 'text-muted border-transparent hover:text-subtle hover:border-border'
                                     }`}
                                 >
@@ -320,7 +320,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                                     <div key={n} className="flex gap-2.5 bg-surface-1 border border-amber-400/20 p-3">
                                                         <div className="w-5 h-5 rounded-full bg-amber-400 text-black flex items-center justify-center font-bold text-xs shrink-0">{n}</div>
                                                         <div>
-                                                            <p className="text-xs font-semibold text-white">{t}</p>
+                                                            <p className="text-xs font-semibold text-on-inverse">{t}</p>
                                                             <p className="text-xs text-muted mt-0.5">{d}</p>
                                                         </div>
                                                     </div>
@@ -365,7 +365,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                             ) : pending.length === 0 && active.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border text-center">
                                     <Megaphone size={38} className="text-muted mb-4" />
-                                    <p className="text-base font-semibold text-white mb-1">No Ads Yet</p>
+                                    <p className="text-base font-semibold text-on-inverse mb-1">No Ads Yet</p>
                                     <p className="text-sm text-muted max-w-xs">Ads will appear here once advertisers place them in your ad spaces and they're approved.</p>
                                 </div>
                             ) : (
@@ -375,7 +375,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                     {pending.length > 0 && (
                                         <section>
                                             <div className="flex items-center gap-2 mb-4">
-                                                <h2 className="text-base font-bold text-white">Pending Review</h2>
+                                                <h2 className="text-base font-bold text-on-inverse">Pending Review</h2>
                                                 <span className="px-2 py-0.5 text-xs font-bold bg-amber-500 text-black">{pending.length}</span>
                                             </div>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -386,7 +386,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                                             <div className="p-4 flex items-start gap-3 border-b border-amber-400/20">
                                                                 {ad.imageUrl && <img src={ad.imageUrl} alt={ad.businessName} className="w-9 h-9 object-cover rounded shrink-0" />}
                                                                 <div className="flex-1 min-w-0">
-                                                                    <p className="font-bold text-white text-sm truncate">{ad.businessName}</p>
+                                                                    <p className="font-bold text-on-inverse text-sm truncate">{ad.businessName}</p>
                                                                     <p className="text-xs text-muted mt-0.5 line-clamp-2">{ad.adDescription}</p>
                                                                 </div>
                                                                 <span className="text-xs font-bold text-amber-300 shrink-0">{formatCurrency(ad.paymentAmount)}</span>
@@ -396,12 +396,12 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                                                 <div className="flex gap-2">
                                                                     <button
                                                                         onClick={() => window.open(ad.imageUrl || ad.videoUrl, '_blank')}
-                                                                        className="px-3 py-1.5 border border-border text-white hover:bg-surface-2 transition-colors text-xs font-medium"
+                                                                        className="px-3 py-1.5 border border-border text-on-inverse hover:bg-surface-2 transition-colors text-xs font-medium"
                                                                     >View</button>
                                                                     <button
                                                                         onClick={() => openRejectModal(ad)}
                                                                         disabled={rejecting === ad._id || walletBalance < (ad.paymentAmount || 0)}
-                                                                        className="px-3 py-1.5 bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 transition-colors text-xs font-medium flex items-center gap-1"
+                                                                        className="px-3 py-1.5 bg-red-600 text-on-inverse hover:bg-red-700 disabled:opacity-40 transition-colors text-xs font-medium flex items-center gap-1"
                                                                     >
                                                                         {rejecting === ad._id ? <><RefreshCw size={10} className="animate-spin" />Rejecting…</> : 'Reject'}
                                                                     </button>
@@ -418,7 +418,7 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                     {active.length > 0 && (
                                         <section>
                                             <div className="flex items-center gap-2 mb-4">
-                                                <h2 className="text-base font-bold text-white">Active Ads</h2>
+                                                <h2 className="text-base font-bold text-on-inverse">Active Ads</h2>
                                                 <span className="px-2 py-0.5 text-xs font-bold bg-emerald-500 text-black">{active.length}</span>
                                             </div>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -431,21 +431,21 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                                                             </div>
                                                         )}
                                                         <div className="p-4">
-                                                            <p className="font-bold text-white mb-1 text-sm">{ad.businessName}</p>
+                                                            <p className="font-bold text-on-inverse mb-1 text-sm">{ad.businessName}</p>
                                                             <p className="text-xs text-subtle mb-3 line-clamp-2">{ad.adDescription}</p>
                                                             <div className="grid grid-cols-2 gap-2 mb-3">
                                                                 <div className="bg-surface-2 border border-border p-2.5 text-center">
-                                                                    <p className="text-lg font-bold text-white">{ad.views || 0}</p>
+                                                                    <p className="text-lg font-bold text-on-inverse">{ad.views || 0}</p>
                                                                     <p className="text-xs text-muted">Views</p>
                                                                 </div>
                                                                 <div className="bg-surface-2 border border-border p-2.5 text-center">
-                                                                    <p className="text-lg font-bold text-white">{ad.clicks || 0}</p>
+                                                                    <p className="text-lg font-bold text-on-inverse">{ad.clicks || 0}</p>
                                                                     <p className="text-xs text-muted">Clicks</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 onClick={() => openAdModal(ad, website.id)}
-                                                                className="w-full py-2 text-xs font-medium border border-border text-white hover:bg-surface-2 transition-colors"
+                                                                className="w-full py-2 text-xs font-medium border border-border text-on-inverse hover:bg-surface-2 transition-colors"
                                                             >View Full Ad</button>
                                                         </div>
                                                     </div>
@@ -480,11 +480,11 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
             )}
 
             {isLanguageModalOpen && currentCategory && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-inverse flex items-center justify-center z-50 p-4">
                     <div className="bg-surface-1 border border-border rounded-2xl w-full max-w-sm overflow-hidden">
                         <div className="p-4 border-b border-border flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                                <p className="font-semibold text-white text-sm">Set Default Language</p>
+                                <p className="font-semibold text-on-inverse text-sm">Set Default Language</p>
                                 <p className="text-xs text-muted mt-0.5 truncate">
                                     {currentCategory.categoryName || currentCategory.spaceType}
                                 </p>
@@ -514,36 +514,36 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
                             ))}
                         </div>
                         <div className="p-4 border-t border-border flex justify-end gap-2">
-                            <button onClick={() => setIsLanguageModalOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-border text-white hover:bg-surface-2 transition-colors">Cancel</button>
-                            <button onClick={handleSaveLanguage} className="px-4 py-2 rounded-lg text-sm bg-orange-600 text-white font-medium hover:bg-orange-500 transition-colors">Save</button>
+                            <button onClick={() => setIsLanguageModalOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-border text-on-inverse hover:bg-surface-2 transition-colors">Cancel</button>
+                            <button onClick={handleSaveLanguage} className="px-4 py-2 rounded-lg text-sm bg-orange-600 text-on-inverse font-medium hover:bg-orange-500 transition-colors">Save</button>
                         </div>
                     </div>
                 </div>
             )}
 
             {showRejectModal && selectedAd && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+                <div className="fixed inset-0 bg-inverse flex items-center justify-center p-4 z-50">
                     <div className="bg-surface-1 border border-border max-w-md w-full p-6">
                         <div className="flex items-center justify-between mb-5">
-                            <p className="font-bold text-white">Reject Ad</p>
+                            <p className="font-bold text-on-inverse">Reject Ad</p>
                             <button onClick={closeRejectModal}><X size={16} className="text-muted" /></button>
                         </div>
-                        <p className="text-sm text-subtle mb-1">Rejecting: <strong className="text-white">{selectedAd.businessName}</strong></p>
-                        <p className="text-sm text-subtle mb-4">Refund: <strong className="text-white">{formatCurrency(selectedAd.paymentAmount)}</strong></p>
-                        <label className="block text-xs font-medium text-white mb-2 uppercase tracking-wide">Reason for rejection</label>
+                        <p className="text-sm text-subtle mb-1">Rejecting: <strong className="text-on-inverse">{selectedAd.businessName}</strong></p>
+                        <p className="text-sm text-subtle mb-4">Refund: <strong className="text-on-inverse">{formatCurrency(selectedAd.paymentAmount)}</strong></p>
+                        <label className="block text-xs font-medium text-on-inverse mb-2 uppercase tracking-wide">Reason for rejection</label>
                         <textarea
                             value={rejectionReason}
                             onChange={(e: any) => setRejectionReason(e.target.value)}
-                            className="w-full px-3 py-2 border border-border bg-surface-2 text-white placeholder-muted focus:outline-none text-sm resize-none"
+                            className="w-full px-3 py-2 border border-border bg-surface-2 text-on-inverse placeholder-muted focus:outline-none text-sm resize-none"
                             rows={3}
                             placeholder="Why are you rejecting this ad?"
                         />
                         <div className="flex justify-end gap-2 mt-4">
-                            <button onClick={closeRejectModal} disabled={rejecting === selectedAd._id} className="px-4 py-2 text-sm border border-border text-white hover:bg-surface-2 transition-colors">Cancel</button>
+                            <button onClick={closeRejectModal} disabled={rejecting === selectedAd._id} className="px-4 py-2 text-sm border border-border text-on-inverse hover:bg-surface-2 transition-colors">Cancel</button>
                             <button
                                 onClick={handleRejectAd}
                                 disabled={!rejectionReason.trim() || rejecting === selectedAd._id}
-                                className="px-4 py-2 text-sm bg-red-600 text-white font-medium hover:bg-red-700 disabled:opacity-40 transition-colors flex items-center gap-2"
+                                className="px-4 py-2 text-sm bg-red-600 text-on-inverse font-medium hover:bg-red-700 disabled:opacity-40 transition-colors flex items-center gap-2"
                             >
                                 {rejecting === selectedAd._id ? <><RefreshCw size={11} className="animate-spin" />Rejecting…</> : 'Reject Ad'}
                             </button>
@@ -580,12 +580,12 @@ const WebsiteDetails = ({ websiteId: websiteIdProp, embedded }: { websiteId?: st
             {/* Add ad space: centered dialog, portaled to <body> so it's never
                 constrained by an ancestor inside the embedded dashboard layout */}
             {categoriesForm && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-50 bg-inverse backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="bg-surface-1 border border-border rounded-2xl w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden">
                         <div className="shrink-0 flex items-center justify-between px-6 h-14 border-b border-border">
-                            <p className="text-sm font-semibold text-white">Add New Ad Space</p>
+                            <p className="text-sm font-semibold text-on-inverse">Add New Ad Space</p>
                             <button onClick={handleCloseCategoriesForm} className="p-1.5 rounded-lg hover:bg-surface-3 border border-border transition-colors">
-                                <X size={15} className="text-white" />
+                                <X size={15} className="text-on-inverse" />
                             </button>
                         </div>
                         <div className="flex-1 min-h-0 overflow-y-auto">
@@ -870,7 +870,7 @@ export default WebsiteDetails;
 //                                     onClick={() => setActiveTab(id)}
 //                                     className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all border-b-2 ${
 //                                         isActive
-//                                             ? 'text-white border-white'
+//                                             ? 'text-on-inverse border-border'
 //                                             : 'text-muted border-transparent hover:text-subtle hover:border-border'
 //                                     }`}
 //                                 >
@@ -922,7 +922,7 @@ export default WebsiteDetails;
 //                                                     <div key={n} className="flex gap-2.5 bg-surface-1 border border-amber-400/20 p-3">
 //                                                         <div className="w-5 h-5 rounded-full bg-amber-400 text-black flex items-center justify-center font-bold text-xs shrink-0">{n}</div>
 //                                                         <div>
-//                                                             <p className="text-xs font-semibold text-white">{t}</p>
+//                                                             <p className="text-xs font-semibold text-on-inverse">{t}</p>
 //                                                             <p className="text-xs text-muted mt-0.5">{d}</p>
 //                                                         </div>
 //                                                     </div>
@@ -966,7 +966,7 @@ export default WebsiteDetails;
 //                             ) : pending.length === 0 && active.length === 0 ? (
 //                                 <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border text-center">
 //                                     <Megaphone size={38} className="text-muted mb-4" />
-//                                     <p className="text-base font-semibold text-white mb-1">No Ads Yet</p>
+//                                     <p className="text-base font-semibold text-on-inverse mb-1">No Ads Yet</p>
 //                                     <p className="text-sm text-muted max-w-xs">Ads will appear here once advertisers place them in your ad spaces and they're approved.</p>
 //                                 </div>
 //                             ) : (
@@ -976,7 +976,7 @@ export default WebsiteDetails;
 //                                     {pending.length > 0 && (
 //                                         <section>
 //                                             <div className="flex items-center gap-2 mb-4">
-//                                                 <h2 className="text-base font-bold text-white">Pending Review</h2>
+//                                                 <h2 className="text-base font-bold text-on-inverse">Pending Review</h2>
 //                                                 <span className="px-2 py-0.5 text-xs font-bold bg-amber-500 text-black">{pending.length}</span>
 //                                             </div>
 //                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -987,7 +987,7 @@ export default WebsiteDetails;
 //                                                             <div className="p-4 flex items-start gap-3 border-b border-amber-400/20">
 //                                                                 {ad.imageUrl && <img src={ad.imageUrl} alt={ad.businessName} className="w-9 h-9 object-cover rounded shrink-0" />}
 //                                                                 <div className="flex-1 min-w-0">
-//                                                                     <p className="font-bold text-white text-sm truncate">{ad.businessName}</p>
+//                                                                     <p className="font-bold text-on-inverse text-sm truncate">{ad.businessName}</p>
 //                                                                     <p className="text-xs text-muted mt-0.5 line-clamp-2">{ad.adDescription}</p>
 //                                                                 </div>
 //                                                                 <span className="text-xs font-bold text-amber-300 shrink-0">{formatCurrency(ad.paymentAmount)}</span>
@@ -997,12 +997,12 @@ export default WebsiteDetails;
 //                                                                 <div className="flex gap-2">
 //                                                                     <button
 //                                                                         onClick={() => window.open(ad.imageUrl || ad.videoUrl, '_blank')}
-//                                                                         className="px-3 py-1.5 border border-border text-white hover:bg-surface-2 transition-colors text-xs font-medium"
+//                                                                         className="px-3 py-1.5 border border-border text-on-inverse hover:bg-surface-2 transition-colors text-xs font-medium"
 //                                                                     >View</button>
 //                                                                     <button
 //                                                                         onClick={() => openRejectModal(ad)}
 //                                                                         disabled={rejecting === ad._id || walletBalance < (ad.paymentAmount || 0)}
-//                                                                         className="px-3 py-1.5 bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 transition-colors text-xs font-medium flex items-center gap-1"
+//                                                                         className="px-3 py-1.5 bg-red-600 text-on-inverse hover:bg-red-700 disabled:opacity-40 transition-colors text-xs font-medium flex items-center gap-1"
 //                                                                     >
 //                                                                         {rejecting === ad._id ? <><RefreshCw size={10} className="animate-spin" />Rejecting…</> : 'Reject'}
 //                                                                     </button>
@@ -1019,7 +1019,7 @@ export default WebsiteDetails;
 //                                     {active.length > 0 && (
 //                                         <section>
 //                                             <div className="flex items-center gap-2 mb-4">
-//                                                 <h2 className="text-base font-bold text-white">Active Ads</h2>
+//                                                 <h2 className="text-base font-bold text-on-inverse">Active Ads</h2>
 //                                                 <span className="px-2 py-0.5 text-xs font-bold bg-emerald-500 text-black">{active.length}</span>
 //                                             </div>
 //                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1032,21 +1032,21 @@ export default WebsiteDetails;
 //                                                             </div>
 //                                                         )}
 //                                                         <div className="p-4">
-//                                                             <p className="font-bold text-white mb-1 text-sm">{ad.businessName}</p>
+//                                                             <p className="font-bold text-on-inverse mb-1 text-sm">{ad.businessName}</p>
 //                                                             <p className="text-xs text-subtle mb-3 line-clamp-2">{ad.adDescription}</p>
 //                                                             <div className="grid grid-cols-2 gap-2 mb-3">
 //                                                                 <div className="bg-surface-2 border border-border p-2.5 text-center">
-//                                                                     <p className="text-lg font-bold text-white">{ad.views || 0}</p>
+//                                                                     <p className="text-lg font-bold text-on-inverse">{ad.views || 0}</p>
 //                                                                     <p className="text-xs text-muted">Views</p>
 //                                                                 </div>
 //                                                                 <div className="bg-surface-2 border border-border p-2.5 text-center">
-//                                                                     <p className="text-lg font-bold text-white">{ad.clicks || 0}</p>
+//                                                                     <p className="text-lg font-bold text-on-inverse">{ad.clicks || 0}</p>
 //                                                                     <p className="text-xs text-muted">Clicks</p>
 //                                                                 </div>
 //                                                             </div>
 //                                                             <button
 //                                                                 onClick={() => openAdModal(ad, website.id)}
-//                                                                 className="w-full py-2 text-xs font-medium border border-border text-white hover:bg-surface-2 transition-colors"
+//                                                                 className="w-full py-2 text-xs font-medium border border-border text-on-inverse hover:bg-surface-2 transition-colors"
 //                                                             >View Full Ad</button>
 //                                                         </div>
 //                                                     </div>
@@ -1081,11 +1081,11 @@ export default WebsiteDetails;
 //             )}
 
 //             {isLanguageModalOpen && currentCategory && (
-//                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+//                 <div className="fixed inset-0 bg-inverse flex items-center justify-center z-50 p-4">
 //                     <div className="bg-surface-1 border border-border rounded-2xl w-full max-w-sm overflow-hidden">
 //                         <div className="p-4 border-b border-border flex items-start justify-between gap-2">
 //                             <div className="min-w-0">
-//                                 <p className="font-semibold text-white text-sm">Set Default Language</p>
+//                                 <p className="font-semibold text-on-inverse text-sm">Set Default Language</p>
 //                                 <p className="text-xs text-muted mt-0.5 truncate">
 //                                     {currentCategory.categoryName || currentCategory.spaceType}
 //                                 </p>
@@ -1115,36 +1115,36 @@ export default WebsiteDetails;
 //                             ))}
 //                         </div>
 //                         <div className="p-4 border-t border-border flex justify-end gap-2">
-//                             <button onClick={() => setIsLanguageModalOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-border text-white hover:bg-surface-2 transition-colors">Cancel</button>
-//                             <button onClick={handleSaveLanguage} className="px-4 py-2 rounded-lg text-sm bg-orange-600 text-white font-medium hover:bg-orange-500 transition-colors">Save</button>
+//                             <button onClick={() => setIsLanguageModalOpen(false)} className="px-4 py-2 rounded-lg text-sm border border-border text-on-inverse hover:bg-surface-2 transition-colors">Cancel</button>
+//                             <button onClick={handleSaveLanguage} className="px-4 py-2 rounded-lg text-sm bg-orange-600 text-on-inverse font-medium hover:bg-orange-500 transition-colors">Save</button>
 //                         </div>
 //                     </div>
 //                 </div>
 //             )}
 
 //             {showRejectModal && selectedAd && (
-//                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+//                 <div className="fixed inset-0 bg-inverse flex items-center justify-center p-4 z-50">
 //                     <div className="bg-surface-1 border border-border max-w-md w-full p-6">
 //                         <div className="flex items-center justify-between mb-5">
-//                             <p className="font-bold text-white">Reject Ad</p>
+//                             <p className="font-bold text-on-inverse">Reject Ad</p>
 //                             <button onClick={closeRejectModal}><X size={16} className="text-muted" /></button>
 //                         </div>
-//                         <p className="text-sm text-subtle mb-1">Rejecting: <strong className="text-white">{selectedAd.businessName}</strong></p>
-//                         <p className="text-sm text-subtle mb-4">Refund: <strong className="text-white">{formatCurrency(selectedAd.paymentAmount)}</strong></p>
-//                         <label className="block text-xs font-medium text-white mb-2 uppercase tracking-wide">Reason for rejection</label>
+//                         <p className="text-sm text-subtle mb-1">Rejecting: <strong className="text-on-inverse">{selectedAd.businessName}</strong></p>
+//                         <p className="text-sm text-subtle mb-4">Refund: <strong className="text-on-inverse">{formatCurrency(selectedAd.paymentAmount)}</strong></p>
+//                         <label className="block text-xs font-medium text-on-inverse mb-2 uppercase tracking-wide">Reason for rejection</label>
 //                         <textarea
 //                             value={rejectionReason}
 //                             onChange={(e: any) => setRejectionReason(e.target.value)}
-//                             className="w-full px-3 py-2 border border-border bg-surface-2 text-white placeholder-muted focus:outline-none text-sm resize-none"
+//                             className="w-full px-3 py-2 border border-border bg-surface-2 text-on-inverse placeholder-muted focus:outline-none text-sm resize-none"
 //                             rows={3}
 //                             placeholder="Why are you rejecting this ad?"
 //                         />
 //                         <div className="flex justify-end gap-2 mt-4">
-//                             <button onClick={closeRejectModal} disabled={rejecting === selectedAd._id} className="px-4 py-2 text-sm border border-border text-white hover:bg-surface-2 transition-colors">Cancel</button>
+//                             <button onClick={closeRejectModal} disabled={rejecting === selectedAd._id} className="px-4 py-2 text-sm border border-border text-on-inverse hover:bg-surface-2 transition-colors">Cancel</button>
 //                             <button
 //                                 onClick={handleRejectAd}
 //                                 disabled={!rejectionReason.trim() || rejecting === selectedAd._id}
-//                                 className="px-4 py-2 text-sm bg-red-600 text-white font-medium hover:bg-red-700 disabled:opacity-40 transition-colors flex items-center gap-2"
+//                                 className="px-4 py-2 text-sm bg-red-600 text-on-inverse font-medium hover:bg-red-700 disabled:opacity-40 transition-colors flex items-center gap-2"
 //                             >
 //                                 {rejecting === selectedAd._id ? <><RefreshCw size={11} className="animate-spin" />Rejecting…</> : 'Reject Ad'}
 //                             </button>
@@ -1181,12 +1181,12 @@ export default WebsiteDetails;
 //             {/* Add ad space: centered dialog, portaled to <body> so it's never
 //                 constrained by an ancestor inside the embedded dashboard layout */}
 //             {categoriesForm && typeof document !== 'undefined' && createPortal(
-//                 <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+//                 <div className="fixed inset-0 z-50 bg-inverse backdrop-blur-sm flex items-center justify-center p-4">
 //                     <div className="bg-surface-1 border border-border rounded-2xl w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden">
 //                         <div className="shrink-0 flex items-center justify-between px-6 h-14 border-b border-border">
-//                             <p className="text-sm font-semibold text-white">Add New Ad Space</p>
+//                             <p className="text-sm font-semibold text-on-inverse">Add New Ad Space</p>
 //                             <button onClick={handleCloseCategoriesForm} className="p-1.5 rounded-lg hover:bg-surface-3 border border-border transition-colors">
-//                                 <X size={15} className="text-white" />
+//                                 <X size={15} className="text-on-inverse" />
 //                             </button>
 //                         </div>
 //                         <div className="flex-1 min-h-0 overflow-y-auto">

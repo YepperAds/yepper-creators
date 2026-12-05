@@ -48,7 +48,7 @@ export default function AdminUsers() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Users</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>{total} total users</p>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{total} total users</p>
         </div>
       </div>
 
@@ -63,20 +63,20 @@ export default function AdminUsers() {
       </div>
 
       {/* Table */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
               {['Name','Email','Websites','Status','Verified','Joined','Actions'].map(h => (
-                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
+                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No users found</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No users found</td></tr>
             ) : users.map(u => {
               const badge = u.grantStatus ? BADGE[u.grantStatus] : null;
               return (
@@ -85,11 +85,11 @@ export default function AdminUsers() {
                     <Link to={`/users/${u._id}`} style={{ color: '#111', textDecoration: 'none' }}>{u.name}</Link>
                   </td>
                   <td style={{ padding: '12px 16px', color: '#666' }}>{u.email}</td>
-                  <td style={{ padding: '12px 16px', color: '#888' }}>{u.websiteCount}</td>
+                  <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{u.websiteCount}</td>
                   <td style={{ padding: '12px 16px' }}>
                     {badge
                       ? <span style={{ background: badge.bg, color: badge.color, padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{badge.label}</span>
-                      : <span style={{ color: '#ccc', fontSize: 12 }}>—</span>
+                      : <span style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>—</span>
                     }
                   </td>
                   <td style={{ padding: '12px 16px' }}>
@@ -97,7 +97,7 @@ export default function AdminUsers() {
                       {u.isVerified ? '✓ Yes' : '✗ No'}
                     </span>
                   </td>
-                  <td style={{ padding: '12px 16px', color: '#aaa', fontSize: 13 }}>
+                  <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
                     {new Date(u.createdAt).toLocaleDateString()}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
@@ -112,7 +112,7 @@ export default function AdminUsers() {
                       </Link>
                       <button
                         onClick={() => setGrantTarget({ user: u })}
-                        style={{ fontSize: 12, color: '#fff', background: '#111', border: 'none', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
+                        style={{ fontSize: 12, color: 'var(--admin-text-on-inverse)', background: '#111', border: 'none', padding: '4px 10px', borderRadius: 6, cursor: 'pointer' }}>
                         🎁 Grant
                       </button>
                     </div>

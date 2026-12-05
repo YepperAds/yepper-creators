@@ -256,7 +256,7 @@ function BusinessForm() {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -311,12 +311,12 @@ function BusinessForm() {
                 <button
                   type="button"
                   onClick={() => setShowCategoryModal(true)}
-                  className={`w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-left focus:outline-none focus:ring-2 focus:ring-white focus:border-white transition-colors ${
+                  className={`w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-left focus:outline-none focus:ring-2 focus:ring-white focus:border-border transition-colors ${
                     errors.businessCategories ? 'border-red-500' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={businessData.businessCategories.length ? 'text-white' : 'text-muted'}>
+                    <span className={businessData.businessCategories.length ? 'text-on-inverse' : 'text-muted'}>
                       {getSelectedCategoryLabels() || 'Select your business category'}
                     </span>
                   </div>
@@ -399,12 +399,12 @@ function BusinessForm() {
 
       {/* Category Selection Modal */}
       {showCategoryModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-surface-1 border border-border max-w-4xl w-full max-h-[80vh] overflow-hidden">
             {/* Modal Header */}
             <div className="border-b border-border p-6 flex items-center justify-between">
               <div className="flex items-center">
-                <h3 className="text-xl font-semibold text-white">Select Business Category</h3>
+                <h3 className="text-xl font-semibold text-on-inverse">Select Business Category</h3>
               </div>
               <button
                 onClick={() => setShowCategoryModal(false)}

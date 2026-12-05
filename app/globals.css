@@ -239,6 +239,11 @@ html[data-theme="dark"] .yp-mesh {
   background-attachment: fixed;
 }
 
+.bg-coral,
+.bg-coral-dark {
+  color: var(--yp-text-on-inverse);
+}
+
 /* Website-card attention motion: a logo is static, so give the tile
    its own life: a light sweep across the gradient + a gentle logo float,
    the non-video equivalent of the YouTube cards' autoplay loop. ── */
@@ -303,11 +308,11 @@ html[data-theme="dark"] .yp-mesh {
    photo, in either theme. ─────────────────────────────────────────────── */
 .category-photo-card {
   border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--yp-highlight-35);
   box-shadow:
     8px 8px 18px var(--clay-shadow-dark),
     -6px -6px 16px var(--clay-shadow-light),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    inset 0 1px 0 var(--yp-highlight-50);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .category-photo-card:hover {
@@ -315,13 +320,13 @@ html[data-theme="dark"] .yp-mesh {
   box-shadow:
     10px 10px 22px var(--clay-shadow-dark),
     -7px -7px 18px var(--clay-shadow-light),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    inset 0 1px 0 var(--yp-highlight-50);
 }
 .category-photo-selected {
   box-shadow:
     8px 8px 18px var(--clay-shadow-dark),
     -6px -6px 16px var(--clay-shadow-light),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 var(--yp-highlight-50),
     0 0 0 3px var(--color-coral);
 }
 .category-photo-scrim {
@@ -358,8 +363,8 @@ html[data-theme="dark"] .yp-mesh {
 }
 
 @keyframes yp-cta-glow-pulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(255, 255, 255, 0.55); }
-  50%      { box-shadow: 0 0 28px rgba(255, 255, 255, 0.95); }
+  0%, 100% { box-shadow: 0 0 14px var(--yp-highlight-55); }
+  50%      { box-shadow: 0 0 28px var(--yp-highlight-95); }
 }
 .yp-cta-glow-pulse {
   animation: yp-cta-glow-pulse 1.7s ease-in-out infinite;
@@ -411,8 +416,8 @@ html[data-theme="dark"] .yp-mesh {
   background-color: #e8472b;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.14) 0px,
-    rgba(255, 255, 255, 0.14) 14px,
+    var(--yp-highlight-14) 0px,
+    var(--yp-highlight-14) 14px,
     transparent 14px,
     transparent 28px
   );

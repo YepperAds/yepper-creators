@@ -250,7 +250,7 @@ const Wallet = () => {
             <div className="h-16 flex items-center justify-between">
               <button 
                 onClick={() => router.back()} 
-                className="flex items-center text-subtle hover:text-white transition-colors"
+                className="flex items-center text-subtle hover:text-main transition-colors"
               >
                 <ArrowLeft size={18} className="mr-2" />
                 <span className="font-medium">Back</span>
@@ -279,7 +279,7 @@ const Wallet = () => {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-main transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -301,7 +301,7 @@ const Wallet = () => {
                   placeholder="Search transactions..."
                   value={searchQuery}
                   onChange={handleSearch}
-                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 rounded-full text-white placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 rounded-full text-main placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
                 />
               </div>
             </div>
@@ -353,11 +353,11 @@ const Wallet = () => {
           <Grid cols={4} gap={6} className="mb-12">
             <div className="border border-border bg-surface-1 p-6 transition-all duration-200 hover:bg-surface-2">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-white">Available Balance</h3>
+                <h3 className="text-lg font-semibold text-main">Available Balance</h3>
               </div>
 
               <div className="mb-6">
-                <p className="text-2xl font-bold text-white">
+                <p className="text-2xl font-bold text-main">
                   {formatCurrency(wallet?.balance || 0)}
                 </p>
               </div>
@@ -365,13 +365,13 @@ const Wallet = () => {
 
             <div className="border border-border bg-surface-1 p-6 transition-all duration-200 hover:bg-surface-2">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-lg font-semibold text-main">
                   {walletType === 'webOwner' ? 'Total Earned' : 'Total Spent'}
                 </h3>
               </div>
 
               <div className="mb-6">
-                <p className="text-2xl font-bold text-white">
+                <p className="text-2xl font-bold text-main">
                   {formatCurrency(walletType === 'webOwner' ? (wallet?.totalEarned || 0) : (wallet?.totalSpent || 0))}
                 </p>
               </div>
@@ -379,11 +379,11 @@ const Wallet = () => {
 
             <div className="border border-border bg-surface-1 p-6 transition-all duration-200 hover:bg-surface-2">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-white">Total Refunded</h3>
+                <h3 className="text-lg font-semibold text-main">Total Refunded</h3>
               </div>
 
               <div className="mb-6">
-                <p className="text-2xl font-bold text-white">
+                <p className="text-2xl font-bold text-main">
                   {formatCurrency(wallet?.totalRefunded || 0)}
                 </p>
               </div>
@@ -391,11 +391,11 @@ const Wallet = () => {
 
             <div className="border border-border bg-surface-1 p-6 transition-all duration-200 hover:bg-surface-2">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-white">Last Updated</h3>
+                <h3 className="text-lg font-semibold text-main">Last Updated</h3>
               </div>
 
               <div className="mb-6">
-                <p className="text-sm text-white">
+                <p className="text-sm text-main">
                   {wallet?.lastUpdated ? formatDate(wallet.lastUpdated) : 'Never'}
                 </p>
               </div>
@@ -405,7 +405,7 @@ const Wallet = () => {
           {/* Transaction History */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+              <h2 className="text-2xl font-bold text-main flex items-center gap-3">
                 Transaction History
               </h2>
               <Button
@@ -439,13 +439,13 @@ const Wallet = () => {
                     {/* Header */}
                     <div className="flex justify-between items-start mb-6">
                       <div className="flex items-center">
-                        <h3 className="text-lg font-semibold text-white">
+                        <h3 className="text-lg font-semibold text-main">
                           {getTransactionTypeDisplay(transaction)}
                         </h3>
                       </div>
                       <div className="text-right">
                         <div className={`text-sm font-semibold ${
-                          transaction.amount > 0 ? 'text-white' : 'text-subtle'
+                          transaction.amount > 0 ? 'text-main' : 'text-subtle'
                         }`}>
                           {transaction.amount > 0 ? '+' : '-'}{formatCurrency(transaction.amount)}
                         </div>

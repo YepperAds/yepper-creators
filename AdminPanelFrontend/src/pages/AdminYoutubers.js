@@ -216,12 +216,12 @@ export default function AdminYoutubers() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Youtubers</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>{total} YouTube channels, including mock profiles. Verification confirms eligibility for real creators; each long video still needs separate admin approval.</p>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{total} YouTube channels, including mock profiles. Verification confirms eligibility for real creators; each long video still needs separate admin approval.</p>
         </div>
         <button
           type="button"
           onClick={() => setMockFormOpen(open => !open)}
-          style={{ ...pageBtn, background: '#111', borderColor: '#111', color: '#fff', fontWeight: 700 }}
+          style={{ ...pageBtn, background: '#111', borderColor: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700 }}
         >
           {mockFormOpen ? 'Cancel' : '+ Add mock channel'}
         </button>
@@ -239,9 +239,9 @@ export default function AdminYoutubers() {
       )}
 
       {mockFormOpen && (
-        <form onSubmit={addMockYoutuber} style={{ background: '#fff', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
+        <form onSubmit={addMockYoutuber} style={{ background: 'var(--admin-surface)', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
           <h3 style={{ margin: '0 0 4px', fontSize: 16 }}>Add a mock YouTube channel</h3>
-          <p style={{ margin: '0 0 14px', color: '#888', fontSize: 12 }}>
+          <p style={{ margin: '0 0 14px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>
             Mock channels are labeled in admin and can be selected as YouTube items when building Hot Deals.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
@@ -267,7 +267,7 @@ export default function AdminYoutubers() {
               <input type="url" value={mockForm.featuredVideoUrl} onChange={e => setMockForm(current => ({ ...current, featuredVideoUrl: e.target.value }))} style={inputStyle} placeholder="https://www.youtube.com/watch?v=…" />
             </label>
           </div>
-          <button type="submit" disabled={mockSaving} style={{ ...pageBtn, marginTop: 14, background: '#111', borderColor: '#111', color: '#fff', fontWeight: 700, opacity: mockSaving ? 0.6 : 1 }}>
+          <button type="submit" disabled={mockSaving} style={{ ...pageBtn, marginTop: 14, background: '#111', borderColor: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700, opacity: mockSaving ? 0.6 : 1 }}>
             {mockSaving ? 'Adding…' : 'Add mock channel'}
           </button>
         </form>
@@ -275,7 +275,7 @@ export default function AdminYoutubers() {
 
       <section
         aria-label="Bulk channel verification"
-        style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, padding: '12px 14px', background: '#fff', border: '1px solid #e6eaf0', borderRadius: 10 }}
+        style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, padding: '12px 14px', background: 'var(--admin-surface)', border: '1px solid #e6eaf0', borderRadius: 10 }}
       >
         <strong style={{ color: '#333', fontSize: 13 }}>{visibleSelectedCount} selected on this page</strong>
         <button
@@ -299,7 +299,7 @@ export default function AdminYoutubers() {
             type="button"
             onClick={() => setSelectedCreators([])}
             disabled={bulkBusy}
-            style={{ ...pageBtn, background: '#fff', color: '#666' }}
+            style={{ ...pageBtn, background: 'var(--admin-surface)', color: '#666' }}
           >
             Clear selection
           </button>
@@ -317,7 +317,7 @@ export default function AdminYoutubers() {
       </div>
 
       {/* Table */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
@@ -331,15 +331,15 @@ export default function AdminYoutubers() {
                 />
               </th>
               {['Name','Email','Channel','Subscribers','Total Views','Connected','Long-video verification','Actions'].map(h => (
-                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
+                <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : youtubers.length === 0 ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No youtubers found</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No youtubers found</td></tr>
             ) : youtubers.map(u => (
               <tr key={u._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px' }}>
@@ -355,15 +355,15 @@ export default function AdminYoutubers() {
                   <Link to={`/users/${u._id}`} style={{ color: '#111', textDecoration: 'none' }}>{u.name}</Link>
                 </td>
                 <td style={{ padding: '12px 16px', color: '#666' }}>{u.isMock ? '— (mock profile)' : u.email}</td>
-                <td style={{ padding: '12px 16px', color: '#888' }}>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>
                   {u.channelUrl
                     ? <a href={u.channelUrl} target="_blank" rel="noreferrer" style={{ color: '#555' }}>{u.channelName || u.channelUrl}</a>
                     : (u.channelName || '—')}
                   {u.isMock && <span style={{ marginLeft: 7, padding: '2px 6px', borderRadius: 999, background: '#fff4d6', color: '#8a5a00', fontSize: 10, fontWeight: 700 }}>MOCK</span>}
                 </td>
-                <td style={{ padding: '12px 16px', color: '#888' }}>{u.subscribers ?? 0}</td>
-                <td style={{ padding: '12px 16px', color: '#888' }}>{u.totalViews ?? 0}</td>
-                <td style={{ padding: '12px 16px', color: '#aaa', fontSize: 13 }}>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{u.subscribers ?? 0}</td>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{u.totalViews ?? 0}</td>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
                   {u.connectedAt ? new Date(u.connectedAt).toLocaleDateString() : '—'}
                 </td>
                 <td style={{ padding: '12px 16px' }}>
@@ -435,7 +435,7 @@ export default function AdminYoutubers() {
                           fontSize: 12,
                           color: '#b42318',
                           border: '1px solid #f3c7c4',
-                          background: '#fff',
+                          background: 'var(--admin-surface)',
                           padding: '4px 10px',
                           borderRadius: 6,
                           cursor: mockDeleting[u._id] ? 'wait' : 'pointer',
@@ -471,26 +471,26 @@ export default function AdminYoutubers() {
           {partnerRequestsError}
         </div>
       )}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
               {['YouTube Channel', 'Advertiser', 'Package', 'Price', 'Status', 'Requested'].map((heading) => (
-                <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
+                <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {partnerRequestsLoading ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>Loading requests…</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>Loading requests…</td></tr>
             ) : partnerRequests.length === 0 ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>No manually added channel requests yet</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>No manually added channel requests yet</td></tr>
             ) : partnerRequests.map((request) => (
               <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.channel_names}</td>
                 <td style={{ padding: '12px 16px' }}>
                   {request.full_name || request.email || '—'}
-                  {request.full_name && request.email && <div style={{ color: '#aaa', fontSize: 12 }}>{request.email}</div>}
+                  {request.full_name && request.email && <div style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>{request.email}</div>}
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {{
@@ -507,7 +507,7 @@ export default function AdminYoutubers() {
                 </td>
                 <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.package_price_rwf || 0).toLocaleString('en-US')}</td>
                 <td style={{ padding: '12px 16px' }}>{request.status === 'paid' ? 'Paid' : request.status === 'payment_pending' ? 'Payment pending' : request.status === 'cancelled' ? 'Cancelled' : 'Request sent'}</td>
-                <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(request.updated_at || request.created_at).toLocaleString()}</td>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>{new Date(request.updated_at || request.created_at).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
@@ -519,4 +519,4 @@ export default function AdminYoutubers() {
 
 const inputStyle = { display: 'block', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 14px', fontSize: 14, fontFamily: 'inherit', outline: 'none', width: '100%', boxSizing: 'border-box' };
 const pageBtn = { background: '#f4f5f7', border: '1px solid #e2e8f0', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontSize: 13 };
-const fieldLabel = { display: 'block', color: '#777', fontSize: 12, fontWeight: 600 };
+const fieldLabel = { display: 'block', color: 'var(--admin-text-secondary)', fontSize: 12, fontWeight: 600 };

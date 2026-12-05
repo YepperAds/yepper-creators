@@ -5,10 +5,10 @@ import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminFetch } from '../utils/adminApi';
 
 const StatCard = ({ label, value, sub, color = '#111', link }) => (
-  <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', flex: 1, minWidth: 160 }}>
-    <div style={{ fontSize: 13, color: '#888', marginBottom: 8, fontWeight: 500 }}>{label}</div>
+  <div style={{ background: 'var(--admin-surface)', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', flex: 1, minWidth: 160 }}>
+    <div style={{ fontSize: 13, color: 'var(--admin-text-secondary)', marginBottom: 8, fontWeight: 500 }}>{label}</div>
     <div style={{ fontSize: 36, fontWeight: 700, color, letterSpacing: -1 }}>{value ?? '—'}</div>
-    {sub && <div style={{ fontSize: 12, color: '#aaa', marginTop: 6 }}>{sub}</div>}
+    {sub && <div style={{ fontSize: 12, color: 'var(--admin-text-secondary)', marginTop: 6 }}>{sub}</div>}
     {link && <Link to={link} style={{ display: 'inline-block', marginTop: 12, fontSize: 12, color: '#555', textDecoration: 'none', fontWeight: 500 }}>View all →</Link>}
   </div>
 );
@@ -52,7 +52,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <h2 style={{ margin: '0 0 6px 0', fontSize: 26, fontWeight: 700, color: '#111' }}>Dashboard</h2>
-      <p style={{ margin: '0 0 28px 0', color: '#888', fontSize: 14 }}>Overview of your Yepper platform</p>
+      <p style={{ margin: '0 0 28px 0', color: 'var(--admin-text-secondary)', fontSize: 14 }}>Overview of your Yepper platform</p>
 
       {error && <div style={{ background: '#fff5f5', border: '1px solid #feb2b2', borderRadius: 8, padding: '12px 16px', color: '#c53030', marginBottom: 20, fontSize: 14 }}>{error}</div>}
 
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
           title="Grant Traffic/Views"
           desc="Select a user and give them access to set their own analytics numbers."
           icon="🎁"
-          action={<Link to="/users" style={btnStyle('#111','#fff')}>Browse Users →</Link>}
+          action={<Link to="/users" style={btnStyle('var(--admin-inverse-surface)', 'var(--admin-text-on-inverse)')}>Browse Users →</Link>}
         />
         <QuickCard
           title="View All Grants"
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
 
       {/* Recent pending grants */}
       {grants.length > 0 && (
-        <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+        <div style={{ background: 'var(--admin-surface)', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Pending Grants</h3>
             <Link to="/grants" style={{ fontSize: 13, color: '#555', textDecoration: 'none' }}>View all →</Link>
@@ -91,7 +91,7 @@ export default function AdminDashboard() {
             <thead>
               <tr style={{ borderBottom: '1px solid #f0f0f0' }}>
                 {['User','Email','Website','Granted by','Expires'].map(h => (
-                  <th key={h} style={{ textAlign: 'left', padding: '8px 0', color: '#888', fontWeight: 500, fontSize: 12 }}>{h}</th>
+                  <th key={h} style={{ textAlign: 'left', padding: '8px 0', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -101,8 +101,8 @@ export default function AdminDashboard() {
                   <td style={{ padding: '10px 0' }}>{g.userId?.name || '—'}</td>
                   <td style={{ padding: '10px 0', color: '#666' }}>{g.userId?.email || '—'}</td>
                   <td style={{ padding: '10px 0', color: '#666' }}>{g.websiteId?.websiteName || <em style={{ color: '#bbb' }}>Any</em>}</td>
-                  <td style={{ padding: '10px 0', color: '#888' }}>{g.grantedBy}</td>
-                  <td style={{ padding: '10px 0', color: '#888' }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
+                  <td style={{ padding: '10px 0', color: 'var(--admin-text-secondary)' }}>{g.grantedBy}</td>
+                  <td style={{ padding: '10px 0', color: 'var(--admin-text-secondary)' }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
         {resetError && <div style={{ background: '#fff5f5', border: '1px solid #feb2b2', borderRadius: 8, padding: '10px 14px', color: '#c53030', fontSize: 13, marginBottom: 12 }}>{resetError}</div>}
 
         {!resetOpen ? (
-          <button onClick={() => setResetOpen(true)} style={{ ...btnStyle('#c53030', '#fff'), border: 'none', cursor: 'pointer' }}>
+          <button onClick={() => setResetOpen(true)} style={{ ...btnStyle('var(--admin-error)', 'var(--admin-text-on-inverse)'), border: 'none', cursor: 'pointer' }}>
             Reset entire database…
           </button>
         ) : (
@@ -140,7 +140,7 @@ export default function AdminDashboard() {
               <button
                 onClick={handleResetDatabase}
                 disabled={resetConfirm !== RESET_PHRASE || resetting}
-                style={{ ...btnStyle('#c53030', '#fff'), border: 'none', cursor: resetConfirm === RESET_PHRASE ? 'pointer' : 'not-allowed', opacity: resetConfirm === RESET_PHRASE ? 1 : 0.5 }}
+                style={{ ...btnStyle('var(--admin-error)', 'var(--admin-text-on-inverse)'), border: 'none', cursor: resetConfirm === RESET_PHRASE ? 'pointer' : 'not-allowed' }}
               >
                 {resetting ? 'Wiping…' : 'Confirm — wipe everything'}
               </button>
@@ -160,10 +160,10 @@ export default function AdminDashboard() {
 }
 
 const QuickCard = ({ title, desc, icon, action }) => (
-  <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+  <div style={{ background: 'var(--admin-surface)', borderRadius: 12, padding: '24px 28px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
     <div style={{ fontSize: 28, marginBottom: 12 }}>{icon}</div>
     <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8, color: '#111' }}>{title}</div>
-    <div style={{ color: '#888', fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>{desc}</div>
+    <div style={{ color: 'var(--admin-text-secondary)', fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>{desc}</div>
     {action}
   </div>
 );

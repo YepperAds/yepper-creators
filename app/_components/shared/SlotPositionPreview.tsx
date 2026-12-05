@@ -28,8 +28,8 @@ export default function SlotPositionPreview({
         />
       </div>
 
-      <span className="absolute bottom-0.5 left-1.5 text-[8px] font-bold text-white/40">start</span>
-      <span className="absolute bottom-0.5 right-1.5 text-[8px] font-bold text-white/40">end</span>
+      <span className="absolute bottom-0.5 left-1.5 text-[8px] font-bold text-main">start</span>
+      <span className="absolute bottom-0.5 right-1.5 text-[8px] font-bold text-main">end</span>
     </div>
   );
 }

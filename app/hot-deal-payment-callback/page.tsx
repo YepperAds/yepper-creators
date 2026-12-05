@@ -74,7 +74,7 @@ function HotDealPaymentCallbackContent() {
         {status !== 'verifying' && (
           <button
             onClick={() => router.push('/')}
-            className="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold text-white"
+            className="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold text-main"
           >
             Back to Dashboard
           </button>

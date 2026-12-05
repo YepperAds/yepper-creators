@@ -141,14 +141,14 @@ export default function AdminTiktoks() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: '0 0 4px', fontSize: 24, fontWeight: 700 }}>TikTok creators</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>
             {total} TikTok profiles in the marketplace. Add creators who have not connected their accounts to Yepper yet.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setFormOpen(open => !open)}
-          style={{ padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: '#fff', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+          style={{ padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
         >
           {formOpen ? 'Cancel' : '+ Add TikTok creator'}
         </button>
@@ -158,9 +158,9 @@ export default function AdminTiktoks() {
       {notice && <div role="status" style={{ background: '#f0fff4', border: '1px solid #9ae6b4', borderRadius: 8, padding: '10px 14px', color: '#276749', marginBottom: 14, fontSize: 13 }}>{notice}</div>}
 
       {formOpen && (
-        <form onSubmit={addManualTiktoker} style={{ background: '#fff', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
+        <form onSubmit={addManualTiktoker} style={{ background: 'var(--admin-surface)', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
           <h3 style={{ margin: '0 0 5px', fontSize: 16 }}>Manually add a TikTok creator</h3>
-          <p style={{ margin: '0 0 14px', color: '#888', fontSize: 12 }}>
+          <p style={{ margin: '0 0 14px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>
             Add the creator’s real TikTok details. Their listing appears to advertisers like any other TikTok creator, even before they connect an account.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
@@ -183,7 +183,7 @@ export default function AdminTiktoks() {
               <input type="url" value={form.videoThumbnailUrl} onChange={event => setForm(current => ({ ...current, videoThumbnailUrl: event.target.value }))} style={inputStyle} placeholder="https://…" />
             </label>
           </div>
-          <button type="submit" disabled={saving} style={{ marginTop: 14, padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: '#fff', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.6 : 1 }}>
+          <button type="submit" disabled={saving} style={{ marginTop: 14, padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.6 : 1 }}>
             {saving ? 'Adding…' : 'Add TikTok creator'}
           </button>
         </form>
@@ -198,20 +198,20 @@ export default function AdminTiktoks() {
         />
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
               {['Name', 'TikTok profile', 'Followers', 'Listing', 'Payment mode', 'Connected / added', 'Actions'].map(heading => (
-                <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
+                <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : tiktoks.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No TikTok profiles found</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No TikTok profiles found</td></tr>
             ) : tiktoks.map(creator => (
               <tr key={creator._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{creator.name}</td>
@@ -224,24 +224,24 @@ export default function AdminTiktoks() {
                 <td style={{ padding: '12px 16px' }}>
                   {creator.isManuallyAdded
                     ? <span style={{ padding: '2px 6px', borderRadius: 999, background: '#edf2ff', color: '#3c5285', fontSize: 10, fontWeight: 700 }}>MANUAL</span>
-                    : <span style={{ color: '#777' }}>Connected</span>}
+                    : <span style={{ color: 'var(--admin-text-secondary)' }}>Connected</span>}
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {creator.isManuallyAdded
                     ? <button type="button" onClick={() => togglePaymentMode(creator)} disabled={Boolean(paymentModeBusy[creator._id])} style={{ padding: '5px 9px', border: '1px solid #d5d9e0', borderRadius: 6, background: creator.acceptsPayments ? '#fff6e8' : '#e8f6ee', color: creator.acceptsPayments ? '#7b581b' : '#21633c', fontWeight: 700, cursor: paymentModeBusy[creator._id] ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
                       {paymentModeBusy[creator._id] ? 'Saving…' : creator.acceptsPayments ? 'Switch to requests' : 'Accept payments'}
                     </button>
-                    : <span style={{ color: '#aaa' }}>Creator payments</span>}
+                    : <span style={{ color: 'var(--admin-text-secondary)' }}>Creator payments</span>}
                 </td>
-                <td style={{ padding: '12px 16px', color: '#aaa', fontSize: 13 }}>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
                   {creator.connectedAt ? new Date(creator.connectedAt).toLocaleDateString() : '—'}
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {creator.isManuallyAdded
-                    ? <button type="button" onClick={() => removeManualTiktoker(creator)} disabled={Boolean(deleting[creator._id])} style={{ padding: '5px 9px', border: '1px solid #f3c7c4', borderRadius: 6, background: '#fff', color: '#b42318', cursor: deleting[creator._id] ? 'wait' : 'pointer' }}>
+                    ? <button type="button" onClick={() => removeManualTiktoker(creator)} disabled={Boolean(deleting[creator._id])} style={{ padding: '5px 9px', border: '1px solid #f3c7c4', borderRadius: 6, background: 'var(--admin-surface)', color: '#b42318', cursor: deleting[creator._id] ? 'wait' : 'pointer' }}>
                       {deleting[creator._id] ? 'Removing…' : 'Remove listing'}
                     </button>
-                    : <span style={{ color: '#aaa' }}>—</span>}
+                    : <span style={{ color: 'var(--admin-text-secondary)' }}>—</span>}
                 </td>
               </tr>
             ))}
@@ -260,30 +260,30 @@ export default function AdminTiktoks() {
         TikTok booking requests ({requests.length})
       </h3>
       {requestsError && <div role="alert" style={{ background: '#fff5f5', border: '1px solid #feb2b2', borderRadius: 8, padding: '10px 14px', color: '#c53030', marginBottom: 14, fontSize: 13 }}>{requestsError}</div>}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>{['TikTok account', 'Advertiser', 'Brand', 'Package', 'Price', 'Destination', 'Requested'].map(heading => (
-              <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
+              <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
             ))}</tr>
           </thead>
           <tbody>
             {requestsLoading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>Loading requests…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>Loading requests…</td></tr>
             ) : requests.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#aaa' }}>No TikTok booking requests yet</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--admin-text-secondary)' }}>No TikTok booking requests yet</td></tr>
             ) : requests.map(request => (
               <tr key={request.id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{request.creator_name || `@${request.creator_username || '—'}`}</td>
                 <td style={{ padding: '12px 16px' }}>
                   {request.advertiser_name || request.advertiser_email || request.advertiser_username || '—'}
-                  {request.advertiser_email && <div style={{ color: '#aaa', fontSize: 12 }}>{request.advertiser_email}</div>}
+                  {request.advertiser_email && <div style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>{request.advertiser_email}</div>}
                 </td>
                 <td style={{ padding: '12px 16px' }}>{request.brand_name}</td>
                 <td style={{ padding: '12px 16px' }}>{request.package_code.replace(/_/g, ' ')} · {request.commitment_months} mo.</td>
                 <td style={{ padding: '12px 16px', fontWeight: 600 }}>RWF {Number(request.amount || 0).toLocaleString('en-US')}</td>
                 <td style={{ padding: '12px 16px' }}>{request.destination_url ? <a href={request.destination_url} target="_blank" rel="noreferrer" style={{ color: '#1d4ed8' }}>Open link</a> : '—'}</td>
-                <td style={{ padding: '12px 16px', color: '#888', fontSize: 13 }}>{new Date(request.created_at).toLocaleString()}</td>
+                <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>{new Date(request.created_at).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>

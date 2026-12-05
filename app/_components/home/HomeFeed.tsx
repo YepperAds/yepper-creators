@@ -24,10 +24,10 @@ function WebsiteCard({ website }: { website: PublicWebsite }) {
   return (
     <div className="rounded-2xl bg-[#0b0b0c] p-4 sm:p-5">
       <div className="flex items-center justify-between mb-4 gap-2">
-        <p className="text-sm font-bold text-[#fff]">Website</p>
+        <p className="text-sm font-bold text-on-inverse">Website</p>
         <button
           onClick={() => startCollaborate('websiteId', website.id)}
-          className="text-xs font-semibold text-[#fff] underline underline-offset-2 hover:text-coral transition-colors shrink-0"
+          className="text-xs font-semibold text-on-inverse underline underline-offset-2 hover:text-coral transition-colors shrink-0"
         >
           Advertise on {website.websiteName}
         </button>
@@ -46,13 +46,13 @@ function WebsiteCard({ website }: { website: PublicWebsite }) {
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted text-[10px]">No preview</div>
           )}
-          <span className="absolute bottom-1.5 right-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-[#fff]">View</span>
+          <span className="absolute bottom-1.5 right-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-inverse text-on-inverse">View</span>
         </a>
 
         <div className="flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <p className="text-sm font-bold text-[#fff] font-(--font-display)">{website.websiteName}</p>
+              <p className="text-sm font-bold text-on-inverse font-(--font-display)">{website.websiteName}</p>
               <TierBadge tier={website.trafficTier} />
             </div>
             {website.businessCategories?.length > 0 && (
@@ -63,7 +63,7 @@ function WebsiteCard({ website }: { website: PublicWebsite }) {
               </div>
             )}
           </div>
-          <p className="text-xs text-[#fff]/50">{domainOf(website.websiteLink)}</p>
+          <p className="text-xs text-on-inverse">{domainOf(website.websiteLink)}</p>
         </div>
       </div>
     </div>

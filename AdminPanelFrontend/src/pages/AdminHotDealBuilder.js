@@ -9,7 +9,6 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
 const SOCIAL_COMMITMENTS = [1, 3, 6];
 const TIKTOK_PACKAGE_LABELS = {
-  brand_visit_video: 'Brand Visit Video',
   creator_location_video: 'Creator-Location Video',
   creator_captured_photo: 'Creator-Captured Photo',
   advertiser_image_post: 'Advertiser-Provided Image Post',
@@ -77,6 +76,13 @@ export default function AdminHotDealBuilder() {
 
       const enriched = await Promise.all(deal.items.map(async (it) => {
         const base = { key: nextKey++, dealPrice: it.dealPrice, systemPrice: it.systemPrice };
+        if (it.itemType === 'custom_quote') {
+          return {
+            ...base, itemType: 'custom_quote', creatorId: it.creatorId,
+            creatorLabel: it.creatorName || `Creator #${it.creatorId}`,
+            serviceType: it.serviceType || 'brand_visit',
+          };
+        }
         if (it.itemType === 'youtube') {
           let creatorLabel = `Creator #${it.creatorId}`;
           try {
@@ -291,7 +297,9 @@ export default function AdminHotDealBuilder() {
         ? { itemType: 'youtube', creatorId: it.creatorId, commitmentMonths: it.commitmentMonths, dealPrice: Number(it.dealPrice) }
         : it.itemType === 'tiktok'
           ? { itemType: 'tiktok', creatorId: it.creatorId, packageCode: it.packageCode, commitmentMonths: it.commitmentMonths, dealPrice: Number(it.dealPrice) }
-        : { itemType: 'website', categoryId: it.categoryId, dealPrice: Number(it.dealPrice) }),
+        : it.itemType === 'custom_quote'
+          ? { itemType: 'custom_quote', creatorId: it.creatorId, serviceType: it.serviceType }
+          : { itemType: 'website', categoryId: it.categoryId, dealPrice: Number(it.dealPrice) }),
     };
     try {
       const requestOptions = flyerFile
@@ -323,7 +331,7 @@ export default function AdminHotDealBuilder() {
     }
   };
 
-  if (loading) return <div style={{ padding: 40, color: '#888' }}>Loading…</div>;
+  if (loading) return <div style={{ padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</div>;
 
   return (
     <div>
@@ -332,7 +340,7 @@ export default function AdminHotDealBuilder() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>{isNew ? 'New Hot Deal' : title}</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>
             {locked ? 'This deal has been sold and can no longer be edited.' : 'Bundle items, override their price, and save.'}
           </p>
         </div>
@@ -350,7 +358,7 @@ export default function AdminHotDealBuilder() {
         </div>
         <div style={{ marginBottom: 14 }}>
           <label style={S.label}>Hot Deal flyer</label>
-          <p style={{ margin: '0 0 8px', color: '#888', fontSize: 12 }}>
+          <p style={{ margin: '0 0 8px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>
             Upload or replace the portrait flyer (maximum 5 MB). Save the deal to apply your change.
           </p>
           {!locked && (
@@ -401,7 +409,7 @@ export default function AdminHotDealBuilder() {
               )}
             </div>
           ) : (
-            <p style={{ margin: 0, color: '#999', fontSize: 12 }}>No flyer uploaded. The standard Hot Deal card will be shown.</p>
+            <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 12 }}>No flyer uploaded. The standard Hot Deal card will be shown.</p>
           )}
         </div>
         <div style={{ marginBottom: 14 }}>
@@ -435,7 +443,7 @@ export default function AdminHotDealBuilder() {
       <div style={{ ...S.card, marginTop: 16 }}>
         <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>Bundled items</div>
         {items.length === 0 ? (
-          <p style={{ color: '#999', fontSize: 13 }}>No items yet — add creator packages or website ad spaces below.</p>
+          <p style={{ color: 'var(--admin-text-secondary)', fontSize: 13 }}>No items yet — add creator packages or website ad spaces below.</p>
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
             <thead>
@@ -444,22 +452,28 @@ export default function AdminHotDealBuilder() {
             <tbody>
               {items.map((it) => (
                 <tr key={it.key}>
-                  <td style={S.td}>{it.itemType === 'youtube' ? 'YouTube' : it.itemType === 'tiktok' ? 'TikTok' : 'Website'}</td>
+                  <td style={S.td}>{it.itemType === 'youtube' ? 'YouTube' : it.itemType === 'tiktok' ? 'TikTok' : it.itemType === 'custom_quote' ? 'Custom quote' : 'Website'}</td>
                   <td style={S.td}>
                     {it.itemType === 'youtube'
                       ? `${it.creatorLabel} — Daily YouTube ads, 30 placements/month, ${it.commitmentMonths}-month commitment (${fmt(it.monthlyPrice || Number(it.systemPrice) / Number(it.commitmentMonths || 1))} RWF/month)`
                     : it.itemType === 'tiktok'
-                      ? `${it.creatorLabel} — ${TIKTOK_PACKAGE_LABELS[it.packageCode] || it.packageCode}, ${it.commitmentMonths}-month commitment (${fmt(it.monthlyPrice || Number(it.systemPrice) / Number(it.commitmentMonths || 1))} RWF/month)`
+                      ? it.packageCode === 'brand_visit_video'
+                        ? `${it.creatorLabel} — Custom quote (legacy)`
+                        : `${it.creatorLabel} — ${TIKTOK_PACKAGE_LABELS[it.packageCode] || it.packageCode}, ${it.commitmentMonths}-month commitment (${fmt(it.monthlyPrice || Number(it.systemPrice) / Number(it.commitmentMonths || 1))} RWF/month)`
+                    : it.itemType === 'custom_quote'
+                      ? `${it.creatorLabel} — Custom quote (visit)`
                       : `${it.websiteLabel} — ${it.categoryLabel}`}
                   </td>
-                  <td style={{ ...S.td, color: '#999' }}>{fmt(it.systemPrice)} RWF</td>
+                  <td style={{ ...S.td, color: 'var(--admin-text-secondary)' }}>{it.itemType === 'custom_quote' || it.packageCode === 'brand_visit_video' ? '—' : `${fmt(it.systemPrice)} RWF`}</td>
                   <td style={S.td}>
-                    <input
-                      disabled={locked}
-                      value={it.dealPrice}
-                      onChange={(e) => updateItem(it.key, { dealPrice: e.target.value.replace(/[^0-9.]/g, '') })}
-                      style={{ ...S.cellInput, color: Number(it.dealPrice) !== Number(it.systemPrice) ? '#b45309' : '#111' }}
-                    />
+                    {it.itemType === 'custom_quote' || it.packageCode === 'brand_visit_video'
+                      ? 'No price'
+                      : <input
+                          disabled={locked}
+                          value={it.dealPrice}
+                          onChange={(e) => updateItem(it.key, { dealPrice: e.target.value.replace(/[^0-9.]/g, '') })}
+                          style={{ ...S.cellInput, color: Number(it.dealPrice) !== Number(it.systemPrice) ? '#b45309' : '#111' }}
+                        />}
                   </td>
                   <td style={S.td}>
                     {!locked && <button type="button" onClick={() => removeItem(it.key)} style={S.btnGhostSmall}>Remove</button>}
@@ -469,7 +483,9 @@ export default function AdminHotDealBuilder() {
             </tbody>
           </table>
         )}
-        <div style={{ marginTop: 12, textAlign: 'right', fontWeight: 700, fontSize: 15 }}>Total: {fmt(totalPrice)} RWF</div>
+        <div style={{ marginTop: 12, textAlign: 'right', fontWeight: 700, fontSize: 15 }}>
+          Total: {fmt(totalPrice)} RWF{items.some((item) => item.itemType === 'custom_quote' || item.packageCode === 'brand_visit_video') ? ' + custom quote' : ''}
+        </div>
       </div>
 
       {!locked && (
@@ -513,7 +529,7 @@ export default function AdminHotDealBuilder() {
                   ))}
                 </select>
                 {ytLoading ? (
-                  <p style={{ fontSize: 12, color: '#999' }}>Pricing…</p>
+                  <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)' }}>Pricing…</p>
                 ) : ytPreview ? (
                   <p style={{ fontSize: 13, marginBottom: 8 }}>
                     Tier <b>{ytPreview.tier}</b> · 30 placements/month · <b>{fmt(ytPreview.monthlyPrice)} RWF/month</b> · Contract total <b>{fmt(ytPreview.systemPrice)} RWF</b>
@@ -566,7 +582,7 @@ export default function AdminHotDealBuilder() {
                   style={S.input}
                 >
                   <option value="">Select an enabled package…</option>
-                  {(ttPicked.enabledPackages || []).map((code) => (
+                  {(ttPicked.enabledPackages || []).filter((code) => Object.prototype.hasOwnProperty.call(TIKTOK_PACKAGE_LABELS, code)).map((code) => (
                     <option key={code} value={code}>{TIKTOK_PACKAGE_LABELS[code] || code}</option>
                   ))}
                 </select>
@@ -581,7 +597,7 @@ export default function AdminHotDealBuilder() {
                   ))}
                 </select>
                 {ttLoading ? (
-                  <p style={{ fontSize: 12, color: '#999' }}>Pricing…</p>
+                  <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)' }}>Pricing…</p>
                 ) : ttPreview ? (
                   <p style={{ fontSize: 13, marginBottom: 8 }}>
                     Tier <b>{ttPreview.tier}</b> · <b>{fmt(ttPreview.monthlyPrice)} RWF/month</b> · Contract total <b>{fmt(ttPreview.systemPrice)} RWF</b>
@@ -593,6 +609,30 @@ export default function AdminHotDealBuilder() {
                 <button type="button" onClick={addTikTokItem} disabled={!ttPreview || ttLoading} style={{ ...S.btnPrimary, marginTop: 8, opacity: !ttPreview || ttLoading ? 0.5 : 1 }}>
                   {ttLoading ? 'Loading package…' : 'Add TikTok package'}
                 </button>
+              </div>
+
+              <div style={S.card}>
+                <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>Add visit quote request</div>
+                <p style={{ fontSize: 13, color: '#666', margin: '0 0 10px' }}>This line has no fixed price. Advertisers will be sent to the creator’s custom quote form.</p>
+                <label style={S.label}>Choose a TikTok creator</label>
+                <select
+                  value=""
+                  disabled={tiktokersLoading || tiktokers.length === 0}
+                  onChange={(event) => {
+                    const creator = tiktokers.find((entry) => String(entry._id) === event.target.value);
+                    if (!creator) return;
+                    setItems((prev) => [...prev, {
+                      key: nextKey++, itemType: 'custom_quote', creatorId: creator._id,
+                      creatorLabel: `@${String(creator.channelName || creator.username || '').replace(/^@+/, '')}`,
+                      serviceType: 'brand_visit',
+                    }]);
+                    showToast('Custom quote (visit) added without a fixed price.');
+                  }}
+                  style={S.input}
+                >
+                  <option value="">{tiktokersLoading ? 'Loading creators…' : 'Select a TikTok creator…'}</option>
+                  {tiktokers.map((creator) => <option key={creator._id} value={creator._id}>{creator.channelName || creator.username || `Creator #${creator._id}`}</option>)}
+                </select>
               </div>
             )}
             {ttError && !ttPicked && <p role="alert" style={{ color: '#b91c1c', fontSize: 12 }}>{ttError}</p>}
@@ -619,7 +659,7 @@ export default function AdminHotDealBuilder() {
             {websitePicked && (
               <div style={{ marginTop: 10 }}>
                 {catLoading ? (
-                  <p style={{ fontSize: 12, color: '#999' }}>Loading categories…</p>
+                  <p style={{ fontSize: 12, color: 'var(--admin-text-secondary)' }}>Loading categories…</p>
                 ) : (
                   <select value={categoryPicked?._id || ''} onChange={(e) => setCategoryPicked(categories.find((c) => c._id === e.target.value) || null)} style={S.input}>
                     <option value="">{categories.length ? 'Select an ad space…' : 'No ad spaces available'}</option>
@@ -640,13 +680,13 @@ export default function AdminHotDealBuilder() {
 }
 
 const S = {
-  toast: { position: 'fixed', top: 20, right: 20, background: '#111', color: '#fff', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' },
-  card: { background: '#fff', border: '1px solid #eee', borderRadius: 12, padding: '20px 24px' },
-  label: { display: 'block', fontSize: 12, color: '#888', marginBottom: 4, fontWeight: 600 },
+  toast: { position: 'fixed', top: 20, right: 20, background: '#111', color: 'var(--admin-text-on-inverse)', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' },
+  card: { background: 'var(--admin-surface)', border: '1px solid #eee', borderRadius: 12, padding: '20px 24px' },
+  label: { display: 'block', fontSize: 12, color: 'var(--admin-text-secondary)', marginBottom: 4, fontWeight: 600 },
   input: { display: 'block', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 12px', fontSize: 14, fontFamily: 'inherit', outline: 'none', width: '100%', boxSizing: 'border-box' },
-  btnPrimary: { background: '#111', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: 8, fontWeight: 600, fontSize: 13, cursor: 'pointer' },
-  btnGhostSmall: { background: '#fff', color: '#b91c1c', border: '1px solid #fecaca', padding: '5px 10px', borderRadius: 6, fontWeight: 600, fontSize: 12, cursor: 'pointer' },
-  th: { padding: '8px 10px', fontSize: 11, color: '#888', borderBottom: '1px solid #eee', textAlign: 'left' },
+  btnPrimary: { background: '#111', color: 'var(--admin-text-on-inverse)', border: 'none', padding: '9px 16px', borderRadius: 8, fontWeight: 600, fontSize: 13, cursor: 'pointer' },
+  btnGhostSmall: { background: 'var(--admin-surface)', color: '#b91c1c', border: '1px solid #fecaca', padding: '5px 10px', borderRadius: 6, fontWeight: 600, fontSize: 12, cursor: 'pointer' },
+  th: { padding: '8px 10px', fontSize: 11, color: 'var(--admin-text-secondary)', borderBottom: '1px solid #eee', textAlign: 'left' },
   td: { padding: '8px 10px', borderBottom: '1px solid #f5f5f5' },
   cellInput: { width: 110, border: '1px solid #e2e2e2', borderRadius: 6, padding: '6px 8px', fontSize: 13, textAlign: 'right', outline: 'none' },
 };

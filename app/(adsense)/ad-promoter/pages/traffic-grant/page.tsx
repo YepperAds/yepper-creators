@@ -52,7 +52,7 @@ function getTier(n: number): Tier | null {
 // ── Styles ─────────────────────────────────────────────────────────────────
 
 const card: React.CSSProperties = {
-  background: '#fff',
+  background: 'var(--yp-surface)',
   borderRadius: 14,
   padding: 36,
   boxShadow: '0 2px 20px rgba(0,0,0,0.08)',
@@ -228,7 +228,7 @@ function TrafficGrantContent() {
         icon="✅" color="#38a169" title="Already completed"
         desc={`You've already set your analytics numbers for ${grant?.websiteId?.websiteName ?? 'your website'}. Your analytics dashboard has been updated.`}
         action={
-          <button onClick={() => router.push('/websites')} style={btnStyle('#111', '#fff')}>
+          <button onClick={() => router.push('/websites')} style={btnStyle('#111', 'var(--yp-text-on-inverse)')}>
             Go to My Websites →
           </button>
         }
@@ -269,7 +269,7 @@ function TrafficGrantContent() {
             )}
 
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-              <button onClick={() => router.push('/websites')} style={btnStyle('#111', '#fff')}>
+              <button onClick={() => router.push('/websites')} style={btnStyle('#111', 'var(--yp-text-on-inverse)')}>
                 View My Analytics →
               </button>
             </div>
@@ -420,7 +420,7 @@ function TrafficGrantContent() {
             disabled={status === 'submitting'}
             style={{
               width: '100%',
-              ...btnStyle('#111', '#fff'),
+              ...btnStyle('#111', 'var(--yp-text-on-inverse)'),
               opacity: status === 'submitting' ? 0.7 : 1,
               fontSize: 15,
             }}

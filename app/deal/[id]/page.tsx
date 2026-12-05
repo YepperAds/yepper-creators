@@ -120,7 +120,7 @@ export default async function SharedHotDealPage({
       <p>{getDealDescription(deal)}</p>
       <a
         href={`/?dealId=${encodeURIComponent(deal.id)}`}
-        className="rounded-full bg-black px-6 py-3 font-semibold text-white"
+        className="rounded-full bg-inverse px-6 py-3 font-semibold text-on-inverse"
       >
         View this deal on Yepper
       </a>

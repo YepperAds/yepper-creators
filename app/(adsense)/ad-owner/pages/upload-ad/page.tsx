@@ -145,7 +145,7 @@ function Select() {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.back()} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -159,7 +159,7 @@ function Select() {
           {/* File Requirements - Only show when no file is selected */}
           {!filePreview && (
             <div className="mb-8 p-4 bg-surface-2 border border-border">
-              <h3 className="text-lg font-semibold text-white mb-3">File Requirements</h3>
+              <h3 className="text-lg font-semibold text-on-inverse mb-3">File Requirements</h3>
               <div className="space-y-1 text-sm text-subtle">
                 <p>• Supported formats: JPEG, PNG, GIF, MP4</p>
                 <p>• Maximum file size: 25MB</p>
@@ -203,7 +203,7 @@ function Select() {
               <div className="space-y-4">
                 <Cloud size={64} className="mx-auto text-muted" />
                 <div>
-                  <p className="text-lg font-medium text-white mb-2">
+                  <p className="text-lg font-medium text-on-inverse mb-2">
                     {dragActive ? 'Drop your file here' : 'Drag and drop your file here'}
                   </p>
                   <p className="text-subtle">or click to browse files</p>
@@ -228,7 +228,7 @@ function Select() {
               />
               
               {/* Large Media Display */}
-              <div className="relative border border-border bg-black">
+              <div className="relative border border-border bg-inverse">
                 {/* Replace Button in Corner */}
                 <div className="absolute top-4 right-4 z-10">
                   <Button 

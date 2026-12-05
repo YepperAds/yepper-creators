@@ -198,7 +198,7 @@ const AdReports = () => {
                   placeholder="Search ads..."
                   value={searchQuery}
                   onChange={handleSearch}
-                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 text-on-inverse placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
                 />
               </div>
             </div>
@@ -206,16 +206,16 @@ const AdReports = () => {
 
           {/* Pending Rejections Section */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <Clock size={24} className="text-white" />
+            <h2 className="text-2xl font-bold text-on-inverse mb-6 flex items-center gap-3">
+              <Clock size={24} className="text-on-inverse" />
               Pending Rejections ({filteredPendingAds.length})
             </h2>
             
             {filteredPendingAds.length === 0 ? (
               <div className="flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <AlertTriangle size={64} className="mx-auto mb-6 text-white" />
-                  <h3 className="text-xl font-semibold mb-4 text-white">
+                  <AlertTriangle size={64} className="mx-auto mb-6 text-on-inverse" />
+                  <h3 className="text-xl font-semibold mb-4 text-on-inverse">
                     {searchQuery ? 'No Pending Ads Found' : 'No Ads Pending Rejection'}
                   </h3>
                 </div>
@@ -235,20 +235,20 @@ const AdReports = () => {
                       {/* Header */}
                       <div className="flex justify-between items-start mb-6">
                         <div className="flex items-center">
-                          <AlertTriangle size={40} className="mr-3 text-white" />
+                          <AlertTriangle size={40} className="mr-3 text-on-inverse" />
                         </div>
                         <div className="text-right">
                           <div className="text-xs text-subtle mb-1">Time Left</div>
-                          <div className="text-sm font-semibold text-white">{timeRemaining}</div>
+                          <div className="text-sm font-semibold text-on-inverse">{timeRemaining}</div>
                         </div>
                       </div>
                       
                       {/* Business Name */}
                       <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-lg font-semibold text-white">{ad.businessName}</h3>
+                        <h3 className="text-lg font-semibold text-on-inverse">{ad.businessName}</h3>
                         <div className="text-right">
                           <div className="text-xs text-subtle">Payment</div>
-                          <div className="text-sm font-semibold text-white">{formatCurrency(ad.paymentAmount)}</div>
+                          <div className="text-sm font-semibold text-on-inverse">{formatCurrency(ad.paymentAmount)}</div>
                         </div>
                       </div>
 
@@ -264,7 +264,7 @@ const AdReports = () => {
                           href={ad.businessLink} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="text-subtle hover:text-white text-sm break-all"
+                          className="text-subtle hover:text-on-inverse text-sm break-all"
                         >
                           {ad.businessLink}
                         </a>
@@ -316,16 +316,16 @@ const AdReports = () => {
 
           {/* Active Ads Section */}
           <div>
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <CheckCircle size={24} className="text-white" />
+            <h2 className="text-2xl font-bold text-on-inverse mb-6 flex items-center gap-3">
+              <CheckCircle size={24} className="text-on-inverse" />
               Active Ads ({filteredActiveAds.length})
             </h2>
             
             {filteredActiveAds.length === 0 ? (
               <div className="flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <CheckCircle size={64} className="mx-auto mb-6 text-white" />
-                  <h3 className="text-xl font-semibold mb-4 text-white">
+                  <CheckCircle size={64} className="mx-auto mb-6 text-on-inverse" />
+                  <h3 className="text-xl font-semibold mb-4 text-on-inverse">
                     {searchQuery ? 'No Active Ads Found' : 'No Active Ads'}
                   </h3>
                 </div>
@@ -340,20 +340,20 @@ const AdReports = () => {
                     {/* Header */}
                     <div className="flex justify-between items-start mb-6">
                       <div className="flex items-center">
-                        <CheckCircle size={40} className="mr-3 text-white" />
+                        <CheckCircle size={40} className="mr-3 text-on-inverse" />
                       </div>
                       <div className="text-right">
                         <div className="text-xs text-subtle mb-1">Status</div>
-                        <div className="text-sm font-semibold text-white">Active</div>
+                        <div className="text-sm font-semibold text-on-inverse">Active</div>
                       </div>
                     </div>
                     
                     {/* Business Name */}
                     <div className="flex items-center justify-between mb-6">
-                      <h3 className="text-lg font-semibold text-white">{ad.businessName}</h3>
+                      <h3 className="text-lg font-semibold text-on-inverse">{ad.businessName}</h3>
                       <div className="text-right">
                         <div className="text-xs text-subtle">Payment</div>
-                        <div className="text-sm font-semibold text-white">{formatCurrency(ad.paymentAmount)}</div>
+                        <div className="text-sm font-semibold text-on-inverse">{formatCurrency(ad.paymentAmount)}</div>
                       </div>
                     </div>
 
@@ -366,11 +366,11 @@ const AdReports = () => {
                     <div className="mb-6 flex justify-between text-sm">
                       <div>
                         <div className="text-xs text-subtle">Views</div>
-                        <div className="font-semibold text-white">{ad.views || 0}</div>
+                        <div className="font-semibold text-on-inverse">{ad.views || 0}</div>
                       </div>
                       <div>
                         <div className="text-xs text-subtle">Clicks</div>
-                        <div className="font-semibold text-white">{ad.clicks || 0}</div>
+                        <div className="font-semibold text-on-inverse">{ad.clicks || 0}</div>
                       </div>
                     </div>
 
@@ -391,13 +391,13 @@ const AdReports = () => {
 
           {/* Rejection Modal */}
           {showRejectModal && selectedAd && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center p-4 z-50">
               <div className="bg-surface-1 border border-border max-w-md w-full p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-white">Reject Advertisement</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse">Reject Advertisement</h3>
                   <button
                     onClick={closeRejectModal}
-                    className="text-muted hover:text-white transition-all duration-200"
+                    className="text-muted hover:text-on-inverse transition-all duration-200"
                   >
                     <X size={20} />
                   </button>
@@ -414,13 +414,13 @@ const AdReports = () => {
                 </div>
                 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-white mb-2">
+                  <label className="block text-sm font-medium text-on-inverse mb-2">
                     Rejection Reason *
                   </label>
                   <textarea
                     value={rejectionReason}
                     onChange={(e: any) => setRejectionReason(e.target.value)}
-                    className="w-full px-3 py-2 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0"
+                    className="w-full px-3 py-2 border border-border bg-surface-1 text-on-inverse placeholder-muted focus:outline-none focus:ring-0"
                     rows={4}
                     placeholder="Please provide a reason for rejecting this ad..."
                     required

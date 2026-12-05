@@ -277,7 +277,7 @@ async function initCreatorsDatabase() {
        amount NUMERIC(12,2) NOT NULL,
        creator_earnings NUMERIC(12,2) NOT NULL,
        yepper_cut NUMERIC(12,2) NOT NULL,
-       package_code VARCHAR(64) NOT NULL DEFAULT 'brand_visit_video',
+       package_code VARCHAR(64) NOT NULL DEFAULT 'creator_location_video',
        pricing_breakdown JSONB NOT NULL DEFAULT '{}',
        currency VARCHAR(8) NOT NULL DEFAULT 'RWF',
        payment_status VARCHAR(20) NOT NULL DEFAULT 'pending',
@@ -297,7 +297,8 @@ async function initCreatorsDatabase() {
        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
      )`,
      `ALTER TABLE tiktok_sponsorships ADD COLUMN IF NOT EXISTS shares BIGINT NOT NULL DEFAULT 0`,
-     `ALTER TABLE tiktok_sponsorships ADD COLUMN IF NOT EXISTS package_code VARCHAR(64) NOT NULL DEFAULT 'brand_visit_video'`,
+     `ALTER TABLE tiktok_sponsorships ADD COLUMN IF NOT EXISTS package_code VARCHAR(64) NOT NULL DEFAULT 'creator_location_video'`,
+     `ALTER TABLE tiktok_sponsorships ALTER COLUMN package_code SET DEFAULT 'creator_location_video'`,
      `ALTER TABLE tiktok_sponsorships ADD COLUMN IF NOT EXISTS pricing_breakdown JSONB NOT NULL DEFAULT '{}'`,
      `ALTER TABLE tiktok_sponsorships
         ALTER COLUMN campaign_brief DROP NOT NULL,

@@ -338,7 +338,7 @@ exports.createManualTiktoker = async (req, res) => {
       `INSERT INTO social_connections
          (creator_id, provider, username, followers_count, profile_url, avatar_url, total_views, total_posts, tiktok_profile, last_public_video_refresh_at)
        VALUES ($1,'tiktok',$2,$3,$4,$5,0,0,
-         '{"postsPerWeek":1,"sponsoredPostsPerMonth":100,"enabledPackages":["brand_visit_video","creator_location_video","creator_captured_photo","advertiser_image_post","story"]}'::jsonb,
+         '{"postsPerWeek":1,"sponsoredPostsPerMonth":100,"enabledPackages":["creator_location_video","creator_captured_photo","advertiser_image_post","story"]}'::jsonb,
          NOW())`,
       [creatorId, handle, followerCount, profileUrl, imageUrl],
     );

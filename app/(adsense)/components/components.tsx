@@ -34,9 +34,9 @@ export const Button = ({
 
   const variants: Record<string, string> = {
     primary:   'bg-white text-background hover:bg-surface-3 border border-border',
-    secondary: 'bg-surface-3 text-white hover:bg-surface-2 border border-border',
-    outline:   'bg-transparent text-subtle border border-border hover:bg-surface-2 hover:text-white',
-    ghost:     'bg-transparent text-subtle hover:bg-surface-2 hover:text-white',
+    secondary: 'bg-surface-3 text-main hover:bg-surface-2 border border-border',
+    outline:   'bg-transparent text-subtle border border-border hover:bg-surface-2 hover:text-main',
+    ghost:     'bg-transparent text-subtle hover:bg-surface-2 hover:text-main',
     danger:    'bg-error/10 text-error border border-error/30 hover:bg-error/20',
     success:   'bg-success/10 text-success border border-success/30 hover:bg-success/20',
   };
@@ -93,12 +93,12 @@ export const CardContent = ({ children, className = '', ...props }: CardProps) =
 interface HeadingProps { level?: 1|2|3|4|5|6; children?: ReactNode; className?: string; [key: string]: unknown; }
 export const Heading = ({ level = 1, children, className = '', ...props }: HeadingProps) => {
   const styles: Record<number, string> = {
-    1: 'text-5xl font-bold text-white',
-    2: 'text-3xl font-bold text-white',
-    3: 'text-xl font-semibold text-white',
-    4: 'text-lg font-semibold text-white',
-    5: 'text-base font-semibold text-white',
-    6: 'text-sm font-semibold text-white',
+    1: 'text-5xl font-bold text-main',
+    2: 'text-3xl font-bold text-main',
+    3: 'text-xl font-semibold text-main',
+    4: 'text-lg font-semibold text-main',
+    5: 'text-base font-semibold text-main',
+    6: 'text-sm font-semibold text-main',
   };
   return React.createElement(`h${level}`, { className: `${styles[level]} ${className}`, ...props }, children);
 };
@@ -132,7 +132,7 @@ export const Input = ({ label, error, helperText, className = '', required = fal
       </label>
     )}
     <input
-      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-white text-sm placeholder-muted rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-white disabled:bg-surface-3 disabled:text-muted transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
+      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-main text-sm placeholder-muted rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-border disabled:bg-surface-3 disabled:text-muted transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
       {...props}
     />
     {error && <Text variant="error">{error}</Text>}
@@ -150,7 +150,7 @@ export const TextArea = ({ label, error, helperText, className = '', required = 
     )}
     <textarea
       rows={rows}
-      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-white text-sm placeholder-muted rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-white disabled:bg-surface-3 disabled:text-muted resize-vertical transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
+      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-main text-sm placeholder-muted rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-border disabled:bg-surface-3 disabled:text-muted resize-vertical transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
       {...props}
     />
     {error && <Text variant="error">{error}</Text>}
@@ -167,7 +167,7 @@ export const Select = ({ label, error, helperText, className = '', required = fa
       </label>
     )}
     <select
-      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-white text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-white disabled:bg-surface-3 disabled:text-muted transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
+      className={`block w-full px-3 py-2 border border-border bg-surface-2 text-main text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-white focus:border-border disabled:bg-surface-3 disabled:text-muted transition-colors ${error ? 'border-error focus:ring-error focus:border-error' : ''} ${className}`}
       {...props}
     >
       {children}
@@ -180,8 +180,8 @@ export const Select = ({ label, error, helperText, className = '', required = fa
 interface BadgeProps { children?: ReactNode; variant?: 'default'|'primary'|'success'|'warning'|'danger'|'info'; className?: string; [key: string]: unknown; }
 export const Badge = ({ children, variant = 'default', className = '', ...props }: BadgeProps) => {
   const variants: Record<string, string> = {
-    default: 'bg-surface-3 text-white border border-border',
-    primary: 'bg-surface-2 text-white border border-border',
+    default: 'bg-surface-3 text-main border border-border',
+    primary: 'bg-surface-2 text-main border border-border',
     success: 'bg-success/10 text-success border border-success/30',
     warning: 'bg-warning/10 text-warning border border-warning/30',
     danger:  'bg-error/10 text-error border border-error/30',

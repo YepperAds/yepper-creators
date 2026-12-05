@@ -66,13 +66,13 @@ export default function PWAInstallButton({
         type="button"
         onClick={install}
         aria-label={label}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.12] px-4 text-sm font-semibold text-white transition hover:border-white/20 hover:bg-white/[0.18]"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white/[0.12] px-4 text-sm font-semibold text-main transition hover:border-border hover:bg-white/[0.18]"
       >
         <ArrowDownTrayIcon className="h-4 w-4" />
         <span>{label}</span>
       </button>
       {installUnavailable && (
-        <p role="status" className="text-center text-xs text-white/45">
+        <p role="status" className="text-center text-xs text-main">
           Use your browser&apos;s install option to add Yepper to your desktop.
         </p>
       )}

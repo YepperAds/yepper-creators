@@ -10,12 +10,12 @@ export default function PageHeader({ title, onBack }: { title: string; onBack?: 
       {onBack && (
         <button
           onClick={onBack}
-          className="absolute left-0 top-4 flex items-center gap-1.5 text-xs font-medium text-subtle hover:text-white transition-colors"
+          className="absolute left-0 top-4 flex items-center gap-1.5 text-xs font-medium text-subtle hover:text-main transition-colors"
         >
           <ArrowLeftIcon className="w-3.5 h-3.5" /> Back
         </button>
       )}
-      <p className="text-base font-semibold text-white">{title}</p>
+      <p className="text-base font-semibold text-main">{title}</p>
     </div>
   );
 }

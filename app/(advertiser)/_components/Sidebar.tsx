@@ -270,7 +270,7 @@ export default function Sidebar() {
                     {collapsed && !openDropdown && (
                       <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 bg-(--color-surface-3) text-(--color-white) border border-(--color-border) text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/navitem:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg flex items-center gap-2">
                         {item.label}
-                        {item.label === 'Notifications' && <span className="px-1.5 py-0.5 bg-(--color-coral) text-white rounded-sm text-[9px]">{unreadCount > 0 ? String(unreadCount) : '0'}</span>}
+                        {item.label === 'Notifications' && <span className="px-1.5 py-0.5 bg-(--color-coral) text-main rounded-sm text-[9px]">{unreadCount > 0 ? String(unreadCount) : '0'}</span>}
                       </div>
                     )}
                   </ButtonOrLink>

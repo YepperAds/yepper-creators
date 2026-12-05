@@ -796,9 +796,9 @@ function DirectAdvertise() {
                 <div className="flex flex-col items-center">
                   <div className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all sm:h-10 sm:w-10 ${
                     step === item.num
-                      ? 'border-[#E8472B] bg-[#E8472B] text-white shadow-sm shadow-[#E8472B]/20'
+                      ? 'border-[#E8472B] bg-[#E8472B] text-on-inverse shadow-sm shadow-[#E8472B]/20'
                       : step > item.num
-                      ? 'border-emerald-700 bg-emerald-700 text-white'
+                      ? 'border-emerald-700 bg-emerald-700 text-on-inverse'
                       : 'border-slate-200 bg-white text-slate-400'
                   }`}>
                     {step > item.num ? <Check className="h-4 w-4" /> : <span className="text-sm font-semibold">{item.num}</span>}
@@ -1126,7 +1126,7 @@ function DirectAdvertise() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full rounded-xl border border-slate-900 bg-slate-900 py-3.5 font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-xl border border-slate-900 bg-slate-900 py-3.5 font-semibold text-on-inverse transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isLoading ? 'Processing...' : 'Continue to Authentication'}
                 </button>
@@ -1180,7 +1180,7 @@ function DirectAdvertise() {
                   <button
                     onClick={() => createAdAndProceed()}
                     disabled={isLoading}
-                    className="w-full rounded-xl bg-slate-900 text-white py-3 font-semibold hover:bg-slate-800 border border-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full rounded-xl bg-slate-900 text-on-inverse py-3 font-semibold hover:bg-slate-800 border border-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoading ? 'Creating Ad...' : 'Create Ad & Proceed to Payment'}
                   </button>
@@ -1206,13 +1206,13 @@ function DirectAdvertise() {
                       href={websiteInfo?.websiteLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white px-6 py-3 font-semibold hover:bg-slate-800 transition-colors"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-on-inverse px-6 py-3 font-semibold hover:bg-slate-800 transition-colors"
                     >
                       View your ad live →
                     </a>
                     <NextLink
                       href="/?panel=ads"
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-transparent text-black border border-black/20 px-6 py-3 font-semibold hover:bg-black/5 transition-colors"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-transparent text-black border border-black/20 px-6 py-3 font-semibold hover:bg-inverse transition-colors"
                     >
                       Go to dashboard & monitor traffic →
                     </NextLink>
@@ -1295,7 +1295,7 @@ function DirectAdvertise() {
                     <button
                       onClick={handlePayment}
                       disabled={isLoading || (pageSelectionEligible && selectedPages.length === 0)}
-                      className="w-full rounded-xl bg-slate-900 text-white py-3 font-semibold hover:bg-slate-800 border border-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full rounded-xl bg-slate-900 text-on-inverse py-3 font-semibold hover:bg-slate-800 border border-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isLoading ? 'Processing...' : 'Proceed to Payment'}
                     </button>
@@ -1389,7 +1389,7 @@ export default DirectAdvertise;
 // import CategoryCard from '@/app/_components/shared/CategoryCard';
 // import AdImageFitModal from './AdImageFitModal';
 
-// const GLASS_CARD = 'rounded-3xl border border-black/10 bg-[#ffffff] shadow-lg';
+// const GLASS_CARD = 'rounded-3xl border border-black/10 bg-surface-2 shadow-lg';
 
 // const GoogleIcon = () => (
 //   <svg className="w-5 h-5 mr-3 flex-shrink-0" viewBox="0 0 24 24">
@@ -2124,7 +2124,7 @@ export default DirectAdvertise;
 //                 <div className="flex flex-col items-center">
 //                   <div className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
 //                     step >= item.num
-//                       ? 'border-coral bg-coral text-[#fff]'
+//                       ? 'border-coral bg-coral text-on-inverse'
 //                       : 'border-border bg-surface-1 text-muted'
 //                   }`}>
 //                     <span className="text-sm font-semibold">{item.num}</span>
@@ -2342,7 +2342,7 @@ export default DirectAdvertise;
 //                       placeholder="Your Business Name"
 //                       value={businessData.businessName}
 //                       onChange={handleInputChange}
-//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
+//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-border"
 //                       required
 //                     />
 //                     <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -2375,7 +2375,7 @@ export default DirectAdvertise;
 //                         placeholder="Describe your business category"
 //                         value={businessData.businessCategoryOther}
 //                         onChange={handleInputChange}
-//                         className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
+//                         className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-border"
 //                         required
 //                       />
 //                       <FileText size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -2395,7 +2395,7 @@ export default DirectAdvertise;
 //                       value={businessData.businessLink}
 //                       onChange={handleInputChange}
 //                       placeholder="https://www.yourbusiness.com"
-//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
+//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-border"
 //                       required
 //                     />
 //                     <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -2414,7 +2414,7 @@ export default DirectAdvertise;
 //                       value={businessData.businessLocation}
 //                       onChange={handleInputChange}
 //                       placeholder="City, State, or Country"
-//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
+//                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-border"
 //                       required
 //                     />
 //                     <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -2432,7 +2432,7 @@ export default DirectAdvertise;
 //                     onChange={handleInputChange}
 //                     rows="4"
 //                     placeholder="Tell us about your business in a few compelling words..."
-//                     className="w-full px-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
+//                     className="w-full px-4 py-3 rounded-xl border border-border bg-surface-2 focus:outline-none focus:ring-2 focus:ring-white focus:border-border"
 //                     required
 //                   />
 //                 </div>
@@ -2498,7 +2498,7 @@ export default DirectAdvertise;
 //                   <button
 //                     onClick={() => createAdAndProceed()}
 //                     disabled={isLoading}
-//                     className="w-full rounded-xl bg-black text-[#ffffff] py-3 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+//                     className="w-full rounded-xl bg-inverse text-on-inverse py-3 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 //                   >
 //                     {isLoading ? 'Creating Ad...' : 'Create Ad & Proceed to Payment'}
 //                   </button>
@@ -2524,13 +2524,13 @@ export default DirectAdvertise;
 //                       href={websiteInfo?.websiteLink}
 //                       target="_blank"
 //                       rel="noopener noreferrer"
-//                       className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-black text-[#ffffff] px-6 py-3 font-semibold hover:bg-neutral-800 transition-colors"
+//                       className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-inverse text-on-inverse px-6 py-3 font-semibold hover:bg-neutral-800 transition-colors"
 //                     >
 //                       View your ad live →
 //                     </a>
 //                     <NextLink
 //                       href="/?panel=ads"
-//                       className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-transparent text-black border border-black/20 px-6 py-3 font-semibold hover:bg-black/5 transition-colors"
+//                       className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-transparent text-black border border-black/20 px-6 py-3 font-semibold hover:bg-inverse transition-colors"
 //                     >
 //                       Go to dashboard & monitor traffic →
 //                     </NextLink>
@@ -2613,7 +2613,7 @@ export default DirectAdvertise;
 //                     <button
 //                       onClick={handlePayment}
 //                       disabled={isLoading || (pageSelectionEligible && selectedPages.length === 0)}
-//                       className="w-full rounded-xl bg-black text-[#ffffff] py-3 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+//                       className="w-full rounded-xl bg-inverse text-on-inverse py-3 font-semibold hover:bg-neutral-800 border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 //                     >
 //                       {isLoading ? 'Processing...' : 'Proceed to Payment'}
 //                     </button>

@@ -22,9 +22,9 @@ const PrerollContainer = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-[#fff] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-inverse text-on-inverse flex items-center justify-center p-6">
       <div
-        className="max-w-6xl w-full rounded-3xl overflow-hidden border border-[#fff]/10 backdrop-blur-md bg-gradient-to-b from-blue-900/30 to-blue-900/10 transition-all duration-500"
+        className="max-w-6xl w-full rounded-3xl overflow-hidden border border-on-inverse/10 backdrop-blur-md bg-gradient-to-b from-blue-900/30 to-blue-900/10 transition-all duration-500"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Image Section */}
@@ -53,14 +53,14 @@ const PrerollContainer = () => {
                 </span>
               </h1>
 
-              <p className="text-[#fff]/70 leading-relaxed mb-8">
+              <p className="text-on-inverse leading-relaxed mb-8">
                 A video ad that plays before the viewer's chosen video starts, the same slot used by YouTube and streaming platforms. The viewer has committed to watching but hasn't started yet, making it the highest-attention video placement available.
               </p>
             </div>
 
             <div className="space-y-4 mb-8">
               {features.map((feature: any, index: any) => (
-                <div key={index} className="flex items-center text-[#fff]/80">
+                <div key={index} className="flex items-center text-on-inverse">
                   <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center mr-3">
                     <Sparkles size={14} className="text-blue-400" />
                   </div>

@@ -30,11 +30,11 @@ export default function RegisterForm() {
     return (
       <div className="text-center space-y-4">
         <div className="w-12 h-12 mx-auto rounded-full bg-green-900/40 border border-green-800 flex items-center justify-center text-2xl">✉️</div>
-        <h3 className="font-semibold text-white">Check your email</h3>
-        <p className="text-sm text-zinc-400">
-          We sent a verification link to <span className="text-white">{success.maskedEmail}</span>. Click it to activate your account.
+        <h3 className="font-semibold text-main">Check your email</h3>
+        <p className="text-sm text-muted">
+          We sent a verification link to <span className="text-main">{success.maskedEmail}</span>. Click it to activate your account.
         </p>
-        <Link href="/login" className="text-xs text-zinc-400 hover:text-white underline underline-offset-2">Back to login</Link>
+        <Link href="/login" className="text-xs text-muted hover:text-main underline underline-offset-2">Back to login</Link>
       </div>
     );
   }
@@ -47,7 +47,7 @@ export default function RegisterForm() {
           onClick={() => { setGoogleLoading(true); window.location.href = '/api/auth/google'; }}
           disabled={googleLoading}
           className="w-full flex items-center justify-center gap-3 rounded-lg border border-zinc-800
-            bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium py-2.5 px-4 transition-colors disabled:opacity-60"
+            bg-zinc-900 hover:bg-zinc-800 text-main text-sm font-medium py-2.5 px-4 transition-colors disabled:opacity-60"
         >
           {googleLoading
             ? <span className="w-4 h-4 border-2 border-zinc-600 border-t-white rounded-full animate-spin" />
@@ -58,7 +58,7 @@ export default function RegisterForm() {
 
       {/* Manual email sign-up removed, only Google signup is supported */}
 
-      <p className="text-center text-xs text-zinc-500">Manual registration is disabled. Use Sign up with Google above.</p>
+      <p className="text-center text-xs text-muted">Manual registration is disabled. Use Sign up with Google above.</p>
     </div>
   );
 }

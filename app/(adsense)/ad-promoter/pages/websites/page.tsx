@@ -261,7 +261,7 @@ function Websites() {
           <div className="h-16 flex items-center justify-between">
             <Link href='/'>
               <button 
-                className="flex items-center text-subtle hover:text-white transition-colors"
+                className="flex items-center text-subtle hover:text-on-inverse transition-colors"
               >
                 <ArrowLeft size={18} className="mr-2" />
                 <span className="font-medium">Back</span>
@@ -294,7 +294,7 @@ function Websites() {
           <div className="h-16 flex items-center justify-between">
             <Link href='/'>
               <button 
-                className="flex items-center text-subtle hover:text-white transition-colors"
+                className="flex items-center text-subtle hover:text-on-inverse transition-colors"
               >
                 <ArrowLeft size={18} className="mr-2" />
                 <span className="font-medium">Back</span>
@@ -316,7 +316,7 @@ function Websites() {
                   placeholder="Search websites..."
                   value={searchQuery}
                   onChange={handleSearch}
-                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 rounded-full text-white placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-3 border border-border bg-surface-1 rounded-full text-on-inverse placeholder-muted focus:outline-none focus:ring-0 transition-all duration-200"
                 />
               </div>
             </div>
@@ -371,7 +371,7 @@ function Websites() {
                               className="w-12 h-12 object-contain mr-4"
                             />
                           ) : (
-                            <Globe size={48} className="mr-4 text-white" />
+                            <Globe size={48} className="mr-4 text-on-inverse" />
                           )}
                           
                           <div>
@@ -399,10 +399,10 @@ function Websites() {
                               </div>
                             ) : (
                               <div className="flex items-center gap-2">
-                                <h2 className="text-xl font-bold text-white">{website.websiteName}</h2>
+                                <h2 className="text-xl font-bold text-on-inverse">{website.websiteName}</h2>
                                 <button 
                                   onClick={() => handleStartEdit(website)}
-                                  className="p-2 text-white hover:bg-surface-3 border border-border"
+                                  className="p-2 text-on-inverse hover:bg-surface-3 border border-border"
                                 >
                                   <Edit size={16} />
                                 </button>
@@ -413,7 +413,7 @@ function Websites() {
                               href={website.websiteLink} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="text-subtle hover:text-white text-sm"
+                              className="text-subtle hover:text-on-inverse text-sm"
                             >
                               {website.websiteLink}
                             </a>
@@ -456,7 +456,7 @@ function Websites() {
                                         <Badge variant='danger' className="absolute top-4 left-4">
                                           Pending Review
                                         </Badge>
-                                        <div className="absolute top-4 right-4 bg-black bg-opacity-70 text-[#fff] px-3 py-1 rounded text-sm">
+                                        <div className="absolute top-4 right-4 bg-inverse bg-opacity-70 text-on-inverse px-3 py-1 rounded text-sm">
                                           {timeRemaining}
                                         </div>
                                       </div>
@@ -465,7 +465,7 @@ function Websites() {
                                     <div className="p-6">
                                       <div className="flex justify-between items-start mb-4">
                                         <div className="flex-1">
-                                          <h4 className="text-xl font-bold text-white mb-2">{ad.businessName}</h4>
+                                          <h4 className="text-xl font-bold text-on-inverse mb-2">{ad.businessName}</h4>
                                           <p className="text-subtle mb-3 leading-relaxed">{ad.adDescription}</p>
                                         </div>
                                         <div className="ml-4 text-right">
@@ -533,18 +533,18 @@ function Websites() {
                                   <div className="p-4">
                                     <div className="flex justify-between items-start mb-3">
                                       <div className="flex-1">
-                                        <h4 className="text-lg font-bold text-white mb-1">{ad.businessName}</h4>
+                                        <h4 className="text-lg font-bold text-on-inverse mb-1">{ad.businessName}</h4>
                                         <p className="text-sm text-subtle mb-3 line-clamp-2">{ad.adDescription}</p>
                                       </div>
                                     </div>
                                     
                                     <div className="grid grid-cols-2 gap-4 mb-4 p-3 bg-surface-1 rounded border">
                                       <div className="text-center">
-                                        <div className="text-xl font-bold text-white">{ad.views || 0}</div>
+                                        <div className="text-xl font-bold text-on-inverse">{ad.views || 0}</div>
                                         <div className="text-xs text-subtle">Views</div>
                                       </div>
                                       <div className="text-center">
-                                        <div className="text-xl font-bold text-white">{ad.clicks || 0}</div>
+                                        <div className="text-xl font-bold text-on-inverse">{ad.clicks || 0}</div>
                                         <div className="text-xs text-subtle">Clicks</div>
                                       </div>
                                     </div>
@@ -577,8 +577,8 @@ function Websites() {
           ) : (
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
-                <Globe size={64} className="mx-auto mb-6 text-white" />
-                <h2 className="text-2xl font-semibold mb-4 text-white">
+                <Globe size={64} className="mx-auto mb-6 text-on-inverse" />
+                <h2 className="text-2xl font-semibold mb-4 text-on-inverse">
                   {searchQuery ? 'No Websites Found' : 'No Websites Yet'}
                 </h2>
                 <Link href='/ad-promoter/pages/add-website'>
@@ -602,13 +602,13 @@ function Websites() {
 
           {/* COMMENTED OUT: Rejection modal */}
           {/* {showRejectModal && selectedAd && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center p-4 z-50">
               <div className="bg-surface-1 border border-border max-w-md w-full p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-white">Reject Ad</h3>
+                  <h3 className="text-lg font-semibold text-on-inverse">Reject Ad</h3>
                   <button
                     onClick={closeRejectModal}
-                    className="text-muted hover:text-white"
+                    className="text-muted hover:text-on-inverse"
                   >
                     <X size={20} />
                   </button>
@@ -624,13 +624,13 @@ function Websites() {
                 </div>
                 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-white mb-2">
+                  <label className="block text-sm font-medium text-on-inverse mb-2">
                     Reason for rejection
                   </label>
                   <textarea
                     value={rejectionReason}
                     onChange={(e: any) => setRejectionReason(e.target.value)}
-                    className="w-full px-3 py-2 border border-border bg-surface-1 text-white placeholder-muted focus:outline-none focus:ring-0"
+                    className="w-full px-3 py-2 border border-border bg-surface-1 text-on-inverse placeholder-muted focus:outline-none focus:ring-0"
                     rows={3}
                     placeholder="Why are you rejecting this ad?"
                     required

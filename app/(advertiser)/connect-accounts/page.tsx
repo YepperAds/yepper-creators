@@ -105,12 +105,12 @@ interface WebsiteHandoffResponse {
 }
 
 const TIER_BADGE: Record<string, string> = {
-  Test:  'bg-surface-3 text-white',
-  Nano:  'bg-surface-3 text-white',
-  Micro: 'bg-surface-3 text-white',
-  Mid:   'bg-surface-3 text-white',
-  Macro: 'bg-surface-3 text-white',
-  Mega:  'bg-surface-3 text-white',
+  Test:  'bg-surface-3 text-on-inverse',
+  Nano:  'bg-surface-3 text-on-inverse',
+  Micro: 'bg-surface-3 text-on-inverse',
+  Mid:   'bg-surface-3 text-on-inverse',
+  Macro: 'bg-surface-3 text-on-inverse',
+  Mega:  'bg-surface-3 text-on-inverse',
 };
 
 const PLATFORMS = [
@@ -607,7 +607,7 @@ export default function ConnectAccountsPage() {
               key={platform.id}
               onClick={() => handleConnect(platform.id)}
               disabled={disabled}
-              className="relative flex items-center gap-3 rounded-lg bg-(--color-surface-3) p-3 text-left text-white transition-colors hover:bg-(--color-hover) disabled:cursor-not-allowed"
+              className="relative flex items-center gap-3 rounded-lg bg-(--color-surface-3) p-3 text-left text-on-inverse transition-colors hover:bg-(--color-hover) disabled:cursor-not-allowed"
             >
               <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
                 <Image src={platform.logo} alt="" width={44} height={44} className="h-full w-full object-contain" />
@@ -641,7 +641,7 @@ export default function ConnectAccountsPage() {
   return (
     <div className="relative">
       {disconnectingProvider && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-inverse p-4">
           <div className="w-full max-w-md rounded-lg bg-(--color-surface-2) p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-(--color-white)">Confirm Disconnect</h3>
@@ -729,9 +729,9 @@ export default function ConnectAccountsPage() {
                       <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-white">
                         <Image src={platform.logo} alt="" width={28} height={28} className="h-full w-full object-cover" />
                       </span>
-                      <span className="text-sm font-bold text-white">{platform.label}</span>
+                      <span className="text-sm font-bold text-on-inverse">{platform.label}</span>
                     </span>
-                    <span className="rounded-full bg-(--color-surface-3) px-2.5 py-1 text-xs font-semibold text-white">
+                    <span className="rounded-full bg-(--color-surface-3) px-2.5 py-1 text-xs font-semibold text-on-inverse">
                       {isExpanded ? 'Close' : 'Open'}
                     </span>
                   </span>
@@ -740,7 +740,7 @@ export default function ConnectAccountsPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={account.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
                     ) : account.provider === 'tiktok' ? (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-(--color-surface-3) text-sm font-bold text-white">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-(--color-surface-3) text-sm font-bold text-on-inverse">
                         {account.username.trim().replace(/^@+/, '').charAt(0).toUpperCase() || 'T'}
                       </span>
                     ) : (
@@ -749,12 +749,12 @@ export default function ConnectAccountsPage() {
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-white">@{account.username}</span>
-                      <span className="mt-0.5 block text-xs text-white/65">
+                      <span className="block truncate text-sm font-bold text-on-inverse">@{account.username}</span>
+                      <span className="mt-0.5 block text-xs text-on-inverse">
                         {formatCount(account.followers)} {account.provider === 'youtube' ? 'subscribers' : 'followers'}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-lg bg-(--color-surface-3) px-2.5 py-1.5 text-xs font-semibold text-white">
+                    <span className="shrink-0 rounded-lg bg-(--color-surface-3) px-2.5 py-1.5 text-xs font-semibold text-on-inverse">
                       {adCount} Ads
                     </span>
                   </span>
@@ -949,7 +949,7 @@ export default function ConnectAccountsPage() {
                                       type="button"
                                       onClick={() => saveManualYoutubePost(claim)}
                                       disabled={busy || !manualPost || !manualYoutubeLinks[claimKey]?.trim()}
-                                      className="rounded-lg bg-coral px-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-40"
+                                      className="rounded-lg bg-coral px-3 text-sm font-semibold text-on-inverse transition-colors duration-150 hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-40"
                                     >
                                       {busy ? 'Saving…' : manualPost?.saved ? 'Save changes' : 'Save video'}
                                     </button>
@@ -1026,7 +1026,7 @@ export default function ConnectAccountsPage() {
                             Based on {formatCount(account.followers)} {account.provider === 'youtube' ? 'subscribers' : 'followers'}
                           </p>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${TIER_BADGE[ytPricing.tier] ?? 'bg-surface-3 text-white'}`}>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${TIER_BADGE[ytPricing.tier] ?? 'bg-surface-3 text-on-inverse'}`}>
                           {ytPricing.tier}
                         </span>
                       </div>
@@ -1158,8 +1158,8 @@ export default function ConnectAccountsPage() {
 // }
 
 // const TIER_BADGE: Record<string, string> = {
-//   Test:  'bg-zinc-700/60 text-zinc-300',
-//   Nano:  'bg-zinc-700/60 text-zinc-300',
+//   Test:  'bg-zinc-700/60 text-muted',
+//   Nano:  'bg-zinc-700/60 text-muted',
 //   Micro: 'bg-blue-500/20 text-blue-300',
 //   Mid:   'bg-emerald-500/20 text-emerald-300',
 //   Macro: 'bg-amber-500/20 text-amber-300',
@@ -1512,7 +1512,7 @@ export default function ConnectAccountsPage() {
 //   return (
 //     <div className="relative">
 //       {disconnectingProvider && (
-//         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+//         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse backdrop-blur-sm">
 //           <div className="bg-(--color-surface-1) border border-(--color-border) rounded-2xl w-full max-w-md p-6">
 //             <div className="flex items-center justify-between mb-6">
 //               <h3 className="text-xl font-bold text-(--color-white)">Confirm Disconnect</h3>
@@ -1532,7 +1532,7 @@ export default function ConnectAccountsPage() {
 //             <button
 //               onClick={handleDisconnectExecute}
 //               disabled={confirmText.toLowerCase() !== 'disconnect' || loading}
-//               className="mt-4 w-full py-3 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-40"
+//               className="mt-4 w-full py-3 rounded-xl bg-red-600 text-sm font-bold text-on-inverse disabled:opacity-40"
 //             >
 //               Confirm Disconnect
 //             </button>
@@ -1699,7 +1699,7 @@ export default function ConnectAccountsPage() {
 //                             Based on {formatCount(account.followers)} subscribers
 //                           </p>
 //                         </div>
-//                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${TIER_BADGE[ytPricing.tier] ?? 'bg-zinc-700/60 text-zinc-300'}`}>
+//                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${TIER_BADGE[ytPricing.tier] ?? 'bg-zinc-700/60 text-muted'}`}>
 //                           {ytPricing.tier}
 //                         </span>
 //                       </div>

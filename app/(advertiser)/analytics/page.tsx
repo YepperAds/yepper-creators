@@ -63,7 +63,7 @@ function PlatformBars({ stats, metric }: { stats: PlatformStat[]; metric: 'views
       {stats.map((s) => (
         <div key={s.label}>
           <div className="flex items-center justify-between text-xs mb-1">
-            <span className="font-semibold text-white">{s.label}</span>
+            <span className="font-semibold text-main">{s.label}</span>
             <span className="text-muted">
               {fmt(s[metric])} {metric === 'views' ? 'views' : s.engagementLabel.toLowerCase()} · {s.count} ad{s.count === 1 ? '' : 's'}
             </span>
@@ -151,7 +151,7 @@ export default function AnalyticsPage() {
           <button
             onClick={() => load()}
             disabled={loading || syncing}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-surface-2 text-xs font-medium text-white hover:bg-surface-3 transition-all disabled:opacity-40"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-surface-2 text-xs font-medium text-main hover:bg-surface-3 transition-all disabled:opacity-40"
           >
             <ArrowPathIcon className={`w-3.5 h-3.5 ${syncing || loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -166,7 +166,7 @@ export default function AnalyticsPage() {
       ) : totalAds === 0 ? (
         <div className="rounded-2xl border border-border border-dashed bg-surface-1 p-14 flex flex-col items-center gap-3 text-center">
           <MegaphoneIcon className="w-8 h-8 text-muted opacity-40" />
-          <p className="text-sm font-semibold text-white">No ads running yet</p>
+          <p className="text-sm font-semibold text-main">No ads running yet</p>
           <p className="text-xs text-muted">Once you post or place an ad, its performance shows up here.</p>
         </div>
       ) : (
@@ -174,30 +174,30 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-2xl bg-surface-2 border border-border px-4 py-3.5">
               <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><MegaphoneIcon className="w-3.5 h-3.5" />Ads running</div>
-              <p className="text-2xl font-bold text-white">{totalAds}</p>
+              <p className="text-2xl font-bold text-main">{totalAds}</p>
             </div>
             <div className="rounded-2xl bg-surface-2 border border-border px-4 py-3.5">
               <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><EyeIcon className="w-3.5 h-3.5" />Total views</div>
-              <p className="text-2xl font-bold text-white">{fmt(totalViews)}</p>
+              <p className="text-2xl font-bold text-main">{fmt(totalViews)}</p>
             </div>
             <div className="rounded-2xl bg-surface-2 border border-border px-4 py-3.5">
               <div className="flex items-center gap-1.5 text-muted text-xs mb-1"><CursorArrowRaysIcon className="w-3.5 h-3.5" />Website clicks</div>
-              <p className="text-2xl font-bold text-white">{fmt(totalWebsiteClicks)}</p>
+              <p className="text-2xl font-bold text-main">{fmt(totalWebsiteClicks)}</p>
             </div>
             <div className="rounded-2xl bg-surface-2 border border-border px-4 py-3.5">
               <div className="text-muted text-xs mb-1">Website CTR</div>
-              <p className="text-2xl font-bold text-white">{overallCtr}%</p>
+              <p className="text-2xl font-bold text-main">{overallCtr}%</p>
             </div>
           </div>
 
           <div className="rounded-2xl bg-surface-2 border border-border p-5">
-            <h2 className="text-sm font-bold text-white mb-1">Performance by platform</h2>
+            <h2 className="text-sm font-bold text-main mb-1">Performance by platform</h2>
             <p className="text-xs text-muted mb-5">Views across every platform you&apos;re advertising on.</p>
             <PlatformBars stats={platformStats} metric="views" />
           </div>
 
           <div className="rounded-2xl bg-surface-2 border border-border p-5">
-            <h2 className="text-sm font-bold text-white mb-1">Engagement by platform</h2>
+            <h2 className="text-sm font-bold text-main mb-1">Engagement by platform</h2>
             <p className="text-xs text-muted mb-5">Clicks (website) and likes (social) per platform.</p>
             <PlatformBars stats={platformStats} metric="engagement" />
           </div>

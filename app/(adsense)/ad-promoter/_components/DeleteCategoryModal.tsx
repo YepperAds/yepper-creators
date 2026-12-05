@@ -39,7 +39,7 @@ const DeleteCategoryModal = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
             {/* Blurred background overlay */}
             <div 
-                className="fixed inset-0 backdrop-blur-sm bg-black/30" 
+                className="fixed inset-0 backdrop-blur-sm bg-inverse" 
                 onClick={onCancel}
             ></div>
             
@@ -49,7 +49,7 @@ const DeleteCategoryModal = ({
                         {/* Header Section */}
                         <div className="flex items-center mb-6">
                             <div className="p-2.5 rounded-full bg-red-600">
-                                <Trash2 className="text-white" size={22} />
+                                <Trash2 className="text-on-inverse" size={22} />
                             </div>
                             <div className="ml-4">
                                 <h2 className="text-xl font-bold text-background">Delete Category</h2>
@@ -80,15 +80,15 @@ const DeleteCategoryModal = ({
                         <div className="flex gap-3">
                             <button
                                 onClick={onCancel}
-                                className="flex-1 h-12 rounded-xl bg-black/5 text-background font-medium
-                                           hover:bg-black/10 transition-colors duration-200"
+                                className="flex-1 h-12 rounded-xl bg-inverse text-background font-medium
+                                           hover:bg-inverse transition-colors duration-200"
                                 disabled={isDeleting}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleDeleteCategory}
-                                className="flex-1 h-12 rounded-xl bg-red-600 text-white font-medium
+                                className="flex-1 h-12 rounded-xl bg-red-600 text-on-inverse font-medium
                                            hover:bg-red-700 transition-colors duration-200"
                                 disabled={isDeleting}
                             >

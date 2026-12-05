@@ -6,7 +6,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(({ className = '', ...props }, ref) => (
-  <div ref={ref} className={`rounded-2xl border border-border bg-surface-1 text-white shadow-sm ${className}`} {...props} />
+  <div ref={ref} className={`rounded-2xl border border-border bg-surface-1 text-main shadow-sm ${className}`} {...props} />
 ));
 Card.displayName = 'Card';
 
@@ -17,7 +17,7 @@ CardHeader.displayName = 'CardHeader';
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className = '', ...props }, ref) => (
-    <h3 ref={ref} className={`text-2xl font-semibold leading-none tracking-tight text-white ${className}`} {...props} />
+    <h3 ref={ref} className={`text-2xl font-semibold leading-none tracking-tight text-main ${className}`} {...props} />
   )
 );
 CardTitle.displayName = 'CardTitle';

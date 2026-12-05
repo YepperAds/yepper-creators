@@ -36,8 +36,8 @@ export default function AdminLayout() {
       }}>
         {/* Logo */}
         <div style={{ padding: '20px 16px', borderBottom: '1px solid #222', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {sidebarOpen && <span style={{ color: '#fff', fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>Yepper Admin</span>}
-          <button onClick={() => setSidebarOpen(o => !o)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: 18, padding: 4 }}>
+          {sidebarOpen && <span style={{ color: 'var(--admin-text-on-inverse)', fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>Yepper Admin</span>}
+          <button onClick={() => setSidebarOpen(o => !o)} style={{ background: 'none', border: 'none', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', fontSize: 18, padding: 4 }}>
             {sidebarOpen ? '◀' : '▶'}
           </button>
         </div>
@@ -54,12 +54,12 @@ export default function AdminLayout() {
                 alignItems: 'center',
                 gap: 12,
                 padding: '10px 20px',
-                color: isActive ? '#fff' : '#888',
+                color: isActive ? 'var(--admin-text-on-inverse)' : 'var(--admin-text-on-inverse-muted)',
                 background: isActive ? '#1a1a1a' : 'transparent',
                 textDecoration: 'none',
                 fontSize: 14,
                 fontWeight: isActive ? 600 : 400,
-                borderLeft: isActive ? '3px solid #fff' : '3px solid transparent',
+                borderLeft: isActive ? '3px solid var(--admin-border)' : '3px solid transparent',
                 transition: 'all 0.15s',
               })}
             >
@@ -71,10 +71,10 @@ export default function AdminLayout() {
 
         {/* User row */}
         <div style={{ padding: '16px 20px', borderTop: '1px solid #222' }}>
-          {sidebarOpen && <div style={{ color: '#666', fontSize: 12, marginBottom: 8 }}>Signed in as <strong style={{ color: '#aaa' }}>{adminUser}</strong></div>}
+          {sidebarOpen && <div style={{ color: 'var(--admin-text-on-inverse-muted)', fontSize: 12, marginBottom: 8 }}>Signed in as <strong style={{ color: 'var(--admin-text-on-inverse)' }}>{adminUser}</strong></div>}
           <button
             onClick={handleLogout}
-            style={{ background: '#1a1a1a', border: '1px solid #333', color: '#aaa', cursor: 'pointer', padding: '8px 14px', borderRadius: 6, fontSize: 13, width: sidebarOpen ? '100%' : 'auto' }}
+            style={{ background: '#1a1a1a', border: '1px solid #333', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', padding: '8px 14px', borderRadius: 6, fontSize: 13, width: sidebarOpen ? '100%' : 'auto' }}
           >
             {sidebarOpen ? 'Sign out' : '⏻'}
           </button>

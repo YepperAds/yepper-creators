@@ -63,7 +63,7 @@ export default function TrafficGrantBanner({  websiteId  }: any) {
         <div>
           {isPending ? (
             <>
-              <div style={{ color: '#fff', fontWeight: 600, fontSize: 15, marginBottom: 3 }}>
+              <div style={{ color: 'var(--yp-text-on-inverse)', fontWeight: 600, fontSize: 15, marginBottom: 3 }}>
                 You have an analytics boost available!
               </div>
               <div style={{ color: '#aaa', fontSize: 13, lineHeight: 1.5 }}>
@@ -77,7 +77,7 @@ export default function TrafficGrantBanner({  websiteId  }: any) {
             </>
           ) : (
             <>
-              <div style={{ color: '#fff', fontWeight: 600, fontSize: 15, marginBottom: 3 }}>
+              <div style={{ color: 'var(--yp-text-on-inverse)', fontWeight: 600, fontSize: 15, marginBottom: 3 }}>
                 Traffic grant applied: your analytics and tier have been updated
               </div>
               <div style={{ color: '#6ee7b7', fontSize: 13, lineHeight: 1.5 }}>
@@ -96,8 +96,8 @@ export default function TrafficGrantBanner({  websiteId  }: any) {
           <button
             onClick={handleClick}
             style={{
-              background: '#fff',
-              color: '#111',
+              background: 'var(--yp-surface)',
+              color: 'var(--yp-text-primary)',
               border: 'none',
               borderRadius: 8,
               padding: '9px 18px',

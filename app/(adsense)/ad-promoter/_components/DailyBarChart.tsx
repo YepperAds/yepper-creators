@@ -20,7 +20,7 @@ export default function DailyBarChart({
               style={{ height: `${(d.value / max) * 100}%` }}
               className={`w-full transition-colors min-h-[2px] rounded-t-sm ${barColor}`}
             />
-            <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-[#fff] px-1 py-0.5 opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none z-10">
+            <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-inverse text-on-inverse px-1 py-0.5 opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none z-10">
               {d.value}
             </span>
           </div>

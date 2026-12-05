@@ -50,8 +50,8 @@ export default function VideoSlotSelector({
               disabled={disabled}
               className={`min-h-12 rounded-md px-2 py-2 text-center transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 ${
                 isActive
-                  ? 'bg-coral text-white'
-                  : 'text-(--color-muted) hover:bg-(--color-hover) hover:text-white'
+                  ? 'bg-coral text-on-inverse'
+                  : 'text-(--color-muted) hover:bg-(--color-hover) hover:text-on-inverse'
               } ${isPreviewed ? 'ring-2 ring-coral' : ''}`}
             >
               <span className="block text-xs font-bold">{slot.percent}%</span>
@@ -63,7 +63,7 @@ export default function VideoSlotSelector({
         })}
       </div>
 
-      <div className="relative isolate aspect-video overflow-hidden rounded-lg bg-black">
+      <div className="relative isolate aspect-video overflow-hidden rounded-lg bg-inverse">
         <Image
           src={videoPreview}
           alt="Video preview"
@@ -71,10 +71,10 @@ export default function VideoSlotSelector({
           sizes="(max-width: 640px) 100vw, 720px"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-inverse" />
 
-        <div className="absolute inset-x-4 bottom-3 text-white sm:inset-x-6 sm:bottom-4">
-          <div className="mb-3 flex items-center justify-between text-white drop-shadow">
+        <div className="absolute inset-x-4 bottom-3 text-on-inverse sm:inset-x-6 sm:bottom-4">
+          <div className="mb-3 flex items-center justify-between text-on-inverse drop-shadow">
             <div className="flex items-center gap-3">
               <Image src={backIcon} alt="" aria-hidden="true" width={16} height={16} />
               <Image src={pauseIcon} alt="" aria-hidden="true" width={14} height={14} />
@@ -99,18 +99,18 @@ export default function VideoSlotSelector({
               <span
                 key={slot.key}
                 aria-hidden="true"
-                className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-surface-3)"
+                className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border bg-(--color-surface-3)"
                 style={{ left: `${slot.percent}%` }}
               />
             ))}
             <span
               aria-hidden="true"
-              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-coral shadow"
+              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border bg-coral shadow"
               style={{ left: `${previewSlot.percent}%` }}
             />
           </div>
 
-          <div className="mt-1.5 flex justify-between text-xs font-semibold text-white/80">
+          <div className="mt-1.5 flex justify-between text-xs font-semibold text-on-inverse">
             <span>0:00</span>
             <span>Video timeline</span>
             <span>End</span>

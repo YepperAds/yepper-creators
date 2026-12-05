@@ -84,15 +84,15 @@ function VideoPreviewPanel({
   showPosition: boolean;
 }) {
   return (
-    <div className="relative w-full aspect-video overflow-hidden rounded-lg bg-black">
+    <div className="relative w-full aspect-video overflow-hidden rounded-lg bg-inverse">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/youtube-ad-preview/creator.png" alt="Illustrated video preview" className="absolute inset-0 h-full w-full object-contain" />
 
-      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-white bg-white shadow-lg">
+      <div className="absolute left-0 top-0 h-full w-[8%] overflow-hidden border-r border-border bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={adImageUrl || '/youtube-ad-preview/ad.png'} alt="Squeezeback placement preview" className="h-full w-full object-cover" />
       </div>
-      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-white bg-white shadow-lg">
+      <div className="absolute bottom-0 left-0 h-[14%] w-full overflow-hidden border-t border-border bg-white shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={adImageUrl || '/youtube-ad-preview/ad.png'} alt="" aria-hidden="true" className="h-full w-full object-cover" />
       </div>
@@ -100,7 +100,7 @@ function VideoPreviewPanel({
       {showPosition && (
         <div className="absolute inset-x-4 bottom-3 h-8">
           <span
-            className="absolute bottom-3 -translate-x-1/2 text-xs font-bold text-white"
+            className="absolute bottom-3 -translate-x-1/2 text-xs font-bold text-on-inverse"
             style={{ left: `${position}%` }}
           >
             {position}%
@@ -476,7 +476,7 @@ export default function AdSpacesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden bg-black/55 sm:items-stretch">
+    <div className="fixed inset-0 z-50 flex items-end justify-end overflow-hidden bg-inverse sm:items-stretch">
       <input
         ref={fileRef}
         type="file"
@@ -640,7 +640,7 @@ export default function AdSpacesModal({
                 </label>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs text-(--color-muted)">{tiktokQuote?.remainingCapacity ? 'One campaign slot available now' : 'No campaign slot available now'}</span>
-                  <button type="button" onClick={submitTikTokBooking} disabled={!tiktokQuoteIsCurrent || !tiktokQuote?.remainingCapacity || !selectedTikTokPackage || !tiktokBrandName.trim() || (tiktokPackageCode === 'advertiser_image_post' && !tiktokCreative) || (!!tiktokCreative && tiktokCreative.size > 5 * 1024 * 1024) || (!!tiktokDestination.trim() && !/^https?:\/\//i.test(tiktokDestination.trim())) || tiktokBooking} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-40">
+                  <button type="button" onClick={submitTikTokBooking} disabled={!tiktokQuoteIsCurrent || !tiktokQuote?.remainingCapacity || !selectedTikTokPackage || !tiktokBrandName.trim() || (tiktokPackageCode === 'advertiser_image_post' && !tiktokCreative) || (!!tiktokCreative && tiktokCreative.size > 5 * 1024 * 1024) || (!!tiktokDestination.trim() && !/^https?:\/\//i.test(tiktokDestination.trim())) || tiktokBooking} className="rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-on-inverse transition-colors duration-150 hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-40">
                     {tiktokBooking ? (creator.acceptsPayments === false ? 'Sending request…' : 'Starting checkout…') : creator.acceptsPayments === false ? 'Send booking request' : `Book · ${selectedTikTokPackage?.amount.toLocaleString() ?? '—'} RWF`}
                   </button>
                 </div>
@@ -764,7 +764,7 @@ export default function AdSpacesModal({
               </div>
               <button
                 onClick={() => setStep('configure')}
-                className="shrink-0 flex items-center gap-1.5 px-5 py-3 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                className="shrink-0 flex items-center gap-1.5 px-5 py-3 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-on-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
               >
                 Continue
                 <ArrowRightIcon className="w-4 h-4" />
@@ -792,7 +792,7 @@ export default function AdSpacesModal({
                       return (
                         <div
                           key={option.value}
-                          className={`rounded-lg p-2.5 transition-colors duration-150 ${isSelected ? 'bg-coral/10 text-white ring-1 ring-coral' : 'bg-(--color-surface-2) text-white'}`}
+                          className={`rounded-lg p-2.5 transition-colors duration-150 ${isSelected ? 'bg-coral/10 text-on-inverse ring-1 ring-coral' : 'bg-(--color-surface-2) text-on-inverse'}`}
                         >
                           <button
                             type="button"
@@ -828,7 +828,7 @@ export default function AdSpacesModal({
                                 }));
                                 setPackageLength(option.value);
                               }}
-                              className="w-16 rounded border border-(--color-border) bg-(--color-surface-1) px-1.5 py-1 text-right text-xs font-bold text-white"
+                              className="w-16 rounded border border-(--color-border) bg-(--color-surface-1) px-1.5 py-1 text-right text-xs font-bold text-on-inverse"
                             />
                           </div>
                         </div>
@@ -850,7 +850,7 @@ export default function AdSpacesModal({
                           disabled={disabled}
                           onClick={() => !disabled && setSelectedSlot(slot.slotType)}
                           className={`flex min-w-[4.25rem] flex-col items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-                            isActive ? 'bg-coral text-white' : 'bg-(--color-surface-2) text-(--color-white)'
+                            isActive ? 'bg-coral text-on-inverse' : 'bg-(--color-surface-2) text-(--color-white)'
                           } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:cursor-not-allowed`}
                         >
                           {slot.label}
@@ -888,7 +888,7 @@ export default function AdSpacesModal({
               <button
                 onClick={submitClaim}
                 disabled={!canSubmit || (!!selectedSlot && claimingSlot === selectedSlot)}
-                className="ml-auto shrink-0 px-8 py-3.5 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-50"
+                className="ml-auto shrink-0 px-8 py-3.5 rounded-lg bg-coral hover:bg-coral-dark text-sm font-bold text-on-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:opacity-50"
               >
                 {!!selectedSlot && claimingSlot === selectedSlot
                   ? 'Processing…'

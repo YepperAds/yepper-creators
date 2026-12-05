@@ -57,7 +57,7 @@ function NavRow({
     <Link
       href={href}
       scroll={false}
-      className={`group/navitem relative flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+      className={`group/navitem relative flex items-center rounded-lg text-base font-semibold text-main transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
         collapsed ? 'justify-center px-3 py-3' : 'gap-3 px-3 py-2.5'
       } ${active ? 'bg-surface-3' : 'hover:bg-surface-3'}`}
     >
@@ -74,7 +74,7 @@ function NavRow({
       </span>
 
       {collapsed && (
-        <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 bg-surface-3 text-white text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/navitem:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+        <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 bg-surface-3 text-main text-xs font-semibold rounded-md opacity-0 pointer-events-none group-hover/navitem:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
           {label}
         </div>
       )}
@@ -95,7 +95,7 @@ function MenuRow({
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-white opacity-90 transition-colors duration-150 hover:bg-surface-3 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-main opacity-90 transition-colors duration-150 hover:bg-surface-3 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
     >
       <Icon className="w-4 h-4 shrink-0" />
       <span className="flex-1 truncate">{label}</span>
@@ -153,7 +153,7 @@ export default function LeftRail() {
                 priority
                 className="h-8 w-8 object-contain transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0"
               />
-              <span className="absolute inset-0 flex items-center justify-center text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="absolute inset-0 flex items-center justify-center text-main opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <SidebarToggleIcon className="h-5 w-5" />
               </span>
             </button>
@@ -171,7 +171,7 @@ export default function LeftRail() {
               </Link>
               <button
                 onClick={() => setCollapsed(true)}
-                className="shrink-0 rounded-lg p-1.5 text-white transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                className="shrink-0 rounded-lg p-1.5 text-main transition-colors duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
                 title="Collapse sidebar"
                 aria-label="Collapse sidebar"
               >
@@ -227,7 +227,7 @@ export default function LeftRail() {
 
             <button
               onClick={() => setMoreOpen((o) => !o)}
-              className={`w-full flex items-center rounded-lg text-base font-semibold text-white transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+              className={`w-full flex items-center rounded-lg text-base font-semibold text-main transition-[gap,padding,background-color] duration-150 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                 collapsed ? 'justify-center px-3 py-3' : 'gap-3 px-3 py-2.5'
               } ${moreOpen ? 'bg-surface-3' : 'hover:bg-surface-3'}`}
             >
@@ -257,7 +257,7 @@ export default function LeftRail() {
               scroll={false}
               aria-current={active ? 'page' : undefined}
               className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
-                active ? 'bg-surface-3 text-white' : 'text-subtle hover:bg-surface-2 hover:text-white'
+                active ? 'bg-surface-3 text-main' : 'text-subtle hover:bg-surface-2 hover:text-main'
               }`}
             >
               <Icon className="h-5 w-5" />

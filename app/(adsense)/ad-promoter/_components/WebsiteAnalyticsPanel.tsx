@@ -52,17 +52,17 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-xl font-bold text-white">Website Analytics</h2>
+          <h2 className="text-xl font-bold text-main">Website Analytics</h2>
           <p className="text-sm text-muted mt-1">Real visitor data collected by your Yepper script</p>
         </div>
         <div className="flex items-center gap-2">
           {[7, 30, 90].map(d => (
             <button key={d} onClick={() => setAnalyticsRange(d)}
-              className={`px-4 py-2 text-sm border border-border font-medium transition-colors ${analyticsRange === d ? 'bg-white text-background' : 'bg-surface-1 text-white hover:bg-surface-2'}`}>
+              className={`px-4 py-2 text-sm border border-border font-medium transition-colors ${analyticsRange === d ? 'bg-white text-background' : 'bg-surface-1 text-main hover:bg-surface-2'}`}>
               {d}d
             </button>
           ))}
-          <button onClick={fetchAnalytics} className="px-4 py-2 text-sm border border-border bg-surface-1 hover:bg-surface-2 text-white flex items-center gap-1.5 transition-colors">
+          <button onClick={fetchAnalytics} className="px-4 py-2 text-sm border border-border bg-surface-1 hover:bg-surface-2 text-main flex items-center gap-1.5 transition-colors">
             <RefreshCw size={12} /> Refresh
           </button>
         </div>
@@ -78,7 +78,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
       ) : !analytics ? (
         <div className="border border-dashed border-border p-16 text-center">
           <BarChart2 size={40} className="mx-auto mb-4 text-muted" />
-          <p className="text-base font-semibold text-white mb-2">No data yet</p>
+          <p className="text-base font-semibold text-main mb-2">No data yet</p>
           <p className="text-sm text-muted max-w-sm mx-auto">Install your Yepper script on your website and visitor data will appear here automatically.</p>
         </div>
       ) : (
@@ -96,7 +96,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
                   <span className="text-xs font-medium text-muted uppercase tracking-wide">{label}</span>
                   <Icon size={14} className="text-muted" />
                 </div>
-                <p className="text-2xl font-bold text-white">{value}</p>
+                <p className="text-2xl font-bold text-main">{value}</p>
               </div>
             ))}
           </div>
@@ -114,7 +114,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
             <div className="border border-border">
               <div className="px-4 py-3 border-b border-border flex items-center gap-2">
                 <MapPin size={12} className="text-muted" />
-                <span className="text-sm font-semibold text-white">Visitor Locations</span>
+                <span className="text-sm font-semibold text-main">Visitor Locations</span>
                 <span className="ml-auto text-xs text-muted">{analytics.mapPoints?.length || 0} points</span>
               </div>
               <AudienceMap points={analytics.mapPoints ?? []} height={360} />
@@ -127,7 +127,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
             <div className="border border-border">
               <div className="px-4 py-3 border-b border-border flex items-center gap-2">
                 <Globe size={12} className="text-muted" />
-                <span className="text-sm font-semibold text-white">Top Countries</span>
+                <span className="text-sm font-semibold text-main">Top Countries</span>
               </div>
               <div className="max-h-[350px] overflow-y-auto divide-y divide-border">
                 {analytics.byCountry?.length > 0 ? analytics.byCountry.map((c: any, i: any) => {
@@ -135,7 +135,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
                   return (
                     <div key={i} className="px-4 py-3">
                       <div className="flex items-center justify-between mb-1 text-xs">
-                        <span className="text-white font-medium">{c.country}</span>
+                        <span className="text-main font-medium">{c.country}</span>
                         <span className="text-muted">{c.count.toLocaleString()}</span>
                       </div>
                       <div className="w-full bg-surface-3 h-1"><div className="h-1 bg-white" style={{ width: `${pct}%` }} /></div>
@@ -149,7 +149,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
           {/* Devices + referrers + pages */}
           <div className="grid grid-cols-1 gap-5">
             <div className="border border-border">
-              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-white">Devices</div>
+              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-main">Devices</div>
               <div className="divide-y divide-border">
                 {analytics.byDevice?.length > 0 ? analytics.byDevice.map((d: any, i: any) => {
                   const Icon = d.device === 'mobile' ? Smartphone : d.device === 'tablet' ? Tablet : Monitor;
@@ -159,7 +159,7 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
                       <Icon size={14} className="text-muted shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between text-xs mb-1">
-                          <span className="capitalize text-white">{d.device}</span>
+                          <span className="capitalize text-main">{d.device}</span>
                           <span className="text-muted">{pct}%</span>
                         </div>
                         <div className="w-full bg-surface-3 h-1"><div className="h-1 bg-white" style={{ width: `${pct}%` }} /></div>
@@ -170,22 +170,22 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
               </div>
             </div>
             <div className="border border-border">
-              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-white">Top Referrers</div>
+              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-main">Top Referrers</div>
               <div className="divide-y divide-border max-h-56 overflow-y-auto">
                 {analytics.topReferrers?.length > 0 ? analytics.topReferrers.map((r: any, i: any) => (
                   <div key={i} className="px-4 py-3 flex items-center justify-between gap-2">
-                    <span className="text-xs text-white truncate flex-1">{r.referrer || '(direct)'}</span>
+                    <span className="text-xs text-main truncate flex-1">{r.referrer || '(direct)'}</span>
                     <span className="text-xs text-muted shrink-0">{r.count}</span>
                   </div>
                 )) : <div className="px-4 py-8 text-center text-sm text-muted">No referrer data</div>}
               </div>
             </div>
             <div className="border border-border">
-              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-white">Top Pages</div>
+              <div className="px-4 py-3 border-b border-border text-sm font-semibold text-main">Top Pages</div>
               <div className="divide-y divide-border max-h-56 overflow-y-auto">
                 {analytics.topPages?.length > 0 ? analytics.topPages.map((p: any, i: any) => (
                   <div key={i} className="px-4 py-3 flex items-center justify-between gap-2">
-                    <span className="text-xs text-white truncate flex-1">{p.path}</span>
+                    <span className="text-xs text-main truncate flex-1">{p.path}</span>
                     <span className="text-xs text-muted shrink-0">{p.count}</span>
                   </div>
                 )) : <div className="px-4 py-8 text-center text-sm text-muted">No page data</div>}
@@ -198,16 +198,16 @@ export default function WebsiteAnalyticsPanel({ websiteId }: { websiteId: string
       {/* Granted Traffic section */}
       {analytics?.grantDisplay && (() => {
         const gd = analytics.grantDisplay;
-        const TIER_COLORS: Record<string, string> = { elite: '#fff', premium: '#f97316', standard: '#8b5cf6', basic: '#10b981', starter: '#3b82f6', unverified: '#f59e0b' };
-        const tierColor = TIER_COLORS[gd.trafficTier] || '#888';
+        const TIER_COLORS: Record<string, string> = { elite: 'var(--yp-text-primary)', premium: '#f97316', standard: '#8b5cf6', basic: '#10b981', starter: '#3b82f6', unverified: '#f59e0b' };
+        const tierColor = TIER_COLORS[gd.trafficTier] || 'var(--yp-text-secondary)';
         const hoursLeft = gd.grantWindowExpiresAt
           ? Math.max(0, Math.ceil((new Date(gd.grantWindowExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60)))
           : 0;
         return (
           <div>
             <div className="mb-4">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Gift size={16} className="text-white" />
+              <h2 className="text-lg font-bold text-main flex items-center gap-2">
+                <Gift size={16} className="text-main" />
                 Your Stated Traffic
               </h2>
               <p className="text-xs text-muted mt-0.5">

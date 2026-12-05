@@ -235,19 +235,19 @@ function PricingTable({ title, tiers, packages = null, children }) {
 }
 
 const S = {
-  card: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 20, marginBottom: 22, color: '#17171a' },
+  card: { background: 'var(--admin-surface)', border: '1px solid #e5e7eb', borderRadius: 12, padding: 20, marginBottom: 22, color: '#17171a' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' },
   title: { margin: 0, fontSize: 18, fontWeight: 700 },
   muted: { color: '#5b5b66', fontSize: 13, lineHeight: 1.5 },
   notice: { color: '#24543a', background: '#e4f5ec', padding: '8px 12px', borderRadius: 8, fontSize: 13 },
-  button: { background: '#e8472b', color: '#fff', border: 0, borderRadius: 8, padding: '10px 16px', fontWeight: 700, cursor: 'pointer' },
+  button: { background: 'var(--admin-accent)', color: 'var(--admin-text-on-inverse)', border: 0, borderRadius: 8, padding: '10px 16px', fontWeight: 700, cursor: 'pointer' },
   settings: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, marginTop: 18 },
   setting: { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#17171a' },
-  input: { width: 120, padding: '7px 9px', border: '1px solid #d5d5dc', borderRadius: 6, color: '#17171a', background: '#fff' },
+  input: { width: 120, padding: '7px 9px', border: '1px solid #d5d5dc', borderRadius: 6, color: '#17171a', background: 'var(--admin-surface)' },
   tableWrap: { marginTop: 22 },
   performanceWrap: { marginTop: 22, padding: 14, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fafafa' },
   performanceGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, marginTop: 12 },
-  performanceCard: { display: 'grid', gridTemplateColumns: '1fr 86px', alignItems: 'center', gap: 8, padding: 10, border: '1px solid #e5e7eb', borderRadius: 8, background: '#fff' },
+  performanceCard: { display: 'grid', gridTemplateColumns: '1fr 86px', alignItems: 'center', gap: 8, padding: 10, border: '1px solid #e5e7eb', borderRadius: 8, background: 'var(--admin-surface)' },
   performanceSetting: { display: 'contents', fontSize: 12, color: '#5b5b66' },
   tableTitle: { margin: '0 0 8px', fontSize: 15 },
   table: { width: '100%', borderCollapse: 'collapse', minWidth: 700 },

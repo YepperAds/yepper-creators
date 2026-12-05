@@ -115,7 +115,7 @@ function AdDetails(): React.ReactElement {
                     <div className="h-16 flex items-center justify-between">
                         <button
                             onClick={() => router.back()}
-                            className="flex items-center text-subtle hover:text-white transition-colors"
+                            className="flex items-center text-subtle hover:text-on-inverse transition-colors"
                         >
                             <ArrowLeft size={18} className="mr-2" />
                             <span className="font-medium">Back</span>
@@ -140,13 +140,13 @@ function AdDetails(): React.ReactElement {
                             />
                             {isPaused && (
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                    <Play size={48} className="text-white opacity-75" />
+                                    <Play size={48} className="text-on-inverse opacity-75" />
                                 </div>
                             )}
                             <div className="absolute top-4 right-4">
                                 <button
                                     onClick={toggleMute}
-                                    className="bg-black/50 text-[#fff] p-2 border border-[#fff]"
+                                    className="bg-inverse text-on-inverse p-2 border border-on-inverse"
                                 >
                                     {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
                                 </button>
@@ -203,7 +203,7 @@ function AdDetails(): React.ReactElement {
                                 href={ad.businessLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-subtle hover:text-white break-all"
+                                className="text-subtle hover:text-on-inverse break-all"
                             >
                                 {ad.businessLink}
                             </a>

@@ -23,17 +23,17 @@ function CreatorTile({ creator, previewOnly = false }: { creator: PublicCreator;
           <img src={video.thumbnail} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : <div className="h-full w-full bg-gradient-to-br from-[#17171a] via-[#35353b] to-[#111113]" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-inverse px-2.5 py-1 text-[10px] font-bold text-on-inverse backdrop-blur-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon} alt="" className="h-3.5 w-3.5 object-contain" /> {platform}
         </span>
         <span className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[color:var(--mkt-ink)] shadow-lg transition group-hover:scale-105"><PlayIcon className="ml-0.5 h-4 w-4" /></span>
         {creator.avatar && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={creator.avatar} alt="" className="absolute -bottom-5 left-3 h-11 w-11 rounded-full border-[3px] border-white bg-white object-cover" />
+          <img src={creator.avatar} alt="" className="absolute -bottom-5 left-3 h-11 w-11 rounded-full border-[3px] border-border bg-white object-cover" />
         )}
         {!creator.avatar && isTikTok && (
-          <span className="absolute -bottom-5 left-3 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-[#25F4EE] text-xs font-bold text-[#101014]">
+          <span className="absolute -bottom-5 left-3 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-border bg-[#25F4EE] text-xs font-bold text-[#101014]">
             {(creator.channelName || creator.username || creator.name).trim().replace(/^@+/, '').charAt(0).toUpperCase() || 'T'}
           </span>
         )}

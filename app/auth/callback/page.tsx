@@ -56,7 +56,7 @@ function CallbackContent() {
   }, [searchParams, router]);
 
   return (
-    <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-black gap-4">
+    <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-inverse gap-4">
       {error ? (
         <>
           <div className="w-10 h-10 rounded-full flex items-center justify-center"
@@ -76,7 +76,7 @@ function CallbackContent() {
 export default function AuthCallbackPage() {
   return (
     <Suspense fallback={
-      <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-black gap-4">
+      <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-inverse gap-4">
         <div className="w-6 h-6 border-2 border-zinc-700 border-t-white rounded-full animate-spin" />
       </div>
     }>

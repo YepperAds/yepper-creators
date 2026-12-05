@@ -150,7 +150,7 @@ function AvailableAdsForWebOwners() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Available Advertisements</h1>
+        <h1 className="text-3xl font-bold text-on-inverse mb-2">Available Advertisements</h1>
         <p className="text-subtle">Find ads that are available for your website</p>
       </div>
 
@@ -213,7 +213,7 @@ function AvailableAdsForWebOwners() {
 
               {/* Ad Details */}
               <div className="p-4">
-                <h3 className="text-lg font-semibold text-white mb-2">{ad.businessName}</h3>
+                <h3 className="text-lg font-semibold text-on-inverse mb-2">{ad.businessName}</h3>
                 <p className="text-subtle text-sm mb-2 line-clamp-2">{ad.adDescription}</p>
                 <p className="text-muted text-xs mb-3">📍 {ad.businessLocation}</p>
                 
@@ -227,7 +227,7 @@ function AvailableAdsForWebOwners() {
                 {/* Action Button */}
                 <button
                   onClick={() => handleSelectAd(ad)}
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-on-inverse py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
                 >
                   <Plus size={16} />
                   Select for My Website
@@ -241,14 +241,14 @@ function AvailableAdsForWebOwners() {
       {filteredAds.length === 0 && (
         <div className="text-center py-12">
           <Eye size={48} className="mx-auto text-muted mb-4" />
-          <h3 className="text-lg font-medium text-white mb-2">No ads available</h3>
+          <h3 className="text-lg font-medium text-on-inverse mb-2">No ads available</h3>
           <p className="text-muted">There are currently no available ads for your website.</p>
         </div>
       )}
 
       {/* Selection Modal */}
       {showModal && selectedAd && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-inverse bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-surface-1 rounded-lg p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold mb-4">Select Ad Category</h3>
             <p className="text-subtle mb-4">
@@ -278,7 +278,7 @@ function AvailableAdsForWebOwners() {
               <button
                 onClick={handleConfirmSelection}
                 disabled={!selectedCategory}
-                className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                className="flex-1 px-4 py-2 bg-blue-500 text-on-inverse rounded-lg hover:bg-blue-600 disabled:opacity-50"
               >
                 Confirm Selection
               </button>

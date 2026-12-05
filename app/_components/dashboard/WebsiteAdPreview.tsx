@@ -5,7 +5,7 @@ import type { PublicWebsite } from '@/app/_lib/public-home';
 /** A compact illustrative website view with three possible ad placements. */
 export default function WebsiteAdPreview({ website, className = 'mb-4' }: { website: PublicWebsite; className?: string }) {
   return (
-    <div aria-hidden="true" className={`aspect-[2.15/1] overflow-hidden rounded-xl border border-white/10 bg-[#f5f7fa] ${className}`}>
+    <div aria-hidden="true" className={`aspect-[2.15/1] overflow-hidden rounded-xl border border-border bg-[#f5f7fa] ${className}`}>
       <div className="flex h-6 items-center gap-1.5 border-b border-black/10 bg-[#e9edf2] px-2">
         <span className="h-1.5 w-1.5 rounded-full bg-[#ff6259]" />
         <span className="h-1.5 w-1.5 rounded-full bg-[#f6bd4f]" />

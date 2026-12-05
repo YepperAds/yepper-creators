@@ -78,7 +78,7 @@ function FloatingAd() {
       <div className="yp-float rounded-xl sm:rounded-2xl bg-white p-2 sm:p-2.5 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
         <div className="relative rounded-lg overflow-hidden aspect-[4/3]">
           <Image src={ad.photo} alt="" fill sizes="180px" className="object-cover" />
-          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-[7px] sm:text-[8px] font-bold text-white uppercase tracking-wide">
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-inverse backdrop-blur-sm text-[7px] sm:text-[8px] font-bold text-on-inverse uppercase tracking-wide">
             {ad.label}
           </span>
         </div>
@@ -105,7 +105,7 @@ function HeaderAd() {
       transition={{ duration: 0.32, ease }}
       className="absolute inset-x-3 sm:inset-x-5 top-[30px] sm:top-[34px] z-20 flex items-center gap-1.5 sm:gap-2.5 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1.5 rounded-md bg-white shadow-[0_8px_20px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
     >
-      <span className="shrink-0 px-1.5 py-0.5 rounded bg-black/70 text-[6px] sm:text-[7px] font-bold text-white uppercase tracking-wide">
+      <span className="shrink-0 px-1.5 py-0.5 rounded bg-inverse text-[6px] sm:text-[7px] font-bold text-on-inverse uppercase tracking-wide">
         {ad.label}
       </span>
       <div className="relative w-6 h-6 sm:w-8 sm:h-8 rounded overflow-hidden shrink-0">
@@ -124,7 +124,7 @@ function ModalAd() {
   return (
     <motion.div
       key="modal"
-      className="absolute inset-0 z-30 flex items-center justify-center bg-black/45"
+      className="absolute inset-0 z-30 flex items-center justify-center bg-inverse"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.18 } }}
@@ -137,12 +137,12 @@ function ModalAd() {
         transition={{ type: 'spring', stiffness: 300, damping: 22 }}
         className="relative w-[70%] sm:w-[52%] rounded-lg sm:rounded-xl bg-white shadow-2xl overflow-hidden"
       >
-        <span className="absolute top-1 right-1 z-10 flex items-center justify-center w-4 h-4 rounded-full bg-black/55 text-white text-[8px] leading-none">
+        <span className="absolute top-1 right-1 z-10 flex items-center justify-center w-4 h-4 rounded-full bg-inverse text-on-inverse text-[8px] leading-none">
           &times;
         </span>
         <div className="relative aspect-[4/3]">
           <Image src={ad.photo} alt="" fill sizes="220px" className="object-cover" />
-          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/60 text-[6px] sm:text-[7px] font-bold text-white uppercase tracking-wide">
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-inverse text-[6px] sm:text-[7px] font-bold text-on-inverse uppercase tracking-wide">
             {ad.label}
           </span>
         </div>
@@ -226,10 +226,10 @@ export default function LaptopShowcase() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-4">
-                  <p className="text-white font-(--font-display) font-bold text-[13px] sm:text-xl leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
+                  <p className="text-on-inverse font-(--font-display) font-bold text-[13px] sm:text-xl leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
                     Grocery prices climb as supply chains tighten.
                   </p>
-                  <p className="hidden sm:block text-white/80 text-[10px] mt-0.5">What it means for shoppers this quarter.</p>
+                  <p className="hidden sm:block text-on-inverse text-[10px] mt-0.5">What it means for shoppers this quarter.</p>
                 </div>
               </motion.div>
 
@@ -243,7 +243,7 @@ export default function LaptopShowcase() {
                   <div key={c.caption} className="relative flex-1 h-14 sm:h-16 rounded-md overflow-hidden">
                     <Image src={c.src} alt="" fill sizes="180px" className="object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                    <p className="absolute bottom-1 left-1.5 right-1.5 text-[7px] sm:text-[8px] font-semibold text-white truncate [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
+                    <p className="absolute bottom-1 left-1.5 right-1.5 text-[7px] sm:text-[8px] font-semibold text-on-inverse truncate [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
                       {c.caption}
                     </p>
                   </div>
@@ -267,9 +267,9 @@ export default function LaptopShowcase() {
           className="relative h-3 sm:h-4 bg-gradient-to-b from-[#d8d8dc] to-[#a9a9ae]"
           style={{ clipPath: 'polygon(-4% 0%, 104% 0%, 96% 100%, 4% 100%)' }}
         >
-          <div className="absolute left-1/2 top-0 -translate-x-1/2 w-14 sm:w-20 h-1 sm:h-1.5 rounded-b-md bg-black/15" />
+          <div className="absolute left-1/2 top-0 -translate-x-1/2 w-14 sm:w-20 h-1 sm:h-1.5 rounded-b-md bg-inverse" />
         </div>
-        <div aria-hidden className="mx-auto mt-3 h-4 sm:h-6 w-[70%] rounded-full bg-black/25 blur-xl" />
+        <div aria-hidden className="mx-auto mt-3 h-4 sm:h-6 w-[70%] rounded-full bg-inverse blur-xl" />
 
         {/* Floating placement pops off the laptop's own corner, outside
             the screen bezel; it's meant to float over the whole page. */}

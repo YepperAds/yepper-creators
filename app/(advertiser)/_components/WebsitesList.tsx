@@ -222,7 +222,7 @@ export default function WebsitesList({
 
       {/* ── Disconnect confirmation modal ── */}
       {disconnecting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse backdrop-blur-sm">
           <div className="bg-[color:var(--color-surface-1)] border border-[color:var(--color-border)] rounded-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-[color:var(--color-white)]">Confirm Disconnect</h3>
@@ -269,7 +269,7 @@ export default function WebsitesList({
             <button
               onClick={handleDisconnectConfirm}
               disabled={confirmText.toLowerCase() !== 'disconnect' || disconnectLoading}
-              className="mt-4 w-full py-3 rounded-xl bg-red-600 text-sm font-bold text-white disabled:opacity-40 hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
+              className="mt-4 w-full py-3 rounded-xl bg-red-600 text-sm font-bold text-on-inverse disabled:opacity-40 hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
             >
               {disconnectLoading
                 ? <><ArrowPathIcon className="w-4 h-4 animate-spin" /> Removing…</>
@@ -363,7 +363,7 @@ export default function WebsitesList({
                             value={nameDraft}
                             onChange={(e) => setNameDraft(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') saveName(site); if (e.key === 'Escape') setEditingNameId(null); }}
-                            className="min-w-0 flex-1 bg-[color:var(--color-surface-2)] border border-[color:var(--color-border)] rounded-lg px-2 py-1 text-sm font-bold text-[color:var(--color-white)] outline-none focus:border-white/30"
+                            className="min-w-0 flex-1 bg-[color:var(--color-surface-2)] border border-[color:var(--color-border)] rounded-lg px-2 py-1 text-sm font-bold text-[color:var(--color-white)] outline-none focus:border-border"
                           />
                           <button onClick={() => saveName(site)} disabled={nameSaving} title="Save" className="shrink-0 p-1 rounded-md hover:bg-[color:var(--color-surface-2)] text-emerald-400 disabled:opacity-40">
                             <CheckIcon className="w-4 h-4" />
@@ -392,7 +392,7 @@ export default function WebsitesList({
                             value={domainDraft}
                             onChange={(e) => setDomainDraft(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') saveDomain(site); if (e.key === 'Escape') setEditingDomainId(null); }}
-                            className="min-w-0 flex-1 bg-[color:var(--color-surface-2)] border border-[color:var(--color-border)] rounded-lg px-2 py-1 text-xs text-[color:var(--color-white)] outline-none focus:border-white/30"
+                            className="min-w-0 flex-1 bg-[color:var(--color-surface-2)] border border-[color:var(--color-border)] rounded-lg px-2 py-1 text-xs text-[color:var(--color-white)] outline-none focus:border-border"
                           />
                           <button onClick={() => saveDomain(site)} disabled={domainSaving} title="Save" className="shrink-0 p-1 rounded-md hover:bg-[color:var(--color-surface-2)] text-emerald-400 disabled:opacity-40">
                             <CheckIcon className="w-3.5 h-3.5" />

@@ -81,7 +81,7 @@ const Navbar = () => {
                     />
                   ) : (
                     <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center">
-                      <User size={16} className="text-white" />
+                      <User size={16} className="text-main" />
                     </div>
                   )}
                   <ChevronDown 
@@ -102,7 +102,7 @@ const Navbar = () => {
                   }`}
                   style={{
                     backdropFilter: 'blur(10px)',
-                    background: 'rgba(255, 255, 255, 0.98)'
+                    background: 'var(--yp-surface-overlay)'
                   }}
                 >
                   {/* User Info Section */}
@@ -112,15 +112,15 @@ const Navbar = () => {
                         <img 
                           src={user.avatar} 
                           alt={user.name} 
-                          className="h-14 w-14 rounded-full object-cover border-3 border-white shadow-md"
+                          className="h-14 w-14 rounded-full object-cover border-3 border-border shadow-md"
                         />
                       ) : (
                         <div className="h-14 w-14 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-md">
-                          <User size={28} className="text-white" />
+                          <User size={28} className="text-main" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-lg font-semibold text-white truncate mb-1">
+                        <p className="text-lg font-semibold text-main truncate mb-1">
                           {user?.name || 'User'}
                         </p>
                         <div className="flex items-center space-x-2 text-sm text-subtle">

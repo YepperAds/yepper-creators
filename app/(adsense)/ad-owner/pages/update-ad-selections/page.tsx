@@ -145,7 +145,7 @@ const UpdateAdSelections = () => {
                     <div className="h-16 flex items-center justify-between">
                         <button 
                             onClick={() => router.back()} 
-                            className="flex items-center text-subtle hover:text-white transition-colors"
+                            className="flex items-center text-subtle hover:text-main transition-colors"
                         >
                             <ArrowLeft size={18} className="mr-2" />
                             <span className="font-medium">Back</span>
@@ -205,7 +205,7 @@ const UpdateAdSelections = () => {
                                                 <div className="flex-1">
                                                     <div className="font-medium">{category.categoryName}</div>
                                                     <div className="text-sm text-subtle">{category.spaceType}</div>
-                                                    <div className="text-sm font-semibold text-white mt-1">
+                                                    <div className="text-sm font-semibold text-main mt-1">
                                                         RWF {category.price}/month
                                                     </div>
                                                 </div>

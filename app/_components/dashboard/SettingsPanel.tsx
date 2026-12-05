@@ -26,7 +26,7 @@ export default function SettingsPanel() {
           <button
             type="button"
             onClick={() => router.replace('/', { scroll: false })}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-2 px-3.5 py-2 text-xs font-semibold text-subtle transition-colors hover:bg-surface-3 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-2 px-3.5 py-2 text-xs font-semibold text-subtle transition-colors hover:bg-surface-3 hover:text-main"
           >
             <ArrowLeftIcon className="h-4 w-4" />
             Back to feed
@@ -34,7 +34,7 @@ export default function SettingsPanel() {
         </div>
         <div className="mb-6 border-b border-border pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral-text">Your account</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">Settings</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-main">Settings</h1>
           <p className="mt-1 text-sm text-subtle">Manage your demo experience and campaign updates.</p>
         </div>
 
@@ -47,7 +47,7 @@ export default function SettingsPanel() {
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-bold tracking-tight text-white">Explore the advertiser demo</h2>
+                      <h2 className="text-lg font-bold tracking-tight text-main">Explore the advertiser demo</h2>
                       <span className="rounded-full border border-border bg-background px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-subtle">Demo</span>
                     </div>
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-subtle">
@@ -58,7 +58,7 @@ export default function SettingsPanel() {
                 <button
                   type="button"
                   onClick={enterDemo}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-main transition hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
                 >
                   <PlayIcon className="h-4 w-4" />
                   Start demo

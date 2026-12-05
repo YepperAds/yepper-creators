@@ -469,7 +469,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
     const renderSlide = (slide) => {
       if (slide.type === 'cover') {
         return (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-white">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-on-inverse">
             {/* <div className="text-6xl mb-4">{slide.icon}</div> */}
             <h1 className="text-4xl font-bold text-center leading-tight">
               {slide.title}
@@ -480,7 +480,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
 
       if (slide.type === 'section') {
         return (
-          <div className="absolute inset-0 p-8 flex flex-col text-white">
+          <div className="absolute inset-0 p-8 flex flex-col text-on-inverse">
             {slide.header && (
               <h2 className="text-2xl font-bold mb-6">{slide.header}</h2>
             )}
@@ -501,7 +501,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
 
       if (slide.type === 'list') {
         return (
-          <div className="absolute inset-0 p-8 flex flex-col justify-center text-white">
+          <div className="absolute inset-0 p-8 flex flex-col justify-center text-on-inverse">
             <div className="space-y-4">
               {slide.items.map((item: any, i: any) => (
                 <div key={i} className="flex items-start gap-4">
@@ -524,7 +524,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
 
       if (slide.type === 'table') {
         return (
-          <div className="absolute inset-0 p-6 flex flex-col text-white overflow-auto">
+          <div className="absolute inset-0 p-6 flex flex-col text-on-inverse overflow-auto">
             <div className="bg-surface-1/10 backdrop-blur-sm rounded-xl overflow-hidden">
               <table className="w-full">
                 <thead>
@@ -538,7 +538,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                 </thead>
                 <tbody>
                   {slide.rows.map((row: any, i: any) => (
-                    <tr key={i} className="border-t border-white/10">
+                    <tr key={i} className="border-t border-border">
                       {row.map((cell: any, j: any) => (
                         <td key={j} className="px-4 py-3 text-sm">
                           {cell}
@@ -567,13 +567,13 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
               <>
                 <button
                   onClick={prevSlide}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded-full flex items-center justify-center text-[#fff] backdrop-blur-sm transition-all"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-inverse hover:bg-inverse rounded-full flex items-center justify-center text-on-inverse backdrop-blur-sm transition-all"
                 >
                   <ChevronLeft size={20} />
                 </button>
                 <button
                   onClick={nextSlide}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 rounded-full flex items-center justify-center text-[#fff] backdrop-blur-sm transition-all"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-inverse hover:bg-inverse rounded-full flex items-center justify-center text-on-inverse backdrop-blur-sm transition-all"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -609,10 +609,10 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
   return (
     <div className="flex h-full bg-surface-2">
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-inverse bg-opacity-50">
           <div className="bg-surface-1 rounded-xl shadow-xl max-w-md w-full mx-4">
             <div className="p-6">
-              <h3 className="text-lg font-semibold text-white mb-2">
+              <h3 className="text-lg font-semibold text-on-inverse mb-2">
                 Delete Conversation?
               </h3>
               <p className="text-sm text-subtle mb-6">
@@ -627,7 +627,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                 </button>
                 <button
                   onClick={() => deleteConversation(conversationToDelete._id)}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+                  className="px-4 py-2 text-sm font-medium text-on-inverse bg-red-600 rounded-lg hover:bg-red-700"
                 >
                   Delete
                 </button>
@@ -641,7 +641,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
         <>
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="fixed top-4 left-4 z-50 bg-black text-[#fff] p-2 rounded-lg hover:bg-gray-800"
+            className="fixed top-4 left-4 z-50 bg-inverse text-on-inverse p-2 rounded-lg hover:bg-gray-800"
           >
             {isSidebarOpen ? <XIcon /> : <MenuIcon />}
           </button>
@@ -652,7 +652,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
             <div className="p-4 border-b border-border">
               <button
                 onClick={startNewConversation}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-black text-[#fff] rounded-lg hover:bg-gray-800"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-inverse text-on-inverse rounded-lg hover:bg-gray-800"
               >
                 <PlusIcon />
                 <span className="text-sm">New Chat</span>
@@ -683,7 +683,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                           <div className="flex items-start gap-2">
                             <div className="mt-1 text-muted"><MessageIcon /></div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-white truncate">
+                              <p className="text-sm font-medium text-on-inverse truncate">
                                 {conv.title}
                               </p>
                               <p className="text-xs text-muted">
@@ -710,11 +710,11 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
 
             <div className="p-4 border-t border-border">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-black text-[#fff] rounded-full flex items-center justify-center text-sm font-semibold">
+                <div className="w-8 h-8 bg-inverse text-on-inverse rounded-full flex items-center justify-center text-sm font-semibold">
                   {user?.name?.charAt(0).toUpperCase() || 'U'}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{user?.name}</p>
+                  <p className="text-sm font-medium text-on-inverse truncate">{user?.name}</p>
                   <p className="text-xs text-muted truncate">{user?.email}</p>
                 </div>
               </div>
@@ -728,7 +728,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
           <div className="max-w-4xl mx-auto">
             {messages.length === 0 ? (
               <div className="text-center py-12">
-                <h2 className="text-3xl font-bold text-white mb-3">
+                <h2 className="text-3xl font-bold text-on-inverse mb-3">
                   Marketing Intelligence
                 </h2>
                 <p className="text-subtle mb-8 max-w-md mx-auto">
@@ -757,7 +757,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                   <div key={idx}>
                     {message.role === 'user' ? (
                       <div className="flex justify-end mb-4">
-                        <div className="max-w-lg bg-black text-[#fff] rounded-2xl px-5 py-3 shadow-lg">
+                        <div className="max-w-lg bg-inverse text-on-inverse rounded-2xl px-5 py-3 shadow-lg">
                           <p className="text-sm leading-relaxed">
                             {message.content}
                           </p>
@@ -773,9 +773,9 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                   <div className="flex justify-center">
                     <div className="bg-surface-1 rounded-xl p-6 shadow-lg">
                       <div className="flex items-center gap-3">
-                        <div className="w-2 h-2 bg-black rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-black rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                        <div className="w-2 h-2 bg-black rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                        <div className="w-2 h-2 bg-inverse rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-inverse rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-inverse rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
                         <span className="text-sm text-subtle ml-2">Creating your strategy...</span>
                       </div>
                     </div>
@@ -806,7 +806,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                   onChange={(e: any) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Ask about marketing strategy, growth tactics, content ideas..."
-                  className="flex-1 bg-transparent text-white placeholder-muted outline-none resize-none text-sm leading-relaxed"
+                  className="flex-1 bg-transparent text-on-inverse placeholder-muted outline-none resize-none text-sm leading-relaxed"
                   style={{ 
                     minHeight: '24px',
                     maxHeight: '120px'
@@ -817,7 +817,7 @@ Track these core metrics: engagement rate, conversion rate, customer acquisition
                 <button
                   onClick={handleSendMessage}
                   disabled={!inputValue.trim() || isLoading}
-                  className="bg-black text-[#fff] px-6 py-2.5 rounded-xl hover:bg-gray-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0 text-sm font-medium shadow-lg"
+                  className="bg-inverse text-on-inverse px-6 py-2.5 rounded-xl hover:bg-gray-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0 text-sm font-medium shadow-lg"
                 >
                   Send
                 </button>

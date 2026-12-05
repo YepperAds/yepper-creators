@@ -9,8 +9,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const buttonVariants: Record<string, string> = {
   default: 'bg-white text-background hover:bg-surface-3 border border-border',
-  outline: 'border border-border bg-transparent text-subtle hover:bg-surface-2 hover:text-white',
-  ghost:   'bg-transparent text-subtle hover:bg-surface-2 hover:text-white',
+  outline: 'border border-border bg-transparent text-subtle hover:bg-surface-2 hover:text-main',
+  ghost:   'bg-transparent text-subtle hover:bg-surface-2 hover:text-main',
   icon:    'h-10 w-10 p-0',
 };
 

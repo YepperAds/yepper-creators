@@ -405,7 +405,7 @@ const SelectCategoriesForExistingAd = () => {
             <div className="h-16 flex items-center justify-between">
               <button 
                 onClick={() => setShowPaymentSummary(false)} 
-                className="flex items-center text-subtle hover:text-white transition-colors"
+                className="flex items-center text-subtle hover:text-on-inverse transition-colors"
               >
                 <ArrowLeft size={18} className="mr-2" />
                 <span className="font-medium">Back to Selection</span>
@@ -454,15 +454,15 @@ const SelectCategoriesForExistingAd = () => {
               
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                  <Wallet size={16} className="text-white" />
+                  <Wallet size={16} className="text-on-inverse" />
                   <Text>Your Wallet Balance:</Text>
                 </div>
-                <Text className="text-white font-medium">RWF {paymentBreakdown.walletBalance?.toFixed(2)}</Text>
+                <Text className="text-on-inverse font-medium">RWF {paymentBreakdown.walletBalance?.toFixed(2)}</Text>
               </div>
               
               <div className="border-t pt-3">
                 {paymentBreakdown.paidFromWallet > 0 && (
-                  <div className="flex justify-between items-center text-white">
+                  <div className="flex justify-between items-center text-on-inverse">
                     <Text>Paid from Wallet:</Text>
                     <Text className="font-medium">-RWF {paymentBreakdown.paidFromWallet?.toFixed(2)}</Text>
                   </div>
@@ -525,7 +525,7 @@ const SelectCategoriesForExistingAd = () => {
           <div className="h-16 flex items-center justify-between">
             <button 
               onClick={() => router.push('/my-ads')} 
-              className="flex items-center text-subtle hover:text-white transition-colors"
+              className="flex items-center text-subtle hover:text-on-inverse transition-colors"
             >
               <ArrowLeft size={18} className="mr-2" />
               <span className="font-medium">Back</span>
@@ -604,7 +604,7 @@ const SelectCategoriesForExistingAd = () => {
                           } ${category.isFullyBooked ? 'opacity-60' : ''}`}
                         >
                           {category.isFullyBooked && (
-                            <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 text-xs font-medium z-10">
+                            <div className="absolute top-4 right-4 bg-red-600 text-on-inverse px-3 py-1 text-xs font-medium z-10">
                               FULLY BOOKED
                             </div>
                           )}
@@ -641,7 +641,7 @@ const SelectCategoriesForExistingAd = () => {
 
                                 <div className="flex items-center gap-6">
                                   <div className="flex items-center justify-center gap-2">
-                                    <span className="text-lg font-semibold text-white">
+                                    <span className="text-lg font-semibold text-on-inverse">
                                       RWF {category.advertiserPrice ?? category.price}
                                     </span>
                                   </div>
@@ -666,13 +666,13 @@ const SelectCategoriesForExistingAd = () => {
                               {/* Selection Indicator */}
                               <div className="text-center">
                                 <div className={`w-10 h-10 border-2 flex items-center justify-center mx-auto mb-2 transition-colors ${
-                                  isSelected ? 'bg-black border-border' : 'border-border'
+                                  isSelected ? 'bg-inverse border-border' : 'border-border'
                                 }`}>
-                                  {isSelected && <Check size={20} className="text-[#fff]" />}
+                                  {isSelected && <Check size={20} className="text-on-inverse" />}
                                 </div>
                                 <Text 
                                   variant="small" 
-                                  className={`font-medium ${isSelected ? 'text-white' : 'text-muted'}`}
+                                  className={`font-medium ${isSelected ? 'text-on-inverse' : 'text-muted'}`}
                                 >
                                   {isSelected ? 'SELECTED' : 'SELECT'}
                                 </Text>

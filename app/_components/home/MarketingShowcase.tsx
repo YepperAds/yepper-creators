@@ -74,7 +74,7 @@ function MarketplaceCard() {
           </span>
         </div>
         <div className="mt-4 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-[#0E0E0F] px-2.5 py-1 text-[9px] font-semibold text-white">All media</span>
+          <span className="rounded-full bg-[#0E0E0F] px-2.5 py-1 text-[9px] font-semibold text-main">All media</span>
           <span className="rounded-full border border-[#E4E2DC] px-2.5 py-1 text-[9px] font-medium text-[#9A9A9F]">Technology</span>
           <span className="rounded-full border border-[#E4E2DC] px-2.5 py-1 text-[9px] font-medium text-[#9A9A9F]">Lifestyle</span>
           <span className="rounded-full border border-[#E4E2DC] px-2.5 py-1 text-[9px] font-medium text-[#9A9A9F]">Finance</span>

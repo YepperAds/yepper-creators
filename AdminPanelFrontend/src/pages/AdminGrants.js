@@ -55,7 +55,7 @@ export default function AdminGrants() {
   return (
     <div>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, background: '#111', color: '#fff', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, background: '#111', color: 'var(--admin-text-on-inverse)', padding: '12px 20px', borderRadius: 8, fontSize: 14, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>
           {toast}
         </div>
       )}
@@ -63,9 +63,9 @@ export default function AdminGrants() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Grants</h2>
-          <p style={{ margin: 0, color: '#888', fontSize: 14 }}>{total} total grants</p>
+          <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{total} total grants</p>
         </div>
-        <Link to="/users" style={{ background: '#111', color: '#fff', padding: '10px 20px', borderRadius: 8, textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
+        <Link to="/users" style={{ background: '#111', color: 'var(--admin-text-on-inverse)', padding: '10px 20px', borderRadius: 8, textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
           + Create Grant
         </Link>
       </div>
@@ -77,8 +77,8 @@ export default function AdminGrants() {
             key={s}
             onClick={() => { setFilter(s); setPage(1); }}
             style={{
-              background: filter === s ? '#111' : '#fff',
-              color: filter === s ? '#fff' : '#666',
+              background: filter === s ? 'var(--admin-inverse-surface)' : 'var(--admin-surface)',
+              color: filter === s ? 'var(--admin-text-on-inverse)' : 'var(--admin-text-primary)',
               border: '1px solid ' + (filter === s ? '#111' : '#e2e8f0'),
               padding: '6px 16px', borderRadius: 20, cursor: 'pointer', fontSize: 13, fontWeight: filter === s ? 600 : 400,
             }}>
@@ -87,20 +87,20 @@ export default function AdminGrants() {
         ))}
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--admin-surface)', borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
               {['User','Email','Website','Status','Traffic','Views','Email sent','Expires','Actions'].map(h => (
-                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', color: '#888', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0', whiteSpace: 'nowrap' }}>{h}</th>
+                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0', whiteSpace: 'nowrap' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>Loading…</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : grants.length === 0 ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>No grants found.</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No grants found.</td></tr>
             ) : grants.map(g => {
               const sc = STATUS_COLORS[g.status] || STATUS_COLORS.expired;
               return (
@@ -109,7 +109,7 @@ export default function AdminGrants() {
                     <Link to={`/users/${g.userId?._id}`} style={{ color: '#111', textDecoration: 'none' }}>{g.userId?.name || '—'}</Link>
                   </td>
                   <td style={{ padding: '10px 14px', color: '#666', fontSize: 13 }}>{g.userId?.email || '—'}</td>
-                  <td style={{ padding: '10px 14px', color: '#888', fontSize: 13 }}>{g.websiteId?.websiteName || <em style={{ color: '#ccc' }}>Any</em>}</td>
+                  <td style={{ padding: '10px 14px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>{g.websiteId?.websiteName || <em style={{ color: 'var(--admin-text-secondary)' }}>Any</em>}</td>
                   <td style={{ padding: '10px 14px' }}>
                     <span style={{ background: sc.bg, color: sc.color, padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600, textTransform: 'capitalize' }}>{g.status}</span>
                   </td>
@@ -118,7 +118,7 @@ export default function AdminGrants() {
                   <td style={{ padding: '10px 14px' }}>
                     <span style={{ color: g.emailSent ? '#38a169' : '#e53e3e', fontSize: 12, fontWeight: 500 }}>{g.emailSent ? '✓ Sent' : '✗ No'}</span>
                   </td>
-                  <td style={{ padding: '10px 14px', color: '#aaa', fontSize: 12 }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
+                  <td style={{ padding: '10px 14px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>{new Date(g.expiresAt).toLocaleDateString()}</td>
                   <td style={{ padding: '10px 14px' }}>
                     <div style={{ display: 'flex', gap: 6 }}>
                       {g.status === 'pending' && (
@@ -147,5 +147,5 @@ export default function AdminGrants() {
   );
 }
 
-const smallBtn = { fontSize: 12, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', color: '#444', whiteSpace: 'nowrap' };
+const smallBtn = { fontSize: 12, background: 'var(--admin-surface)', border: '1px solid #e2e8f0', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', color: '#444', whiteSpace: 'nowrap' };
 const pageBtn  = { background: '#f4f5f7', border: '1px solid #e2e8f0', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontSize: 13 };

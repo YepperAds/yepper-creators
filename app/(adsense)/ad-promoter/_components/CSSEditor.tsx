@@ -184,7 +184,7 @@ const CSSEditor = ({  value, onChange, onValidate  }: any) => {
               fontFamily: 'Consolas, Monaco, "Courier New", monospace',
               lineHeight: '21px',
               color: 'transparent',
-              caretColor: '#fff',
+              caretColor: 'var(--yp-text-on-inverse)',
               background: 'transparent',
               border: 'none',
               outline: 'none',

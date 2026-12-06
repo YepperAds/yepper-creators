@@ -8,15 +8,35 @@ import { FilmIcon, UserIcon } from "@/app/_components/shared/flaticon-icons";
 // (LeftRail), so this no longer needs to be a full-width bar.
 export default function Header() {
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [creatorPageUrl, setCreatorPageUrl] = useState<string | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
     fetch('/api/auth/session', { credentials: 'include', cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => setAvatar(json?.data?.user?.avatar ?? null))
-      .catch(() => {});
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not load the current user session');
+        return response.json();
+      })
+      .then(async (json) => {
+        const user = json?.data?.user;
+        setAvatar(user?.avatar ?? null);
+        const userId = user?.id ?? user?._id ?? user?.user_uuid;
+        if (!json?.success || !userId) return;
+
+        const response = await fetch(`/api/social/stats?user_uuid=${encodeURIComponent(userId)}`, {
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('Could not load connected social accounts');
+        const social = await response.json();
+        if (!social?.success || !Array.isArray(social.data) || social.data.length === 0) return;
+
+        const slug = String(user.username || userId).trim();
+        if (slug) setCreatorPageUrl(`https://yepper.cc/${encodeURIComponent(slug)}`);
+      })
+      .catch((error) => console.error('[dashboard-header] Could not load creator page link:', error));
   }, []);
 
   const toggleTheme = () => {
@@ -30,6 +50,17 @@ export default function Header() {
 
   return (
     <div className="flex min-h-14 items-center justify-end gap-2 px-4 pt-2 sm:px-6 sm:pt-3">
+      {creatorPageUrl && (
+        <Link
+          href={creatorPageUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open your public creator page"
+          className="mr-1 max-w-[min(48vw,22rem)] truncate rounded-lg px-2 py-2 text-xs font-semibold text-main underline decoration-border underline-offset-4 transition-colors hover:text-coral-text sm:px-3 sm:text-sm"
+        >
+          {creatorPageUrl}
+        </Link>
+      )}
       <button
         type="button"
         onClick={toggleTheme}

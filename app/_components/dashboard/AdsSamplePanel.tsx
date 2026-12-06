@@ -14,7 +14,7 @@ const SAMPLE_ADS: { src: string; business: string }[] = [
   { src: '/ads-samples/ad6.jpg', business: 'SoulChild' },
   { src: '/ads-samples/ad7.jpg', business: 'Murukali Market' },
   { src: '/ads-samples/ad8.jpg', business: 'Serena Hotel' },
-];
+];                
 
 export default function AdsSamplePanel() {
   return (

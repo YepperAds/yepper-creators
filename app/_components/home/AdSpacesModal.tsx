@@ -133,12 +133,16 @@ export default function AdSpacesModal({
   onClose,
   campaignSource,
   sourceCreatorId,
+  initialPackageCode,
+  initialCommitmentMonths = 3,
 }: {
   creator: PublicCreator | null;
   open: boolean;
   onClose: () => void;
   campaignSource?: string;
   sourceCreatorId?: string | null;
+  initialPackageCode?: string | null;
+  initialCommitmentMonths?: 1 | 3 | 6;
 }) {
   const [step, setStep] = useState<'preview' | 'configure'>('preview');
 
@@ -196,11 +200,11 @@ export default function AdSpacesModal({
     setSelectedSlot(null);
     setPendingFile(null);
     setPendingFileUrl(null);
-    setPackageLength('3 months');
+    setPackageLength(initialCommitmentMonths === 1 ? '1 month' : initialCommitmentMonths === 6 ? '6 months' : '3 months');
     if (creator.provider === 'tiktok') {
       setTikTokQuote(null);
-      setTikTokPackageCode('');
-      setTikTokCommitmentMonths(1);
+      setTikTokPackageCode(initialPackageCode || '');
+      setTikTokCommitmentMonths(initialCommitmentMonths);
       setTikTokReports([]);
       setTikTokMessage('');
       setCustomRequestMessage('');
@@ -250,7 +254,7 @@ export default function AdSpacesModal({
       })
       .catch(() => setError('Failed to load ad spaces.'))
       .finally(() => setLoading(false));
-  }, [open, creator]);
+  }, [open, creator, initialPackageCode, initialCommitmentMonths]);
 
   useEffect(() => {
     if (!open || creator?.provider !== 'tiktok') return;

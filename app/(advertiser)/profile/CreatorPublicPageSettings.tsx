@@ -58,6 +58,8 @@ function csvValues(value: string) {
 
 export default function CreatorPublicPageSettings() {
   const [settings, setSettings] = useState<SettingsForm>(DEFAULT_SETTINGS);
+  const [creatorSlug, setCreatorSlug] = useState('');
+  const [pageStats, setPageStats] = useState<{ profile_views: number; booking_intents: number; quote_requests: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -73,6 +75,14 @@ export default function CreatorPublicPageSettings() {
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.message || 'Could not load page settings');
         setSettings({ ...DEFAULT_SETTINGS, ...result.data });
+        const slug = typeof result.data.slug === 'string' ? result.data.slug : '';
+        setCreatorSlug(slug);
+        if (slug) {
+          const statsResponse = await fetch(`${BACKEND_URL}/api/creators/public/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+          const statsResult = await statsResponse.json();
+          if (!statsResponse.ok || !statsResult.success) throw new Error(statsResult.message || 'Could not load page stats');
+          setPageStats(statsResult.data.campaignSummary);
+        }
       })
       .catch((error: unknown) => {
         setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not load page settings' });
@@ -178,7 +188,24 @@ export default function CreatorPublicPageSettings() {
   }
 
   return (
-    <section className="mt-10 space-y-6 rounded-2xl bg-(--color-surface-1) p-5 sm:p-7">
+    <>
+    <section id="your-page-stats" className="mt-10 rounded-2xl bg-(--color-surface-1) p-5 sm:p-7">
+      <div>
+        <h2 className="text-xl font-bold text-(--color-white)">Your page stats</h2>
+        <p className="mt-1 text-sm text-(--color-muted)">See how businesses interact with your public creator page.</p>
+      </div>
+      {pageStats ? (
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <DashboardStat label="Page visits" value={pageStats.profile_views} />
+          <DashboardStat label="Booking interests" value={pageStats.booking_intents} />
+          <DashboardStat label="Quote requests" value={pageStats.quote_requests} />
+        </div>
+      ) : (
+        <p className="mt-4 text-sm text-(--color-muted)">{creatorSlug ? 'Stats are not available right now.' : 'Your page stats will appear after your page is set up.'}</p>
+      )}
+    </section>
+
+    <section className="mt-6 space-y-6 rounded-2xl bg-(--color-surface-1) p-5 sm:p-7">
       <div>
         <h2 className="text-xl font-bold text-(--color-white)">Your public creator page</h2>
         <p className="mt-1 text-sm text-(--color-muted)">Choose what businesses see when they visit your Yepper page.</p>
@@ -311,6 +338,7 @@ export default function CreatorPublicPageSettings() {
         {saving ? 'Saving…' : 'Save public page'}
       </button>
     </section>
+    </>
   );
 }
 
@@ -355,5 +383,14 @@ function AddOnCard({ title, enabled, onToggle, children }: {
       </label>
       {enabled && <div className="mt-3 grid gap-3 sm:grid-cols-2">{children}</div>}
     </fieldset>
+  );
+}
+
+function DashboardStat({ label, value }: { label: string; value: number }) {
+  return (
+    <article className="rounded-xl bg-(--color-surface-2) p-3 text-center">
+      <p className="text-xl font-bold text-(--color-white)">{new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}</p>
+      <p className="mt-1 text-xs text-(--color-muted)">{label}</p>
+    </article>
   );
 }

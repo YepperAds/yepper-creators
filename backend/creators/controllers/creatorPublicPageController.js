@@ -158,7 +158,7 @@ exports.getSettings = async (req, res) => {
   if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to edit your public page' });
   try {
     const result = await query(
-      `SELECT public_page_bio, what_they_do, public_page_settings FROM creators WHERE id::text = $1 LIMIT 1`,
+      `SELECT username, public_page_bio, what_they_do, public_page_settings FROM creators WHERE id::text = $1 LIMIT 1`,
       [String(creatorId)],
     );
     if (!result.rows[0]) return res.status(404).json({ success: false, message: 'Creator account not found' });
@@ -166,6 +166,7 @@ exports.getSettings = async (req, res) => {
       success: true,
       data: {
         bio: result.rows[0].public_page_bio || result.rows[0].what_they_do || '',
+        slug: result.rows[0].username,
         ...normalizePublicPageSettings(result.rows[0].public_page_settings || DEFAULT_PUBLIC_PAGE_SETTINGS),
       },
     });

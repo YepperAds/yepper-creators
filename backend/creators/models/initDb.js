@@ -18,7 +18,9 @@ async function initCreatorsDatabase() {
     `ALTER TABLE creators ALTER COLUMN username DROP NOT NULL`,
     `ALTER TABLE creators ALTER COLUMN what_they_do DROP NOT NULL`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS username VARCHAR(50) UNIQUE`,
+    `ALTER TABLE creators ADD COLUMN IF NOT EXISTS public_page_bio VARCHAR(160)`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS what_they_do VARCHAR(100)`,
+    `ALTER TABLE creators ADD COLUMN IF NOT EXISTS public_page_settings JSONB NOT NULL DEFAULT '{}'`,
     `ALTER TABLE creators
        ADD COLUMN IF NOT EXISTS whatsapp_phone_number VARCHAR(20),
        ADD COLUMN IF NOT EXISTS whatsapp_reports_enabled BOOLEAN NOT NULL DEFAULT FALSE,

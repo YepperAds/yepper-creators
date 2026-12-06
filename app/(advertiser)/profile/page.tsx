@@ -13,6 +13,7 @@ import {
   CameraIcon,
 } from "@/app/_components/shared/flaticon-icons";
 import PanelHeader from '@/app/_components/dashboard/PanelHeader';
+import CreatorPublicPageSettings from './CreatorPublicPageSettings';
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -332,6 +333,8 @@ export default function ProfilePage() {
 
         </div>
       </div>
+
+      <CreatorPublicPageSettings />
     </div>
   );
 }

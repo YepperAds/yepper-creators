@@ -5,10 +5,17 @@ const { calculateSocialItemPrice, TIKTOK_PACKAGES } = require('../utils/socialCa
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
+const { uploadCreativeToCloudinary, getSessionUserId } = require('./adSpaceController');
+const {
+  DEFAULT_PUBLIC_PAGE_SETTINGS,
+  normalizePublicPageSettings,
+  validatePublicPageSettings,
+} = require('../utils/creatorPublicPageSettings');
 
 async function findCreator(slug) {
   const { rows } = await query(
-    `SELECT id, username, full_name, avatar, what_they_do, is_mock, accepts_payments
+    `SELECT id, username, full_name, avatar, what_they_do, public_page_bio, is_mock, accepts_payments,
+            public_page_settings
      FROM creators
      WHERE LOWER(username) = LOWER($1) OR id::text = $1
      ORDER BY CASE WHEN LOWER(username) = LOWER($1) THEN 0 ELSE 1 END
@@ -133,7 +140,8 @@ exports.getPublicProfile = async (req, res) => {
         username: creator.username || null,
         acceptsPayments: !creator.is_mock || Boolean(creator.accepts_payments),
         avatar: creator.avatar || platforms.find((item) => item.avatar)?.avatar || null,
-        bio: creator.what_they_do || null,
+        bio: creator.public_page_bio || creator.what_they_do || null,
+        ...normalizePublicPageSettings(creator.public_page_settings || DEFAULT_PUBLIC_PAGE_SETTINGS),
         platforms,
         campaignSummary: summary.rows[0] || { profile_views: 0, booking_intents: 0, quote_requests: 0 },
         campaigns: campaigns.rows,
@@ -142,6 +150,82 @@ exports.getPublicProfile = async (req, res) => {
   } catch (error) {
     console.error('[creatorPublicPage] getPublicProfile error:', error);
     return res.status(500).json({ success: false, message: 'Could not load creator page' });
+  }
+};
+
+exports.getSettings = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to edit your public page' });
+  try {
+    const result = await query(
+      `SELECT public_page_bio, what_they_do, public_page_settings FROM creators WHERE id::text = $1 LIMIT 1`,
+      [String(creatorId)],
+    );
+    if (!result.rows[0]) return res.status(404).json({ success: false, message: 'Creator account not found' });
+    return res.json({
+      success: true,
+      data: {
+        bio: result.rows[0].public_page_bio || result.rows[0].what_they_do || '',
+        ...normalizePublicPageSettings(result.rows[0].public_page_settings || DEFAULT_PUBLIC_PAGE_SETTINGS),
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getSettings error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load public page settings' });
+  }
+};
+
+exports.updateSettings = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to edit your public page' });
+  const bio = req.body?.bio;
+  if (typeof bio !== 'string' || bio.trim().length > 160) {
+    return res.status(400).json({ success: false, message: 'Bio must be 160 characters or fewer' });
+  }
+  const validationError = validatePublicPageSettings(req.body?.settings);
+  if (validationError) return res.status(400).json({ success: false, message: validationError });
+
+  try {
+    const settings = normalizePublicPageSettings(req.body.settings);
+    const result = await query(
+      `UPDATE creators SET public_page_bio = $2, public_page_settings = $3::jsonb, updated_at = NOW()
+       WHERE id::text = $1 RETURNING public_page_bio, public_page_settings`,
+      [String(creatorId), bio.trim(), JSON.stringify(settings)],
+    );
+    if (!result.rows[0]) return res.status(404).json({ success: false, message: 'Creator account not found' });
+    return res.json({
+      success: true,
+      data: {
+        bio: result.rows[0].public_page_bio || '',
+        ...normalizePublicPageSettings(result.rows[0].public_page_settings),
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] updateSettings error:', error);
+    return res.status(500).json({ success: false, message: 'Could not save public page settings' });
+  }
+};
+
+exports.uploadCover = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to edit your public page' });
+  if (!req.file) return res.status(400).json({ success: false, message: 'Choose an image to upload' });
+
+  try {
+    const coverImage = await uploadCreativeToCloudinary(req.file);
+    const result = await query(
+      `UPDATE creators SET
+         public_page_settings = COALESCE(public_page_settings, '{}'::jsonb) || jsonb_build_object('coverImage', $2::text),
+         updated_at = NOW()
+       WHERE id::text = $1
+       RETURNING public_page_settings`,
+      [String(creatorId), coverImage],
+    );
+    if (!result.rows[0]) return res.status(404).json({ success: false, message: 'Creator account not found' });
+    return res.json({ success: true, data: { coverImage } });
+  } catch (error) {
+    console.error('[creatorPublicPage] uploadCover error:', error);
+    return res.status(500).json({ success: false, message: 'Could not upload cover image' });
   }
 };
 

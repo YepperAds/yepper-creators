@@ -2,6 +2,50 @@ import type { TikTokMediaKit } from './public-home';
 
 const BACKEND_URL = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
 
+export interface CreatorMonthlyPlan {
+  id: string;
+  name: string;
+  includedItems: string[];
+  monthlyPrice: number;
+}
+
+export interface CreatorPublicPageSettings {
+  coverImage: string | null;
+  categories: string[];
+  city: string;
+  packageSettings: Record<string, { visible: boolean; leadTimeDays: number }>;
+  monthlyPlans: CreatorMonthlyPlan[];
+  addOns: {
+    promoCode: {
+      enabled: boolean;
+      customerDiscountPercent: number | null;
+      creatorCommissionPercent: number | null;
+      description: string;
+    };
+    popupAppearance: {
+      enabled: boolean;
+      hoursPerEvent: number | null;
+      eventsPerMonth: number | null;
+      description: string;
+      price: number | null;
+    };
+    inStoreAppearance: {
+      enabled: boolean;
+      hours: number | null;
+      description: string;
+      price: number | null;
+    };
+    storyAddOn: { enabled: boolean; description: string; price: number | null };
+  };
+  audienceDetails: {
+    ageRange: string;
+    genderSplit: string;
+    topCountries: string[];
+    rwandanAudiencePercent: number | null;
+    monthlyReach: number | null;
+  };
+}
+
 export interface PublicCreatorPlatform {
   platform: 'youtube' | 'tiktok' | 'instagram';
   username: string;
@@ -39,6 +83,13 @@ export interface PublicCreatorPageData {
   acceptsPayments: boolean;
   avatar: string | null;
   bio: string | null;
+  coverImage: string | null;
+  categories: string[];
+  city: string;
+  packageSettings: CreatorPublicPageSettings['packageSettings'];
+  monthlyPlans: CreatorMonthlyPlan[];
+  addOns: CreatorPublicPageSettings['addOns'];
+  audienceDetails: CreatorPublicPageSettings['audienceDetails'];
   platforms: PublicCreatorPlatform[];
   campaignSummary: {
     profile_views: number;

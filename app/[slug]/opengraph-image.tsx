@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { notFound } from 'next/navigation';
 import { getPublicCreatorPage } from '@/app/_lib/creator-public-page';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const alt = 'Yepper creator profile';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';

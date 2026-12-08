@@ -9,6 +9,7 @@ import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
 import type { PublicCreator } from '@/app/_lib/public-home';
 import type { PublicCreatorPageData, PublicCreatorPlatform } from '@/app/_lib/creator-public-page';
 import { getToken } from '@/app/(adsense)/utils/token';
+import { getCreatorVisitorId } from '@/app/_lib/creator-visitor';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 const PAGE_INPUT_CLASS = 'mt-1.5 min-h-11 w-full rounded-xl bg-(--color-surface-3) px-3 py-2.5 text-sm font-normal text-(--color-white) placeholder:text-(--color-muted)';
@@ -188,7 +189,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     setAuthenticated(Boolean(token));
     setIsPageOwner(getTokenUserId(token) === creator.id);
     const params = new URLSearchParams(window.location.search);
-    const sourceCandidate = (params.get('utm_campaign') || params.get('utm_source') || 'direct').trim();
+    const sourceCandidate = (params.get('src') || params.get('utm_campaign') || params.get('utm_source') || 'direct').trim();
     const source = /^[A-Za-z0-9._-]{1,100}$/.test(sourceCandidate) ? sourceCandidate : 'direct';
     const sourceCreatorCandidate = params.get('source_creator_id') || params.get('ref');
     setSourceCreatorId(sourceCreatorCandidate && /^\d+$/.test(sourceCreatorCandidate) ? sourceCreatorCandidate : null);
@@ -203,12 +204,14 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     const savedSelection = selectionParameter || storedSelection;
     const restoredSelection = restoreSelections(savedSelection, creator);
     if (restoredSelection.length > 0) setSelectedPackages(restoredSelection);
-    fetch(`${BACKEND_URL}/api/creators/public/${encodeURIComponent(creator.slug)}/views`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ campaign_source: source }),
-      keepalive: true,
-    }).catch((error) => console.error('[creator-page] Could not record page view:', error));
+    if (getTokenUserId(token) !== creator.id) {
+      fetch(`/api/creators/public/${encodeURIComponent(creator.slug)}/views`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ src: source, visitor_id: getCreatorVisitorId() }),
+        keepalive: true,
+      }).catch((error) => console.error('[creator-page] Could not record page view:', error));
+    }
 
     const bookingPlatform = creator.platforms.find((account) => account.platform === params.get('bookPlatform'));
     const bookingCode = params.get('bookCode');
@@ -279,6 +282,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
         campaign_source: campaignSource,
         platform: platform.platform,
         service_type: service,
+        visitor_id: getCreatorVisitorId(),
       }),
     });
     if (!response.ok) console.error('[creator-page] Booking attribution could not be recorded');
@@ -342,6 +346,20 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   }, [creator.id, selectedPackages]);
 
   const togglePackageSelection = (platform: PublicCreatorPlatform, item: PublicCreatorPlatform['packages'][number]) => {
+    const isSelected = selectedPackages.some((selection) => selection.platform === platform.platform && selection.code === item.code);
+    if (!isSelected) {
+      fetch(`/api/creators/public/${encodeURIComponent(creator.slug)}/package-open`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          src: campaignSource,
+          visitor_id: getCreatorVisitorId(),
+          platform: platform.platform,
+          package_code: item.code,
+        }),
+        keepalive: true,
+      }).catch((error) => console.error('[creator-page] Could not record package view:', error));
+    }
     setSelectedPackages((current) => {
       const key = `${platform.platform}:${item.code}`;
       const next = current.some((selection) => `${selection.platform}:${selection.code}` === key)
@@ -438,6 +456,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
           brief,
           destination_url: destinationUrl || null,
           campaign_source: campaignSource,
+          visitor_id: getCreatorVisitorId(),
         }),
       });
       const result = await response.json().catch(() => ({}));

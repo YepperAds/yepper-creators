@@ -448,7 +448,7 @@ exports.verifyPayment = async (req, res) => {
       const marked = await client.query(
         `UPDATE creator_custom_quotes SET status = 'paid', updated_at = NOW()
          WHERE id = $1 AND advertiser_id = $2 AND status = 'accepted' AND payment_tx_ref = $3
-         RETURNING creator_id, creator_amount, transport_amount`,
+         RETURNING creator_id, creator_amount, transport_amount, campaign_source, platform, service_type`,
         [metadata.quoteId, String(advertiserId), payment.tx_ref],
       );
       if (!marked.rowCount) {
@@ -472,6 +472,14 @@ exports.verifyPayment = async (req, res) => {
       );
       await upsertWallet(client, String(marked.rows[0].creator_id), 'webOwner', null, earnings, earnings, 0);
       await client.query('COMMIT');
+      await recordCreatorPageEvent({
+        creatorId: marked.rows[0].creator_id,
+        eventType: 'campaign_paid',
+        campaignSource: marked.rows[0].campaign_source,
+        platform: marked.rows[0].platform,
+        serviceType: marked.rows[0].service_type,
+        referenceId: metadata.quoteId,
+      });
       await createNotification(marked.rows[0].creator_id, 'custom_quote_paid', 'Custom quote paid',
         'The advertiser paid for your custom service. You can now mark it as posted when complete.',
         { quoteId: metadata.quoteId });

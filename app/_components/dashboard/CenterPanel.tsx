@@ -16,6 +16,7 @@ import SupportPage from '@/app/(advertiser)/support/page';
 import DealsGrid from '@/app/(advertiser)/_components/DealsGrid';
 import WebsitesList from '@/app/(advertiser)/_components/WebsitesList';
 import SettingsPanel from './SettingsPanel';
+import CreatorSocialControlRoom from './CreatorSocialControlRoom';
 import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
 
 // Solid pill, not just bare text on the mesh backdrop. The panels using
@@ -97,7 +98,7 @@ export default function CenterPanel({
       <div className="h-full flex flex-col overflow-hidden">
         <PageHeader title="Social Media" onBack={backToFeed} />
         <div className="flex-1 overflow-y-auto py-4">
-          <ConnectAccountsPage />
+          <CreatorSocialControlRoom />
         </div>
       </div>
     );

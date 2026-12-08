@@ -237,12 +237,40 @@ exports.recordProfileView = async (req, res) => {
     await recordCreatorPageEvent({
       creatorId: creator.id,
       eventType: 'profile_view',
-      campaignSource: req.body?.campaign_source,
+      campaignSource: req.body?.src || req.body?.campaign_source,
+      visitorId: req.body?.visitor_id,
+      userAgent: req.get('user-agent'),
+      headers: req.headers,
     });
     return res.status(202).json({ success: true });
   } catch (error) {
     console.error('[creatorPublicPage] recordProfileView error:', error);
     return res.status(500).json({ success: false, message: 'Could not record creator page view' });
+  }
+};
+
+exports.recordPackageOpen = async (req, res) => {
+  try {
+    const creator = await findCreator(req.params.slug);
+    if (!creator) return res.status(404).json({ success: false, message: 'Creator page not found' });
+    const platform = String(req.body?.platform || '');
+    if (!['youtube', 'tiktok', 'instagram'].includes(platform)) {
+      return res.status(400).json({ success: false, message: 'Choose a supported platform' });
+    }
+    await recordCreatorPageEvent({
+      creatorId: creator.id,
+      eventType: 'package_open',
+      campaignSource: req.body?.src || req.body?.campaign_source,
+      platform,
+      serviceType: String(req.body?.package_code || '').slice(0, 100),
+      visitorId: req.body?.visitor_id,
+      userAgent: req.get('user-agent'),
+      headers: req.headers,
+    });
+    return res.status(202).json({ success: true });
+  } catch (error) {
+    console.error('[creatorPublicPage] recordPackageOpen error:', error);
+    return res.status(500).json({ success: false, message: 'Could not record package view' });
   }
 };
 
@@ -260,10 +288,112 @@ exports.recordBookingIntent = async (req, res) => {
       campaignSource: normalizeCampaignSource(req.body?.campaign_source),
       platform,
       serviceType: String(req.body?.service_type || 'package').slice(0, 100),
+      visitorId: req.body?.visitor_id,
+      userAgent: req.get('user-agent'),
+      headers: req.headers,
     });
     return res.status(202).json({ success: true });
   } catch (error) {
     console.error('[creatorPublicPage] recordBookingIntent error:', error);
     return res.status(500).json({ success: false, message: 'Could not record booking attribution' });
+  }
+};
+
+exports.getVisitorAnalytics = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view visitor analytics' });
+  const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+
+  try {
+    const creatorResult = await query(
+      `SELECT id FROM creators WHERE id::text = $1 LIMIT 1`,
+      [String(creatorId)],
+    );
+    if (!creatorResult.rows[0]) {
+      return res.status(404).json({ success: false, message: 'Creator account not found' });
+    }
+    const id = creatorResult.rows[0].id;
+    const [totals, sources, locations, devices, hours, funnel] = await Promise.all([
+      query(
+        `SELECT
+           COUNT(*) FILTER (WHERE event_type = 'profile_view')::int AS clicks,
+           (COUNT(DISTINCT visitor_hash) FILTER (WHERE event_type = 'profile_view')
+             + COUNT(*) FILTER (WHERE event_type = 'profile_view' AND visitor_hash IS NULL))::int AS unique_visitors,
+           MAX(created_at) AS last_updated
+         FROM creator_page_events
+         WHERE creator_id = $1 AND created_at >= NOW() - ($2::int * INTERVAL '1 day')`,
+        [id, days],
+      ),
+      query(
+        `SELECT campaign_source AS source, COUNT(*)::int AS clicks
+         FROM creator_page_events
+         WHERE creator_id = $1 AND event_type = 'profile_view'
+           AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+         GROUP BY campaign_source ORDER BY clicks DESC`,
+        [id, days],
+      ),
+      query(
+        `SELECT COALESCE(city, country_code, 'Unknown') AS label, country_code, city,
+                COUNT(DISTINCT COALESCE(visitor_hash, 'event:' || id::text))::int AS visitors
+         FROM creator_page_events
+         WHERE creator_id = $1 AND event_type = 'profile_view'
+           AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+           AND (city IS NOT NULL OR country_code IS NOT NULL)
+         GROUP BY city, country_code ORDER BY visitors DESC LIMIT 10`,
+        [id, days],
+      ),
+      query(
+        `SELECT device_type AS device,
+                COUNT(DISTINCT COALESCE(visitor_hash, 'event:' || id::text))::int AS visitors
+         FROM creator_page_events
+         WHERE creator_id = $1 AND event_type = 'profile_view'
+           AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+         GROUP BY device_type ORDER BY visitors DESC`,
+        [id, days],
+      ),
+      query(
+        `SELECT EXTRACT(HOUR FROM created_at)::int AS hour, COUNT(*)::int AS clicks
+         FROM creator_page_events
+         WHERE creator_id = $1 AND event_type = 'profile_view'
+           AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+         GROUP BY hour ORDER BY hour`,
+        [id, days],
+      ),
+      query(
+        `SELECT event_type,
+                COUNT(DISTINCT COALESCE(visitor_hash, 'event:' || id::text))::int AS visitors
+         FROM creator_page_events
+         WHERE creator_id = $1
+           AND event_type IN ('profile_view', 'package_open', 'booking_intent', 'quote_requested', 'campaign_paid')
+           AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+         GROUP BY event_type`,
+        [id, days],
+      ),
+    ]);
+
+    const funnelCounts = Object.fromEntries(funnel.rows.map((row) => [row.event_type, row.visitors]));
+    return res.json({
+      success: true,
+      data: {
+        days,
+        clicks: totals.rows[0]?.clicks || 0,
+        uniqueVisitors: totals.rows[0]?.unique_visitors || 0,
+        lastUpdated: totals.rows[0]?.last_updated || null,
+        sources: sources.rows,
+        locations: locations.rows,
+        devices: devices.rows.map((row) => ({ device: row.device || 'unknown', visitors: row.visitors })),
+        busiestHours: hours.rows,
+        funnel: {
+          visited: funnelCounts.profile_view || 0,
+          openedPackage: funnelCounts.package_open || 0,
+          startedRequest: funnelCounts.booking_intent || 0,
+          sentRequest: funnelCounts.quote_requested || 0,
+          paid: funnelCounts.campaign_paid || 0,
+        },
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getVisitorAnalytics error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load visitor analytics' });
   }
 };

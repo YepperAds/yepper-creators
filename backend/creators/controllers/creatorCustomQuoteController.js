@@ -156,12 +156,18 @@ exports.createRequest = async (req, res) => {
 
   try {
     const creator = await query(
-      `SELECT c.id FROM creators c
+      `SELECT c.id, c.public_page_settings FROM creators c
        JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = $2
        WHERE c.id = $1 LIMIT 1`,
       [creatorId, platform],
     );
     if (!creator.rowCount) return res.status(404).json({ success: false, message: 'Creator does not have that connected platform' });
+    const creatorSettings = typeof creator.rows[0].public_page_settings === 'string'
+      ? JSON.parse(creator.rows[0].public_page_settings)
+      : creator.rows[0].public_page_settings || {};
+    if (creatorSettings?.creatorPreferences?.pauseBookings === true) {
+      return res.status(409).json({ success: false, message: 'Bookings are paused right now. Please check back when the creator resumes requests.' });
+    }
     const inserted = await query(
       `INSERT INTO creator_custom_quotes
          (creator_id, advertiser_id, platform, service_type, business_name, business_location,

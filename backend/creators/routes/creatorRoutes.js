@@ -50,6 +50,9 @@ router.post('/api/creators/public/:slug/views', creatorPublicPage.recordProfileV
 router.post('/api/creators/public/:slug/package-open', creatorPublicPage.recordPackageOpen);
 router.post('/api/creators/public/:slug/booking-intent', creatorPublicPage.recordBookingIntent);
 router.get('/api/social/creator-page/visitors', authMiddleware, creatorPublicPage.getVisitorAnalytics);
+router.get('/api/social/creator-page/overview', authMiddleware, creatorPublicPage.getCreatorOverview);
+router.get('/api/social/creator-page/campaigns', authMiddleware, creatorPublicPage.getCreatorCampaignWorkspace);
+router.get('/api/social/creator-page/earnings', authMiddleware, creatorPublicPage.getCreatorEarnings);
 router.get('/api/social/creator-page/settings', authMiddleware, creatorPublicPage.getSettings);
 router.put('/api/social/creator-page/settings', authMiddleware, creatorPublicPage.updateSettings);
 router.post('/api/social/creator-page/cover', authMiddleware, adSpaces.imageUpload.single('image'), creatorPublicPage.uploadCover);

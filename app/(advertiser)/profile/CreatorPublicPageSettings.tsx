@@ -211,6 +211,31 @@ export default function CreatorPublicPageSettings() {
         <p className="mt-1 text-sm text-(--color-muted)">Choose what businesses see when they visit your Yepper page.</p>
       </div>
 
+      <article className="overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface-2)">
+        {settings.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={settings.coverImage} alt="" className="h-28 w-full object-cover sm:h-36" />
+        ) : (
+          <div className="h-28 bg-(--color-surface-3) sm:h-36" />
+        )}
+        <div className="p-4">
+          <p className="font-bold text-(--color-white)">{settings.bio || 'Your creator bio appears here.'}</p>
+          {settings.city && <p className="mt-1 text-xs text-(--color-muted)">{settings.city}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {PACKAGE_OPTIONS.filter(([code]) => settings.packageSettings[code]?.visible).map(([, label]) => (
+              <span key={label} className="rounded-full border border-(--color-border) px-2.5 py-1 text-xs text-(--color-muted)">
+                {label}
+              </span>
+            ))}
+          </div>
+          {settings.monthlyPlans.length > 0 && (
+            <p className="mt-3 text-xs text-(--color-muted)">
+              {settings.monthlyPlans.length} monthly plan{settings.monthlyPlans.length === 1 ? '' : 's'}
+            </p>
+          )}
+        </div>
+      </article>
+
       <div className="grid gap-5 md:grid-cols-2">
         <label className="text-sm font-semibold text-(--color-white)">
           Bio <span className="font-normal text-(--color-muted)">{settings.bio.length}/160</span>
@@ -333,7 +358,7 @@ export default function CreatorPublicPageSettings() {
         </div>
       </div>
 
-      {notice && <p role="status" className={`text-sm ${notice.type === 'error' ? 'text-red-500' : 'text-(--color-muted)'}`}>{notice.text}</p>}
+      {notice && <p role="status" className="text-sm text-(--color-muted)">{notice.text}</p>}
       <button type="button" disabled={saving || uploadingCover} onClick={() => void save()} className="min-h-12 w-full rounded-xl bg-coral px-5 py-3 text-sm font-bold text-main disabled:opacity-50 sm:w-auto">
         {saving ? 'Saving…' : 'Save public page'}
       </button>

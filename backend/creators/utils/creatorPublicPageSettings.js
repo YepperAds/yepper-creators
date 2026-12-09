@@ -15,6 +15,22 @@ const ADD_ON_DEFAULTS = {
   storyAddOn: { enabled: false, description: '', price: null },
 };
 
+const DEFAULT_CREATOR_PREFERENCES = {
+  payout: {
+    method: 'momo',
+    accountName: '',
+    phoneNumber: '',
+    bankName: '',
+    accountNumber: '',
+  },
+  notifications: {
+    quoteRequests: true,
+    campaignUpdates: true,
+    payoutUpdates: true,
+  },
+  pauseBookings: false,
+};
+
 const DEFAULT_PUBLIC_PAGE_SETTINGS = {
   coverImage: null,
   categories: [],
@@ -29,6 +45,7 @@ const DEFAULT_PUBLIC_PAGE_SETTINGS = {
     rwandanAudiencePercent: null,
     monthlyReach: null,
   },
+  creatorPreferences: DEFAULT_CREATOR_PREFERENCES,
 };
 
 function isRecord(value) {
@@ -47,6 +64,24 @@ function validOptionalNumber(value, min, max) {
 
 function normalizePublicPageSettings(raw) {
   const source = isRecord(raw) ? raw : {};
+  const sourcePreferences = isRecord(source.creatorPreferences) ? source.creatorPreferences : {};
+  const sourcePayout = isRecord(sourcePreferences.payout) ? sourcePreferences.payout : {};
+  const sourceNotifications = isRecord(sourcePreferences.notifications) ? sourcePreferences.notifications : {};
+  const creatorPreferences = {
+    payout: {
+      method: sourcePayout.method === 'bank' ? 'bank' : 'momo',
+      accountName: validText(sourcePayout.accountName, 160) ? String(sourcePayout.accountName).trim() : '',
+      phoneNumber: validText(sourcePayout.phoneNumber, 30) ? String(sourcePayout.phoneNumber).trim() : '',
+      bankName: validText(sourcePayout.bankName, 120) ? String(sourcePayout.bankName).trim() : '',
+      accountNumber: validText(sourcePayout.accountNumber, 80) ? String(sourcePayout.accountNumber).trim() : '',
+    },
+    notifications: {
+      quoteRequests: sourceNotifications.quoteRequests !== false,
+      campaignUpdates: sourceNotifications.campaignUpdates !== false,
+      payoutUpdates: sourceNotifications.payoutUpdates !== false,
+    },
+    pauseBookings: sourcePreferences.pauseBookings === true,
+  };
   const packageSettings = {};
   const sourcePackages = isRecord(source.packageSettings) ? source.packageSettings : {};
   for (const code of PACKAGE_CODES) {
@@ -104,6 +139,7 @@ function normalizePublicPageSettings(raw) {
         ? Number(audience.monthlyReach)
         : null,
     },
+    creatorPreferences,
   };
 }
 
@@ -157,6 +193,28 @@ function validatePublicPageSettings(input) {
     || !validOptionalNumber(audience.rwandanAudiencePercent, 0, 100)
     || !validOptionalNumber(audience.monthlyReach, 0, 1_000_000_000)) {
     return 'Check the audience details';
+  }
+
+  if (input.creatorPreferences !== undefined) {
+    const preferences = input.creatorPreferences;
+    if (!isRecord(preferences) || !isRecord(preferences.payout) || !isRecord(preferences.notifications)
+      || typeof preferences.pauseBookings !== 'boolean') {
+      return 'Check your payout and notification settings';
+    }
+    const payout = preferences.payout;
+    if (!['momo', 'bank'].includes(payout.method)
+      || !validText(payout.accountName, 160)
+      || !validText(payout.phoneNumber, 30)
+      || !validText(payout.bankName, 120)
+      || !validText(payout.accountNumber, 80)) {
+      return 'Check your payout details';
+    }
+    const notifications = preferences.notifications;
+    if (typeof notifications.quoteRequests !== 'boolean'
+      || typeof notifications.campaignUpdates !== 'boolean'
+      || typeof notifications.payoutUpdates !== 'boolean') {
+      return 'Check your notification preferences';
+    }
   }
 
   return null;

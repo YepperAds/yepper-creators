@@ -274,6 +274,156 @@ exports.recordPackageOpen = async (req, res) => {
   }
 };
 
+exports.getCreatorOverview = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view your creator overview' });
+
+  try {
+    const creatorResult = await query(
+      `SELECT id FROM creators WHERE id::text = $1 LIMIT 1`,
+      [String(creatorId)],
+    );
+    if (!creatorResult.rows[0]) {
+      return res.status(404).json({ success: false, message: 'Creator account not found' });
+    }
+    const id = creatorResult.rows[0].id;
+    const [totals, chart, wallet, actionCounts] = await Promise.all([
+      query(
+        `SELECT
+           COALESCE((
+             SELECT SUM(COALESCE(creator_amount, 0) + COALESCE(transport_amount, 0))
+             FROM creator_custom_quotes
+             WHERE creator_id = $1
+               AND status IN ('paid', 'posted', 'completed')
+               AND updated_at >= NOW() - INTERVAL '30 days'
+           ), 0)::bigint AS earnings,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events
+             WHERE creator_id = $1 AND event_type = 'profile_view'
+               AND created_at >= NOW() - INTERVAL '30 days'
+           ), 0)::int AS visits,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events
+             WHERE creator_id = $1 AND event_type = 'quote_requested'
+               AND created_at >= NOW() - INTERVAL '30 days'
+           ), 0)::int AS requests,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_custom_quotes
+             WHERE creator_id = $1 AND status IN ('paid', 'posted', 'completed')
+               AND updated_at >= NOW() - INTERVAL '30 days'
+           ), 0)::int AS paid_campaigns,
+           COALESCE((
+             SELECT SUM(COALESCE(creator_amount, 0) + COALESCE(transport_amount, 0))
+             FROM creator_custom_quotes
+             WHERE creator_id = $1
+               AND status IN ('paid', 'posted', 'completed')
+               AND updated_at >= NOW() - INTERVAL '60 days'
+               AND updated_at < NOW() - INTERVAL '30 days'
+           ), 0)::bigint AS previous_earnings,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events
+             WHERE creator_id = $1 AND event_type = 'profile_view'
+               AND created_at >= NOW() - INTERVAL '60 days'
+               AND created_at < NOW() - INTERVAL '30 days'
+           ), 0)::int AS previous_visits,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events
+             WHERE creator_id = $1 AND event_type = 'quote_requested'
+               AND created_at >= NOW() - INTERVAL '60 days'
+               AND created_at < NOW() - INTERVAL '30 days'
+           ), 0)::int AS previous_requests,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_custom_quotes
+             WHERE creator_id = $1 AND status IN ('paid', 'posted', 'completed')
+               AND updated_at >= NOW() - INTERVAL '60 days'
+               AND updated_at < NOW() - INTERVAL '30 days'
+           ), 0)::int AS previous_paid_campaigns`,
+        [id],
+      ),
+      query(
+        `WITH days AS (
+           SELECT generate_series(
+             (CURRENT_DATE - INTERVAL '29 days')::date,
+             CURRENT_DATE,
+             INTERVAL '1 day'
+           )::date AS day
+         )
+         SELECT days.day,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events profile
+             WHERE profile.creator_id = $1
+               AND profile.event_type = 'profile_view'
+               AND profile.created_at::date = days.day
+           ), 0)::int AS visits,
+           COALESCE((
+             SELECT COUNT(*) FROM creator_page_events request
+             WHERE request.creator_id = $1
+               AND request.event_type = 'quote_requested'
+               AND request.created_at::date = days.day
+           ), 0)::int AS requests
+         FROM days
+         ORDER BY days.day`,
+        [id],
+      ),
+      query(
+        `SELECT COALESCE(balance, 0)::bigint AS balance
+         FROM wallets
+         WHERE owner_id = $1 AND owner_type = 'webOwner'
+         LIMIT 1`,
+        [String(id)],
+      ),
+      query(
+        `SELECT
+           (SELECT COUNT(*) FROM creator_custom_quotes
+             WHERE creator_id = $1 AND status = 'requested')::int AS new_requests,
+           (SELECT COUNT(*) FROM youtube_ad_claims
+             WHERE creator_id = $1 AND payment_status = 'paid'
+               AND status = 'pending')::int AS ads_to_publish,
+           (SELECT COUNT(*) FROM creator_custom_quotes
+             WHERE creator_id = $1 AND status = 'posted'
+               AND destination_url IS NULL)::int AS missing_proof,
+           (SELECT COUNT(*) FROM wallet_transactions wt
+             JOIN wallets w ON w.id = wt.wallet_id
+             WHERE w.owner_id = $2 AND w.owner_type = 'webOwner'
+               AND wt.status = 'completed')::int AS payout_activity`,
+        [id, String(id)],
+      ),
+    ]);
+
+    const row = totals.rows[0] || {};
+    const payoutAvailable = wallet.rows[0]?.balance || 0;
+    const actions = actionCounts.rows[0] || {};
+    return res.json({
+      success: true,
+      data: {
+        earningsThisMonth: Number(row.earnings || 0),
+        previousEarnings: Number(row.previous_earnings || 0),
+        linkVisits: Number(row.visits || 0),
+        previousLinkVisits: Number(row.previous_visits || 0),
+        bookingRequests: Number(row.requests || 0),
+        previousBookingRequests: Number(row.previous_requests || 0),
+        paidCampaigns: Number(row.paid_campaigns || 0),
+        previousPaidCampaigns: Number(row.previous_paid_campaigns || 0),
+        payoutAvailable: Number(payoutAvailable),
+        chart: chart.rows.map((item) => ({
+          date: item.day,
+          visits: Number(item.visits || 0),
+          requests: Number(item.requests || 0),
+        })),
+        actions: {
+          newRequests: Number(actions.new_requests || 0),
+          adsToPublish: Number(actions.ads_to_publish || 0),
+          missingProof: Number(actions.missing_proof || 0),
+          payoutAvailable: payoutAvailable > 0,
+        },
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getCreatorOverview error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load your creator overview' });
+  }
+};
+
 exports.recordBookingIntent = async (req, res) => {
   try {
     const creator = await findCreator(req.params.slug);
@@ -296,6 +446,232 @@ exports.recordBookingIntent = async (req, res) => {
   } catch (error) {
     console.error('[creatorPublicPage] recordBookingIntent error:', error);
     return res.status(500).json({ success: false, message: 'Could not record booking attribution' });
+  }
+};
+
+exports.getCreatorCampaignWorkspace = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view creator campaigns' });
+
+  try {
+    const creatorResult = await query(
+      `SELECT id FROM creators WHERE id::text = $1 LIMIT 1`,
+      [String(creatorId)],
+    );
+    if (!creatorResult.rows[0]) {
+      return res.status(404).json({ success: false, message: 'Creator account not found' });
+    }
+    const id = creatorResult.rows[0].id;
+    const [claims, customQuotes, tiktok] = await Promise.all([
+      query(
+        `SELECT claim.id, claim.slot_type, claim.image_url, claim.status, claim.created_at,
+                claim.payment_status,
+                campaign.expires_at AS campaign_until,
+                post.id AS post_id, post.tracking_code AS post_tracking_code,
+                post.video_url, post.status AS post_status
+         FROM youtube_ad_claims claim
+         LEFT JOIN ad_campaigns campaign ON campaign.id = claim.campaign_id
+         LEFT JOIN LATERAL (
+           SELECT p.id, p.tracking_code, p.video_url, p.status
+           FROM youtube_ad_video_claims video_claim
+           JOIN ad_video_posts p ON p.id = video_claim.ad_video_post_id
+           WHERE video_claim.claim_id = claim.id
+           ORDER BY p.id DESC LIMIT 1
+         ) post ON true
+         WHERE claim.creator_id = $1
+           AND claim.payment_status = 'paid'
+         ORDER BY claim.created_at DESC LIMIT 50`,
+        [id],
+      ),
+      query(
+        `SELECT id, advertiser_id, platform, service_type, status, created_at, updated_at,
+                destination_url, brief, advertiser_total
+         FROM creator_custom_quotes
+         WHERE creator_id = $1
+           AND status IN ('paid', 'posted', 'completed')
+         ORDER BY created_at DESC LIMIT 50`,
+        [id],
+      ),
+      query(
+        `SELECT id, brand_name, campaign_brief, creative_image_url, tracking_token,
+                status, video_url, destination_url, amount, created_at, posted_at
+         FROM tiktok_sponsorships
+         WHERE creator_id = $1 AND payment_status = 'paid' AND status <> 'cancelled'
+         ORDER BY created_at DESC LIMIT 50`,
+        [id],
+      ),
+    ]);
+
+    const youtube = claims.rows.map((row) => ({
+      id: `youtube-${row.id}`,
+      brand: 'Paid brand campaign',
+      platform: 'YouTube',
+      brief: `${row.ad_type || 'YouTube'} ad · ${row.slot_type || 'Video slot'}`,
+      status: row.post_status === 'live' || row.video_url ? 'proof_submitted'
+        : row.status === 'used' ? 'published'
+          : 'paid',
+      trackingId: row.post_tracking_code || null,
+      assets: row.image_url ? [row.image_url] : [],
+      publishedUrl: row.video_url || null,
+      postId: row.post_id || null,
+      campaignUntil: row.campaign_until,
+      createdAt: row.created_at,
+    }));
+    const quoteCampaigns = customQuotes.rows.map((row) => ({
+      id: `quote-${row.id}`,
+      brand: 'Advertiser',
+      platform: row.platform,
+      brief: row.brief,
+      status: row.status === 'completed' ? 'completed'
+        : row.status === 'posted' ? 'proof_submitted'
+          : row.destination_url ? 'proof_submitted'
+            : 'paid',
+      trackingId: `QUOTE-${row.id}`,
+      assets: [],
+      publishedUrl: row.destination_url || null,
+      createdAt: row.created_at,
+    }));
+    const tiktokCampaigns = tiktok.rows.map((row) => ({
+      id: `tiktok-${row.id}`,
+      brand: row.brand_name,
+      platform: 'TikTok',
+      brief: row.campaign_brief,
+      status: row.status === 'completed' ? 'completed'
+        : row.status === 'submitted' ? 'proof_submitted'
+          : row.status === 'pending_post' ? 'approved'
+            : 'paid',
+      trackingId: row.tracking_token,
+      assets: row.creative_image_url ? [row.creative_image_url] : [],
+      publishedUrl: row.video_url || null,
+      createdAt: row.created_at,
+    }));
+
+    return res.json({
+      success: true,
+      data: [...youtube, ...quoteCampaigns, ...tiktokCampaigns].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getCreatorCampaignWorkspace error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load creator campaigns' });
+  }
+};
+
+exports.getCreatorEarnings = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view earnings' });
+
+  try {
+    const creatorResult = await query(
+      `SELECT id FROM creators WHERE id::text = $1 LIMIT 1`,
+      [String(creatorId)],
+    );
+    if (!creatorResult.rows[0]) {
+      return res.status(404).json({ success: false, message: 'Creator account not found' });
+    }
+    const id = creatorResult.rows[0].id;
+    const [wallet, quotes, claims, transactions, withdrawals] = await Promise.all([
+      query(
+        `SELECT COALESCE(balance, 0)::bigint AS balance
+         FROM wallets WHERE owner_id = $1 AND owner_type = 'webOwner' LIMIT 1`,
+        [String(id)],
+      ),
+      query(
+        `SELECT id, advertiser_id, advertiser_total, creator_amount, transport_amount,
+                yepper_earnings, status, updated_at, created_at, platform, service_type
+         FROM creator_custom_quotes
+         WHERE creator_id = $1
+           AND status IN ('paid', 'posted', 'completed', 'accepted', 'quoted')
+         ORDER BY created_at DESC LIMIT 100`,
+        [id],
+      ),
+      query(
+        `SELECT claim.id, claim.created_at, claim.updated_at, claim.payment_status,
+                claim.status, claim.slot_type, campaign.amount_per_insertion
+         FROM youtube_ad_claims claim
+         LEFT JOIN ad_campaigns campaign ON campaign.id = claim.campaign_id
+         WHERE claim.creator_id = $1 AND claim.payment_status = 'paid'
+         ORDER BY claim.created_at DESC LIMIT 100`,
+        [id],
+      ),
+      query(
+        `SELECT wt.id, wt.amount, wt.type, wt.description, wt.status, wt.created_at
+         FROM wallet_transactions wt
+         JOIN wallets w ON w.id = wt.wallet_id
+         WHERE w.owner_id = $1 AND w.owner_type = 'webOwner'
+         ORDER BY wt.created_at DESC LIMIT 100`,
+        [String(id)],
+      ),
+      query(
+        `SELECT wr.id, wr.amount, wr.status, wr.created_at, wr.processed_at
+         FROM withdrawal_requests wr
+         JOIN wallets w ON w.id = wr.wallet_id
+         WHERE w.owner_id = $1 AND w.owner_type = 'webOwner'
+         ORDER BY wr.created_at DESC LIMIT 50`,
+        [String(id)],
+      ),
+    ]);
+
+    const quoteRows = quotes.rows.map((row) => {
+      const gross = Number(row.advertiser_total || row.creator_amount || 0);
+      const fee = Number(row.yepper_earnings || 0);
+      const net = Number(row.creator_amount || 0) + Number(row.transport_amount || 0);
+      return {
+        id: `quote-${row.id}`,
+        date: row.updated_at || row.created_at,
+        brand: 'Advertiser',
+        campaign: `${row.platform} · ${row.service_type.replaceAll('_', ' ')}`,
+        gross,
+        fee,
+        net,
+        status: row.status === 'paid' || row.status === 'posted' || row.status === 'completed'
+          ? 'Available'
+          : 'Held',
+      };
+    });
+    const claimRows = claims.rows.map((row) => {
+      const gross = Number(row.amount_per_insertion || 0);
+      const fee = gross * 0.1;
+      return {
+        id: `claim-${row.id}`,
+        date: row.updated_at || row.created_at,
+        brand: 'Paid brand campaign',
+        campaign: `YouTube · ${row.slot_type || 'Ad slot'}`,
+        gross,
+        fee,
+        net: gross - fee,
+        status: row.status === 'used' ? 'Available' : 'Held',
+      };
+    });
+    const ledger = [...quoteRows, ...claimRows].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+    const available = Number(wallet.rows[0]?.balance || 0);
+    const pending = ledger.filter((row) => row.status === 'Held').reduce((sum, row) => sum + row.net, 0);
+    const paidOut = ledger
+      .filter((row) => row.status === 'Paid out')
+      .reduce((sum, row) => sum + row.net, 0);
+    return res.json({
+      success: true,
+      data: {
+        available,
+        pending,
+        paidOut,
+        ledger,
+        transactions: transactions.rows,
+        payouts: withdrawals.rows.map((row) => ({
+          id: row.id,
+          amount: Number(row.amount),
+          status: row.status,
+          createdAt: row.created_at,
+          processedAt: row.processed_at,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getCreatorEarnings error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load earnings' });
   }
 };
 

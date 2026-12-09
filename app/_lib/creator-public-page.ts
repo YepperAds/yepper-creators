@@ -44,6 +44,21 @@ export interface CreatorPublicPageSettings {
     rwandanAudiencePercent: number | null;
     monthlyReach: number | null;
   };
+  creatorPreferences?: {
+    payout: {
+      method: 'momo' | 'bank';
+      accountName: string;
+      phoneNumber: string;
+      bankName: string;
+      accountNumber: string;
+    };
+    notifications: {
+      quoteRequests: boolean;
+      campaignUpdates: boolean;
+      payoutUpdates: boolean;
+    };
+    pauseBookings: boolean;
+  };
 }
 
 export interface PublicCreatorPlatform {
@@ -90,6 +105,7 @@ export interface PublicCreatorPageData {
   monthlyPlans: CreatorMonthlyPlan[];
   addOns: CreatorPublicPageSettings['addOns'];
   audienceDetails: CreatorPublicPageSettings['audienceDetails'];
+  creatorPreferences?: CreatorPublicPageSettings['creatorPreferences'];
   platforms: PublicCreatorPlatform[];
   campaignSummary: {
     profile_views: number;

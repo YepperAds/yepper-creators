@@ -968,7 +968,7 @@ export default function ConnectAccountsPage() {
                                 )}
                               </div>
                               {manualYoutubeMessage[claimKey] && (
-                                <p className={`mt-2 text-xs ${manualPost?.saved ? (manualPost.trackingCodeVerified === false ? 'text-amber-300' : 'text-emerald-400') : 'text-red-400'}`}>
+                                <p className={`mt-2 text-xs ${manualPost?.saved ? (manualPost.trackingCodeVerified === false ? 'text-amber-300' : 'text-emerald-400') : 'text-subtle'}`}>
                                   {manualYoutubeMessage[claimKey]}
                                 </p>
                               )}

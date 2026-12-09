@@ -85,6 +85,13 @@ export const api = {
     return request<T>(path, { method: 'GET' });
   },
 
+  put<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+    return request<T>(path, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  },
+
   delete<T>(path: string): Promise<ApiResult<T>> {
     return request<T>(path, { method: 'DELETE' });
   },

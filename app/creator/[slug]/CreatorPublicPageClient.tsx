@@ -381,6 +381,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   };
 
   const continueBooking = () => {
+    if (creator.creatorPreferences?.pauseBookings) {
+      setQuoteError('Bookings are paused right now. Please check back when the creator resumes requests.');
+      return;
+    }
     const firstSelection = selectedPackages[0];
     if (!firstSelection) return;
     const platform = creator.platforms.find((account) => account.platform === firstSelection.platform);
@@ -415,6 +419,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
   const submitQuote = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (creator.creatorPreferences?.pauseBookings) {
+      setMessage('Bookings are paused right now. Please check back when the creator resumes requests.');
+      return;
+    }
     const requestedPlatform = quotePlatform || activePlatform || creator.platforms[0];
     if (!requestedPlatform || submitting) return;
     if (!authenticated) {
@@ -534,6 +542,13 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               <Link href="/profile#your-page-stats" className="min-h-11 rounded-lg bg-(--color-surface-2) px-3 py-2 text-sm font-semibold">Your page stats</Link>
             </div>
           </div>
+        </div>
+      )}
+      {creator.creatorPreferences?.pauseBookings && (
+        <div className="border-b border-(--color-border) bg-(--color-surface-2)">
+          <p className="mx-auto max-w-6xl px-4 py-3 text-sm text-(--color-muted) sm:px-6">
+            This creator is not accepting new bookings right now. You can still explore their page.
+          </p>
         </div>
       )}
 

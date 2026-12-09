@@ -1,3 +1,4 @@
+import LightChrome from '@/app/_components/shared/LightChrome';
 import Link from 'next/link';
 import HomeHeader from './HomeHeader';
 import MarketingFooter from './MarketingFooter';
@@ -26,7 +27,9 @@ export default function HomePage({
   const usesSampleWebsites = websites.length === 0;
   const usesSampleCreators = creators.length === 0;
 
+  // Light marketing design on a dark-only app: give it light browser chrome.
   return (
+    <LightChrome>
     <div className="min-h-screen bg-[#FAFAF8] text-[#0E0E0F]">
       <div data-yepper-space="f997d5cb-85c4-47ea-adc8-214bc2fbc293" />
       <HomeHeader />
@@ -134,5 +137,6 @@ export default function HomePage({
       </main>
       <MarketingFooter />
     </div>
+    </LightChrome>
   );
 }

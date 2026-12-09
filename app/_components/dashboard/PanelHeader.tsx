@@ -5,29 +5,29 @@ export default function PanelHeader({
   title,
   subtitle,
   action,
-  align = 'center',
+  align = 'left',
 }: {
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
   align?: 'center' | 'left';
 }) {
-  if (align === 'left') {
+  if (align === 'center') {
     return (
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-main">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-        </div>
-        {action}
+      <div className="mb-8 text-center">
+        <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-main sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mx-auto mt-2 max-w-xl text-[15px] text-subtle">{subtitle}</p>}
       </div>
     );
   }
 
   return (
-    <div className="mb-8 text-center">
-      <h1 className="text-xl sm:text-2xl font-bold text-main">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-main sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-[15px] text-subtle">{subtitle}</p>}
+      </div>
+      {action}
     </div>
   );
 }

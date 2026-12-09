@@ -60,11 +60,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${bricolage.variable} ${poppins.variable} h-full antialiased`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${bricolage.variable} ${poppins.variable} h-full antialiased`}>
       <head>
+        {/* Yepper is dark-only. Marketing pages draw their own light look with
+            literal colors, so they just get light browser chrome (scrollbars,
+            form controls). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.cookie.match(/(?:^|; )yepper-theme=([^;]*)/);var s=c?decodeURIComponent(c[1]):null;if(s!=='light'&&s!=='dark'){try{s=localStorage.getItem('yepper-theme')}catch(e){}}if(s!=='light'&&s!=='dark'){s=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=s}catch(e){document.documentElement.dataset.theme='light'}})();`,
+            __html: `(function(){var d=document.documentElement;d.dataset.theme='dark';try{var seg=location.pathname.split('/')[1]||'';if(['faq','how-it-works','privacy','terms','advertisers','publishers'].indexOf(seg)>=0)d.style.colorScheme='light'}catch(e){}})();`,
           }}
         />
       </head>

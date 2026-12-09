@@ -1,56 +1,56 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRightIcon, GlobeAltIcon, MagnifyingGlassIcon, PlusCircleIcon, XMarkIcon } from "@/app/_components/shared/flaticon-icons";
+import { useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'next/navigation';
+import {
+  ArrowRightIcon,
+  GlobeAltIcon,
+  PlusIcon,
+  Squares2X2Icon,
+  TikTok,
+  Wallet as WalletIcon,
+  YouTube,
+} from '@/app/_components/shared/flaticon-icons';
 import HotDealsSection from '@/app/_components/home/HotDealsSection';
-import DashboardFeed from './DashboardFeed';
-import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
-import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricing';
 import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
+import { useStage } from './stage/StageProvider';
+import { CreatorTile, Shelf, ShelfItem, Spotlight, TrendingRow, WebsiteTile } from './stage/Tiles';
+import { creatorAudience, creatorDisplayName, creatorMonthlyPrice } from './stage/creator-meta';
+import { brandColor, formatCompact } from '@/app/_lib/brand-color';
 
-type Tab = 'all' | 'websites' | 'youtube' | 'tiktok';
+type Tab = 'all' | 'youtube' | 'tiktok' | 'websites';
 type Budget = 'any' | 'under-50k' | '50k-150k' | '150k-plus';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'all',      label: 'All' },
-  { id: 'youtube',  label: 'YouTube' },
-  { id: 'tiktok',   label: 'TikTok' },
-  { id: 'websites', label: 'Websites' },
+const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'all', label: 'All', icon: Squares2X2Icon },
+  { id: 'youtube', label: 'YouTube', icon: YouTube },
+  { id: 'tiktok', label: 'TikTok', icon: TikTok },
+  { id: 'websites', label: 'Websites', icon: GlobeAltIcon },
 ];
 
-function TabPill({ active, onClick, children }: { active: boolean; onClick?: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={!onClick}
-      className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-        active
-          ? 'bg-surface-3 text-main'
-          : onClick
-          ? 'text-subtle hover:text-main hover:bg-surface-2'
-          : 'text-muted cursor-default'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function monthlyPriceOf(creator: PublicCreator) {
-  if (creator.startingPrice !== undefined) return creator.startingPrice;
-  if (creator.provider === 'tiktok') return null;
-  return getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
-}
+const BUDGETS: { id: Budget; label: string }[] = [
+  { id: 'under-50k', label: 'Under 50K' },
+  { id: '50k-150k', label: '50K–150K' },
+  { id: '150k-plus', label: '150K+' },
+];
 
 function matchesBudget(creator: PublicCreator, budget: Budget) {
   if (budget === 'any') return true;
-  const price = monthlyPriceOf(creator);
+  const price = creatorMonthlyPrice(creator);
   if (price === null) return false;
   if (budget === 'under-50k') return price < 50_000;
   if (budget === '50k-150k') return price >= 50_000 && price <= 150_000;
   return price > 150_000;
+}
+
+const byAudience = (a: PublicCreator, b: PublicCreator) => creatorAudience(b) - creatorAudience(a);
+const noopSubscribe = () => () => {};
+
+function greetingFor(hour: number) {
+  if (hour < 5) return 'Working late';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 export default function HomeExplore({
@@ -64,360 +64,274 @@ export default function HomeExplore({
   hotDeals: HotDeal[];
   dealId?: string;
 }) {
-  const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const stage = useStage();
+  const searchParams = useSearchParams();
+  const rawQuery = searchParams.get('q') ?? '';
+  const query = rawQuery.trim().toLowerCase();
   const [tab, setTab] = useState<Tab>('all');
-  const [query, setQuery] = useState('');
   const [budget, setBudget] = useState<Budget>('any');
-  const [selectedCreator, setSelectedCreator] = useState<PublicCreator | null>(null);
-  const [accountChooserOpen, setAccountChooserOpen] = useState(false);
-  const normalizedQuery = query.trim().toLowerCase();
-  const matchesCreator = (creator: PublicCreator) => {
-    const text = `${creator.channelName} ${creator.name} ${creator.username} ${creator.whatTheyDo ?? ''}`.toLowerCase();
-    return text.includes(normalizedQuery) && matchesBudget(creator, budget);
-  };
-  const matchesWebsite = (website: PublicWebsite) => {
-    const text = `${website.websiteName} ${website.websiteLink} ${website.businessCategories.join(' ')}`.toLowerCase();
-    return text.includes(normalizedQuery) && budget === 'any';
-  };
-  const allMatchingCreators = creators.filter(matchesCreator);
-  const allMatchingWebsites = websites.filter(matchesWebsite);
-  const filteredCreators = tab === 'all'
-    ? allMatchingCreators
-    : tab === 'websites'
-      ? []
-      : allMatchingCreators.filter((creator) => creator.provider === tab);
-  const filteredWebsites = tab === 'all' || tab === 'websites' ? allMatchingWebsites : [];
-  const youtubeCreators = filteredCreators.filter((creator) => creator.provider !== 'tiktok');
-  const tiktokCreators = filteredCreators.filter((creator) => creator.provider === 'tiktok');
+  // Local time only exists in the browser; the server renders a neutral greeting.
+  const greeting = useSyncExternalStore(noopSubscribe, () => greetingFor(new Date().getHours()), () => 'Welcome back');
 
-  useEffect(() => {
-    if (!accountChooserOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAccountChooserOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [accountChooserOpen]);
+  const matchingCreators = creators.filter((creator) => {
+    const text = `${creator.channelName} ${creator.name} ${creator.username} ${creator.whatTheyDo ?? ''}`.toLowerCase();
+    return text.includes(query) && matchesBudget(creator, budget);
+  });
+  const matchingWebsites = websites.filter((website) => {
+    const text = `${website.websiteName} ${website.websiteLink} ${website.businessCategories.join(' ')}`.toLowerCase();
+    return text.includes(query) && budget === 'any';
+  });
+
+  const ranked = [...matchingCreators].sort(byAudience);
+  const youtube = ranked.filter((creator) => creator.provider !== 'tiktok');
+  const tiktok = ranked.filter((creator) => creator.provider === 'tiktok');
+  const affordable = ranked.filter((creator) => {
+    const price = creatorMonthlyPrice(creator);
+    return price !== null && price < 50_000;
+  });
+  const spotlight = matchingCreators
+    .filter((creator) => !creator.isPartnerChannel && (creator.videos?.[0]?.thumbnail || creator.avatar))
+    .sort((a, b) => (b.performance?.multiplier ?? 0) - (a.performance?.multiplier ?? 0) || creatorAudience(b) - creatorAudience(a))[0] ?? null;
+  const trending = ranked.filter((creator) => creator !== spotlight).slice(0, 6);
+
+  const isBrowsing = tab === 'all' && !query && budget === 'any';
+  const gridCreators = tab === 'websites' ? [] : tab === 'all' ? ranked : ranked.filter((creator) => creator.provider === tab);
+  const gridWebsites = tab === 'all' || tab === 'websites' ? matchingWebsites : [];
+  const firstName = stage.user?.name?.split(' ')[0];
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
-      <header className="shrink-0 space-y-4 pb-4 pt-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-main">Explore advertising</h1>
-            <p className="mt-1 text-sm text-subtle">Find the right audience for your next campaign.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setAccountChooserOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={accountChooserOpen}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-coral px-4 text-sm font-semibold text-main transition-colors hover:bg-coral-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-          >
-            <PlusCircleIcon className="h-4 w-4" />
-            Add your account
-          </button>
-        </div>
-        <label className="flex h-11 max-w-2xl items-center gap-3 rounded-lg border border-border bg-surface-2 px-3.5 focus-within:ring-2 focus-within:ring-coral">
-          <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-subtle" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search channels, creators, websites"
-            aria-label="Search channels, creators, websites"
-            className="min-w-0 flex-1 bg-transparent text-sm text-main outline-none placeholder:text-subtle"
+    <div className="yp-dashboard-main -mx-4 flex h-full flex-col overflow-y-auto px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="space-y-12 pb-36 pt-6 sm:pt-8 md:pb-28">
+        {isBrowsing && (
+          <CampaignDesk
+            greeting={firstName ? `${greeting}, ${firstName}` : greeting}
+            creators={ranked}
+            websiteCount={websites.length}
+            dealCount={hotDeals.length}
+            onPick={(next) => setTab(next)}
+            onBudget={() => setBudget('under-50k')}
+            onJoin={stage.openAccountChooser}
           />
-        </label>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {TABS.map((t) => (
-            <TabPill key={t.id} active={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</TabPill>
-          ))}
-          <select
-            value={budget}
-            onChange={(event) => setBudget(event.target.value as Budget)}
-            aria-label="Filter by monthly budget"
-            className="min-h-9 shrink-0 cursor-pointer rounded-full border border-border bg-surface-2 px-3 text-sm font-medium text-main focus-visible:ring-2 focus-visible:ring-coral"
-          >
-            <option value="any">Any budget</option>
-            <option value="under-50k">Under 50,000 RWF</option>
-            <option value="50k-150k">50,000 to 150,000 RWF</option>
-            <option value="150k-plus">150,000+ RWF</option>
-          </select>
-        </div>
-      </header>
-
-      <div className="flex-1 overflow-y-auto pb-8">
-        {tab === 'all' ? (
-          <div className="space-y-8">
-            {budget === 'any' && !normalizedQuery && hotDeals.length > 0 && (
-              <HotDealsSection deals={hotDeals} initialDealId={dealId} websites={websites} creators={creators} horizontal />
-            )}
-            {youtubeCreators.length > 0 && (
-              <section>
-                <ShelfHeading title="YouTube" onShowAll={() => setTab('youtube')} />
-                <DashboardFeed websites={[]} creators={youtubeCreators} onCreatorClick={setSelectedCreator} layout="horizontal" />
-              </section>
-            )}
-            {tiktokCreators.length > 0 && (
-              <section>
-                <ShelfHeading title="TikTok" onShowAll={() => setTab('tiktok')} />
-                <DashboardFeed websites={[]} creators={tiktokCreators} onCreatorClick={setSelectedCreator} layout="horizontal" />
-              </section>
-            )}
-            {filteredWebsites.length > 0 && (
-              <section>
-                <ShelfHeading title="Websites" onShowAll={() => setTab('websites')} />
-                <DashboardFeed websites={filteredWebsites} layout="horizontal" />
-              </section>
-            )}
-            {filteredCreators.length === 0 && filteredWebsites.length === 0 && (
-              <p className="py-12 text-center text-sm text-subtle">No listings match these filters. Try another search or budget.</p>
-            )}
-          </div>
-        ) : (
-          filteredCreators.length > 0 || filteredWebsites.length > 0 ? (
-            <DashboardFeed websites={filteredWebsites} creators={filteredCreators} onCreatorClick={setSelectedCreator} />
-          ) : null
         )}
-        {tab !== 'all' && filteredCreators.length === 0 && filteredWebsites.length === 0 && (
-          <p className="py-12 text-center text-sm text-subtle">No listings match these filters. Try another platform or budget.</p>
+
+        {/* Filters */}
+        <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-x-5 gap-y-3 bg-panel-solid/95 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+          <div role="tablist" aria-label="Platform" className="yp-scroll-row flex max-w-full gap-1 overflow-x-auto rounded-full bg-glass p-1 ring-1 ring-hairline">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() => setTab(item.id)}
+                className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all sm:px-5 ${
+                  tab === item.id ? 'bg-main text-background shadow-md' : 'text-subtle hover:text-main'
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="yp-scroll-row flex max-w-full items-center gap-2 overflow-x-auto" role="group" aria-label="Monthly budget">
+            <span className="flex shrink-0 items-center gap-1.5 pr-1 text-sm font-medium text-subtle"><WalletIcon className="h-4 w-4" /> Budget</span>
+            {BUDGETS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={budget === item.id}
+                onClick={() => setBudget(budget === item.id ? 'any' : item.id)}
+                className="h-10 shrink-0 rounded-full px-4 text-sm font-semibold text-main ring-1 ring-hairline transition-colors hover:bg-glass aria-pressed:bg-coral aria-pressed:text-on-inverse aria-pressed:ring-coral"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isBrowsing ? (
+          <>
+            {trending.length > 0 && (
+              <section>
+                <div className="mb-4">
+                  <h2 className="font-(--font-display) text-xl font-bold tracking-tight text-main sm:text-2xl">Trending on Yepper</h2>
+                  <p className="mt-1 text-sm text-subtle">The biggest audiences you can book right now</p>
+                </div>
+                <div className="grid gap-x-8 gap-y-1 2xl:grid-cols-2">
+                  {trending.map((creator, index) => <TrendingRow key={`${creator.provider}-${creator.id}`} creator={creator} rank={index + 1} />)}
+                </div>
+              </section>
+            )}
+
+            {spotlight && <Spotlight creator={spotlight} />}
+
+            {hotDeals.length > 0 && (
+              <section>
+                <HotDealsSection deals={hotDeals} initialDealId={dealId} websites={websites} creators={creators} horizontal />
+              </section>
+            )}
+
+            {youtube.length > 0 && (
+              <Shelf title="YouTube channels" subtitle="Your brand inside their videos, with squeezeback ads" count={youtube.length} onShowAll={() => setTab('youtube')}>
+                {youtube.map((creator) => <ShelfItem key={`yt-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
+              </Shelf>
+            )}
+            {tiktok.length > 0 && (
+              <Shelf title="TikTok creators" subtitle="Sponsored posts and brand visits" count={tiktok.length} onShowAll={() => setTab('tiktok')}>
+                {tiktok.map((creator) => <ShelfItem key={`tt-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
+              </Shelf>
+            )}
+            {affordable.length > 0 && (
+              <Shelf title="Big reach, small budget" subtitle="Strong audiences for smaller budgets" count={affordable.length} onShowAll={() => setBudget('under-50k')}>
+                {affordable.map((creator) => <ShelfItem key={`af-${creator.provider}-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
+              </Shelf>
+            )}
+            {matchingWebsites.length > 0 && (
+              <Shelf title="Websites" subtitle="Banner spaces on local sites" count={matchingWebsites.length} onShowAll={() => setTab('websites')}>
+                {matchingWebsites.map((website) => <ShelfItem key={`w-${website.id}`}><WebsiteTile website={website} /></ShelfItem>)}
+              </Shelf>
+            )}
+
+            <JoinBanner onJoin={stage.openAccountChooser} />
+          </>
+        ) : (
+          <section>
+            <h1 className="mb-6 font-(--font-display) text-2xl font-bold tracking-tight text-main sm:text-3xl">
+              {query ? <>Results for “{rawQuery.trim()}”</> : tab === 'all' ? 'Everything' : TABS.find((item) => item.id === tab)?.label}
+              <span className="ml-3 align-middle font-sans text-base font-medium text-subtle">{gridCreators.length + gridWebsites.length} listings</span>
+            </h1>
+            {gridCreators.length + gridWebsites.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
+                {gridCreators.map((creator) => <CreatorTile key={`${creator.provider}-${creator.id}`} creator={creator} />)}
+                {gridWebsites.map((website) => <WebsiteTile key={`w-${website.id}`} website={website} />)}
+              </div>
+            ) : (
+              <EmptyState searched={!!query} onReset={() => { setTab('all'); setBudget('any'); }} />
+            )}
+          </section>
         )}
       </div>
-      <AdSpacesModal
-        creator={selectedCreator}
-        open={!!selectedCreator}
-        onClose={() => setSelectedCreator(null)}
-      />
-
-      <AnimatePresence>
-        {accountChooserOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-inverse p-4"
-            initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.15 }}
-            onMouseDown={(event) => { if (event.target === event.currentTarget) setAccountChooserOpen(false); }}
-          >
-            <motion.section
-              role="dialog" aria-modal="true" aria-labelledby="account-chooser-title"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: reduceMotion ? 0 : 0.15, ease: 'easeOut' }}
-              className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-surface-2 p-6 text-main sm:p-8"
-            >
-              <button type="button" onClick={() => setAccountChooserOpen(false)} aria-label="Close dialog" className="absolute right-4 top-4 rounded-full p-2 text-muted transition-colors duration-150 hover:bg-surface-3 hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--yp-accent)]">
-                <XMarkIcon className="h-4 w-4" />
-              </button>
-
-              <div className="text-center">
-                <p className="mb-2 text-sm font-medium text-muted">Grow your presence on Yepper</p>
-                <h2 id="account-chooser-title" className="text-xl font-bold sm:text-2xl">Add your account</h2>
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-subtle">Choose a platform to connect. Add your website, YouTube channel, or TikTok account.</p>
-              </div>
-
-              <div className="mt-6 grid gap-3">
-                <AccountPlatformButton
-                  label="Website"
-                  description="Register a site and its ad spaces"
-                  onClick={() => { setAccountChooserOpen(false); router.push('/?panel=add-website'); }}
-                >
-                  <GlobeAltIcon className="h-6 w-6" />
-                </AccountPlatformButton>
-                <AccountPlatformButton
-                  label="YouTube"
-                  description="Connect your YouTube channel"
-                  onClick={() => { setAccountChooserOpen(false); router.push('/?panel=youtube'); }}
-                  image="/socials-icon/youtube-icon.png"
-                />
-                <AccountPlatformButton
-                  label="TikTok"
-                  description="Connect your TikTok account"
-                  onClick={() => { setAccountChooserOpen(false); router.push('/?panel=youtube'); }}
-                  image="/socials-icon/tiktok-icon.png"
-                />
-              </div>
-
-            </motion.section>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
 
-function AccountPlatformButton({
-  label,
-  description,
-  onClick,
-  children,
-  image,
-}: {
-  label: string;
-  description: string;
-  onClick: () => void;
-  children?: React.ReactNode;
-  image?: string;
+function CampaignDesk({ greeting, creators, websiteCount, dealCount, onPick, onBudget, onJoin }: {
+  greeting: string;
+  creators: PublicCreator[];
+  websiteCount: number;
+  dealCount: number;
+  onPick: (tab: Tab) => void;
+  onBudget: () => void;
+  onJoin: () => void;
 }) {
+  const totalReach = creators.reduce((sum, creator) => sum + creatorAudience(creator), 0);
+  const fan = creators.filter((creator) => creator.avatar || creator.videos?.[0]?.thumbnail).slice(0, 3);
+
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-glass p-6 ring-1 ring-hairline sm:p-8 lg:p-10">
+      <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-coral/25 blur-3xl" />
+      <div aria-hidden="true" className="absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-blue/20 blur-3xl" />
+
+      <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-subtle">{greeting}</p>
+          <h1 className="mt-2 max-w-2xl font-(--font-display) text-3xl font-extrabold leading-[1.05] tracking-tight text-main sm:text-4xl lg:text-5xl">
+            Put your brand where <span className="yp-gradient-text">people are watching.</span>
+          </h1>
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <DeskStat value={formatCompact(totalReach)} label="combined audience" />
+            <DeskStat value={String(creators.length)} label="creators" />
+            <DeskStat value={String(websiteCount)} label="websites" />
+            {dealCount > 0 && <DeskStat value={String(dealCount)} label="hot deals" />}
+          </dl>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            <QuickAction onClick={() => onPick('youtube')} icon={<YouTube className="h-4 w-4 text-[#FF3B30]" />} label="YouTube ads" />
+            <QuickAction onClick={() => onPick('tiktok')} icon={<TikTok className="h-4 w-4" />} label="TikTok posts" />
+            <QuickAction onClick={() => onPick('websites')} icon={<GlobeAltIcon className="h-4 w-4" />} label="Website banners" />
+            <QuickAction onClick={onBudget} icon={<WalletIcon className="h-4 w-4" />} label="Under 50K" />
+          </div>
+        </div>
+
+        {fan.length > 0 ? (
+          <div aria-hidden="true" className="relative hidden h-56 w-64 shrink-0 lg:block">
+            {fan.map((creator, index) => {
+              const name = creatorDisplayName(creator);
+              const src = creator.videos?.[0]?.thumbnail || creator.avatar;
+              const rotation = [-10, 2, 12][index];
+              const offset = [0, 60, 120][index];
+              return (
+                <span
+                  key={`${creator.provider}-${creator.id}`}
+                  className="absolute top-4 h-48 w-36 overflow-hidden rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.4)] ring-4 ring-panel-solid"
+                  style={{ left: offset, transform: `rotate(${rotation}deg)`, backgroundColor: brandColor(name).color, zIndex: index }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {src && <img src={src} alt="" className="h-full w-full object-cover" />}
+                </span>
+              );
+            })}
+          </div>
+        ) : (
+          <button type="button" onClick={onJoin} className="hidden items-center gap-2 rounded-full bg-coral px-5 py-3 font-bold text-on-inverse lg:flex">
+            <PlusIcon className="h-4 w-4" /> List your channel
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function DeskStat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <dt className="sr-only">{label}</dt>
+      <dd className="font-(--font-display) text-2xl font-bold tabular-nums text-main">{value}<span className="ml-1.5 font-sans text-sm font-medium text-subtle">{label}</span></dd>
+    </div>
+  );
+}
+
+function QuickAction({ onClick, icon, label }: { onClick: () => void; icon: React.ReactNode; label: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 items-center gap-4 rounded-lg border border-border bg-surface-3 px-4 py-3 text-left transition-colors hover:border-border hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+      className="flex h-10 items-center gap-2 rounded-full bg-panel-solid px-4 text-sm font-semibold text-main shadow-sm ring-1 ring-hairline transition-transform hover:-translate-y-0.5"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-main">
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" className="h-7 w-7 object-contain" />
-        ) : children}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-main">{label}</span>
-        <span className="mt-0.5 block text-xs text-muted">{description}</span>
-      </span>
-      <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted" />
+      {icon}
+      {label}
     </button>
   );
 }
 
-function ShelfHeading({ title, onShowAll }: { title: string; onShowAll: () => void }) {
+function EmptyState({ searched, onReset }: { searched: boolean; onReset: () => void }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-(--font-display) text-xl font-bold text-main">{title}</h2>
-      <button type="button" onClick={onShowAll} className="shrink-0 rounded px-2 py-1 text-sm font-medium text-subtle transition-colors hover:bg-surface-2 hover:text-main">
-        Show all
-      </button>
+    <div className="flex flex-col items-center rounded-3xl bg-glass px-6 py-16 text-center ring-1 ring-hairline">
+      <p className="font-(--font-display) text-2xl font-bold text-main">{searched ? 'No matches yet' : 'Nothing in this budget yet'}</p>
+      <p className="mt-2 max-w-sm text-[15px] text-subtle">
+        {searched ? 'Try a different name, platform or budget. New creators join Yepper every week.' : 'Try another range. New listings are added all the time.'}
+      </p>
+      <button type="button" onClick={onReset} className="mt-6 h-10 rounded-full bg-main px-5 text-sm font-bold text-background">Show everything</button>
     </div>
   );
 }
 
-
-
-
-// 'use client';
-
-// import { useState } from 'react';
-// import Link from 'next/link';
-// import { FireIcon } from "@/app/_components/shared/flaticon-icons";
-// import { MegaphoneIcon, PlusCircleIcon } from "@/app/_components/shared/flaticon-icons";
-// import HotDealsSection from '@/app/_components/home/HotDealsSection';
-// import DashboardFeed from './DashboardFeed';
-// import PageHeader from './PageHeader';
-// import { MOCK_WEBSITES, MOCK_CREATORS } from '@/app/_lib/mock-home-data';
-// import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
-
-// type Tab = 'all' | 'deals' | 'websites';
-
-// const TABS: { id: Tab; label: string }[] = [
-//   { id: 'all',      label: 'All' },
-//   { id: 'deals',    label: 'Hot Deals' },
-//   { id: 'websites', label: 'Websites' },
-// ];
-
-// function TabPill({ active, onClick, children }: { active: boolean; onClick?: () => void; children: React.ReactNode }) {
-//   return (
-//     <button
-//       onClick={onClick}
-//       disabled={!onClick}
-//       className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-//         active
-//           ? 'bg-surface-3 text-on-inverse'
-//           : onClick
-//           ? 'text-on-inverse opacity-70 hover:opacity-100 hover:bg-surface-2'
-//           : 'text-muted cursor-default'
-//       }`}
-//     >
-//       {children}
-//     </button>
-//   );
-// }
-
-// export default function HomeExplore({
-//   websites,
-//   creators,
-//   hotDeals,
-//   dealId,
-// }: {
-//   websites: PublicWebsite[];
-//   creators: PublicCreator[];
-//   hotDeals: HotDeal[];
-//   dealId?: string;
-// }) {
-//   const [tab, setTab] = useState<Tab>('all');
-//   const displayWebsites = websites.length > 0 ? websites : MOCK_WEBSITES;
-//   const displayCreators = creators.length > 0 ? creators : MOCK_CREATORS;
-
-//   return (
-//     <div className="h-full flex flex-col overflow-hidden">
-//       <PageHeader title="Explore Hot Deals, Websites & Broadcast Media" />
-
-//       <div className="shrink-0 flex items-center justify-center gap-2 pb-4 pt-2">
-//         {TABS.map((t) => (
-//           <TabPill key={t.id} active={tab === t.id} onClick={() => setTab(t.id)}>
-//             {t.label}
-//           </TabPill>
-//         ))}
-//       </div>
-
-//       <div className="shrink-0 flex items-center justify-between gap-2 pb-4 px-2">
-//         <Link
-//           href="/?panel=advertise"
-//           className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-background hover:opacity-90 transition-colors"
-//         >
-//           <MegaphoneIcon className="w-4 h-4" />
-//           Advertise
-//         </Link>
-
-//         <Link
-//           href="/?panel=add-website"
-//           className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-background hover:opacity-90 transition-colors"
-//         >
-//           <PlusCircleIcon className="w-4 h-4" />
-//           Add Your Website
-//         </Link>
-//       </div>
-
-//       {/* px-2: the hot-deal card's pulsing glow (box-shadow, see .hotdeal-glow
-//           in globals.css) needs a few pixels of clearance before it hits
-//           <main>'s own overflow-hidden edge (DashboardHome.tsx), otherwise the
-//           glow gets visibly clipped on whichever side sits flush against it. */}
-//       <div key={tab} className="flex-1 overflow-y-auto px-2">
-//         {tab === 'all' ? (
-//           <>
-//             <HotDealsSection
-//               deals={hotDeals}
-//               initialDealId={dealId}
-//               websites={displayWebsites}
-//               creators={displayCreators}
-//             />
-//             <div className="rounded-3xl border border-border bg-surface-2 p-4 sm:p-6">
-//               <p className="text-xs font-bold uppercase tracking-wide text-muted mb-4">Platforms</p>
-//               <DashboardFeed websites={displayWebsites} />
-//             </div>
-//           </>
-//         ) : tab === 'deals' ? (
-//           hotDeals.length > 0 ? (
-//             <HotDealsSection
-//               deals={hotDeals}
-//               initialDealId={dealId}
-//               websites={displayWebsites}
-//               creators={displayCreators}
-//             />
-//           ) : (
-//             <div className="flex flex-col items-center justify-center text-center px-6 py-16">
-//               <FireIcon className="w-10 h-10 text-(--color-coral) mb-3" />
-//               <h1 className="text-xl font-bold text-(--color-white)">No Hot Deals right now</h1>
-//               <p className="text-sm text-(--color-muted) mt-1.5 max-w-sm">
-//                 Admin-curated bundles of YouTube slots and website ad spaces show up here, with a fixed package price, as soon as one goes live.
-//               </p>
-//             </div>
-//           )
-//         ) : (
-//           <div className="rounded-3xl border border-border bg-surface-2 p-4 sm:p-6">
-//             <p className="text-xs font-bold uppercase tracking-wide text-muted mb-4">Platforms</p>
-//             <DashboardFeed websites={displayWebsites} />
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
+function JoinBanner({ onJoin }: { onJoin: () => void }) {
+  return (
+    <section
+      className="relative overflow-hidden rounded-3xl px-6 py-9 sm:px-10"
+      style={{ backgroundImage: 'linear-gradient(120deg, #E8472B 0%, #A83676 55%, #2B7FD8 100%)' }}
+    >
+      <div aria-hidden="true" className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-[#fff]/15 blur-3xl" />
+      <div className="relative flex flex-col gap-6 text-[#fff] md:flex-row md:items-center md:justify-between">
+        <div className="max-w-xl">
+          <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#fff]/80">For creators & media</p>
+          <h2 className="mt-2 font-(--font-display) text-3xl font-extrabold leading-tight sm:text-4xl">Your audience is worth money.</h2>
+          <p className="mt-2 text-[15px] text-[#fff]/85">List your YouTube, TikTok or website. Get a page like yepper.cc/you, share it in your bio, and get booked by brands.</p>
+        </div>
+        <button type="button" onClick={onJoin} className="flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#fff] px-6 text-[15px] font-bold text-neutral-950 transition-transform hover:scale-[1.04] active:scale-[0.98] md:self-auto">
+          Start earning <ArrowRightIcon className="h-4 w-4" />
+        </button>
+      </div>
+    </section>
+  );
+}

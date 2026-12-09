@@ -1383,7 +1383,7 @@ function TabNavigation({
   onSelect: (tab: ActiveTab) => void;
 }) {
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-border" aria-label="Creator dashboard tabs">
+    <nav className="yp-scroll-row flex gap-1.5 overflow-x-auto rounded-full bg-glass p-1.5 ring-1 ring-hairline" aria-label="Creator dashboard tabs">
       {TABS.map((tab) => {
         const available = tab.label === 'Overview'
           || tab.label === 'Visitors'
@@ -1402,12 +1402,12 @@ function TabNavigation({
             aria-current={active ? 'page' : undefined}
             title={!available ? `${tab.label} will be added in ${tab.phase}` : undefined}
             onClick={() => available && onSelect(tab.label as ActiveTab)}
-            className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium transition-colors ${
+            className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors ${
               active
-                ? 'border-coral text-main'
+                ? 'bg-main text-background shadow-md'
                 : available
-                  ? 'border-transparent text-subtle hover:text-main'
-                  : 'cursor-not-allowed border-transparent text-subtle/60'
+                  ? 'text-subtle hover:bg-glass hover:text-main'
+                  : 'cursor-not-allowed text-subtle/60'
             }`}
           >
             {tab.label}

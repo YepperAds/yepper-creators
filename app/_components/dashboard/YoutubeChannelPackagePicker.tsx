@@ -22,7 +22,7 @@ interface PackagePricing {
 
 function SqueezebackPreview() {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg bg-inverse">
+    <div className="relative aspect-video overflow-hidden rounded-2xl bg-inverse ring-1 ring-hairline">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/youtube-ad-preview/creator.png"
@@ -48,8 +48,7 @@ export default function YoutubeChannelPackagePicker({
   channel: PublicCreator | null;
   onClose: () => void;
 }) {
-  const [step, setStep] = useState<'channel' | 'package'>('channel');
-  const [packageCode, setPackageCode] = useState<(typeof CHANNEL_PACKAGES)[number]['code'] | null>(null);
+  const [packageCode, setPackageCode] = useState<(typeof CHANNEL_PACKAGES)[number]['code'] | null>('month_1');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -69,6 +68,13 @@ export default function YoutubeChannelPackagePicker({
       });
     return () => { active = false; };
   }, [channel?.id]);
+
+  useEffect(() => {
+    if (!channel) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [channel, onClose]);
 
   if (!channel) return null;
 
@@ -90,110 +96,105 @@ export default function YoutubeChannelPackagePicker({
     }
   };
 
+  const oneMonthPrice = pricing?.plans.find((item) => item.commitmentMonths === 1)?.monthlyPrice;
+  const selectedOption = CHANNEL_PACKAGES.find((option) => option.code === packageCode) ?? null;
+  const selectedPlan = selectedOption ? pricing?.plans.find((item) => item.commitmentMonths === selectedOption.months) ?? null : null;
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch"
-      style={{ backgroundColor: 'transparent' }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section className="h-[92dvh] w-full overflow-y-auto rounded-t-lg bg-surface-1 p-5 text-on-inverse sm:h-full sm:max-w-[560px] sm:rounded-none sm:p-7" role="dialog" aria-modal="true" aria-label={`${channel.channelName} advertising packages`}>
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold text-subtle">YouTube channel</p>
-            <h4 className="mt-1 text-xl font-bold">{channel.channelName}</h4>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close channel packages" className="rounded-full px-3 py-1 text-xl text-on-inverse hover:bg-white/10 hover:text-on-inverse">×</button>
-        </div>
-        {step === 'channel' ? (
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            {channel.avatar && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={channel.avatar} alt={`${channel.channelName} channel`} className="h-20 w-20 rounded-full border border-border object-cover" />
-            )}
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Book ${channel.channelName}`}>
+      <button type="button" aria-label="Close booking" onClick={onClose} className="yp-fade-in absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm" />
+      <section className="yp-drawer-in relative mt-auto flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-panel-solid text-main shadow-[0_0_80px_rgba(0,0,0,0.6)] ring-1 ring-hairline sm:mt-0 sm:h-full sm:max-w-[520px] sm:rounded-none sm:rounded-l-3xl">
+        <header className="shrink-0 px-5 pb-5 pt-5 sm:px-7 sm:pt-6" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, #E8472B 40%, transparent), transparent 85%)' }}>
+          <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-glass-strong sm:hidden" />
+          <div className="flex items-start gap-3">
+            <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-glass-strong ring-2 ring-[#fff]/20">
+              {channel.avatar && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={channel.avatar} alt="" className="h-full w-full object-cover" />
+              )}
+            </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-on-inverse">{channel.channelName}</p>
-              <p className="mt-1 text-xs text-on-inverse">{channel.subscribers.toLocaleString('en-US')} subscribers</p>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">Book a YouTube placement</p>
+              <h2 className="mt-1 truncate font-(--font-display) text-2xl font-bold">{channel.channelName}</h2>
+              <p className="mt-0.5 text-sm text-subtle">{channel.subscribers.toLocaleString('en-US')} subscribers{pricing?.tier ? ` · ${pricing.tier} tier` : ''}</p>
             </div>
-            <button type="button" onClick={() => setStep('package')} className="rounded-lg bg-coral px-5 py-2.5 text-sm font-bold text-on-inverse">
-              Continue to prices
+            <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/25 text-xl text-[#fff] transition-colors hover:bg-black/40">×</button>
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-8 pt-2 sm:px-7">
+          <SqueezebackPreview />
+          <div>
+            <h3 className="font-(--font-display) text-xl font-bold">What you get</h3>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-subtle">
+              {pricing?.deliverable_description || 'Your banner as a squeezeback (along the left and bottom edges) in this channel\'s videos, for the whole period you choose.'}
+            </p>
+          </div>
+
+          <section>
+            <div className="mb-3 flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-main text-sm font-bold text-background">1</span>
+              <div className="pt-0.5">
+                <h3 className="text-base font-bold">Choose how long</h3>
+                <p className="mt-0.5 text-sm text-subtle">Longer commitments are discounted and paid upfront.</p>
+              </div>
+            </div>
+            <div className="space-y-2" role="radiogroup" aria-label="Package length">
+              {CHANNEL_PACKAGES.map((option) => {
+                const plan = pricing?.plans.find((item) => item.commitmentMonths === option.months);
+                const active = packageCode === option.code;
+                const saving = plan && oneMonthPrice ? Math.max(0, Math.round((1 - plan.monthlyPrice / oneMonthPrice) * 100)) : 0;
+                return (
+                  <button
+                    key={option.code}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => { setPackageCode(option.code); setError(''); }}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors ${active ? 'bg-coral/10 ring-2 ring-coral' : 'bg-glass ring-1 ring-hairline hover:bg-glass-strong'}`}
+                  >
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-coral bg-coral' : 'border-subtle'}`}>
+                      {active && <span className="h-2 w-2 rounded-full bg-[#fff]" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 text-[15px] font-bold">
+                        {option.name}
+                        {saving > 0 && <span className="rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-[#fff]">Save {saving}%</span>}
+                      </span>
+                      <span className="mt-0.5 block text-sm tabular-nums text-subtle">{plan ? `${formatRwf(plan.monthlyPrice)} / month` : pricingError ? 'Price unavailable' : 'Loading price…'}</span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="block text-[15px] font-bold tabular-nums">{plan ? formatRwf(plan.totalPrice) : '—'}</span>
+                      <span className="block text-xs text-subtle">total</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {error && <p role="alert" className="rounded-2xl bg-error/10 px-4 py-3 text-sm font-medium text-error ring-1 ring-error/30">{error}</p>}
+          {pricingError && <p role="alert" className="rounded-2xl bg-error/10 px-4 py-3 text-sm font-medium text-error ring-1 ring-error/30">{pricingError}</p>}
+          {submitted && <p role="status" className="rounded-2xl bg-success/10 px-4 py-3 text-sm font-medium text-success ring-1 ring-success/30">Request sent. The Yepper team will follow up.</p>}
+        </div>
+
+        <footer className="shrink-0 border-t border-hairline bg-panel-solid px-5 py-4 sm:px-7" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-subtle">Total</p>
+              <p className="font-(--font-display) text-2xl font-bold tabular-nums">{selectedPlan ? formatRwf(selectedPlan.totalPrice) : '—'}</p>
+              <p className="truncate text-xs text-subtle">{selectedOption ? `Squeezeback · ${selectedOption.name}` : 'Choose a package'}</p>
+            </div>
+            <button
+              type="button"
+              onClick={submitRequest}
+              disabled={!packageCode || submitting || submitted}
+              className="h-12 shrink-0 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.35)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:scale-100"
+            >
+              {submitting ? (channel.acceptsPayments ? 'Starting checkout…' : 'Sending…') : submitted ? 'Request sent' : channel.acceptsPayments ? 'Book & pay' : 'Send request'}
             </button>
           </div>
-        ) : (
-          <>
-            <h5 className="mb-3 text-sm font-bold">Select one package</h5>
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                {CHANNEL_PACKAGES.map((option) => {
-                  const plan = pricing?.plans.find((item) => item.commitmentMonths === option.months);
-                  const oneMonthPrice = pricing?.plans.find((item) => item.commitmentMonths === 1)?.monthlyPrice;
-                  return (
-                    <label
-                      key={option.code}
-                      className={`block cursor-pointer rounded-lg border p-3 transition-colors ${
-                        packageCode === option.code ? 'border-coral bg-coral/10' : 'border-border hover:border-border'
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-start gap-2">
-                        <input
-                          type="radio"
-                          name={`youtube-package-${channel.id}`}
-                          value={option.code}
-                          checked={packageCode === option.code}
-                          onChange={() => {
-                            setPackageCode(option.code);
-                            setError('');
-                          }}
-                          className="mt-0.5 shrink-0 accent-[#e8472b]"
-                        />
-                        <span className="min-w-0 text-sm font-bold text-on-inverse">Squeezeback · {option.name}</span>
-                      </span>
-                      <span className="mt-2 block pl-6 text-sm font-semibold text-on-inverse tabular-nums">
-                        {oneMonthPrice !== undefined ? `${formatRwf(oneMonthPrice)} / month` : 'Loading price…'}
-                      </span>
-                      <span className="mt-1 block pl-6 text-sm text-subtle">
-                        {plan
-                          ? option.months === 1
-                            ? '1 month · no discount'
-                            : `${option.months} months: ${formatRwf(plan.monthlyPrice)} / month, you save ${Math.round((1 - plan.monthlyPrice / (oneMonthPrice || plan.monthlyPrice)) * 100)}%`
-                          : 'Price unavailable'}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-subtle">
-                Commitment discounts apply only when you commit and pay upfront.
-              </p>
-              <div className="rounded-lg bg-surface-2 p-3 text-sm">
-                <p className="font-semibold">What you get</p>
-                <p className="mt-1 text-subtle">{pricing?.deliverable_description || 'Deliverable to be defined by Yepper'}</p>
-              </div>
-              <div className="w-full max-w-sm">
-                <SqueezebackPreview />
-              </div>
-            </div>
-            {error && <p role="alert" className="mt-3 text-xs text-coral-text">{error}</p>}
-            {pricingError && <p role="alert" className="mt-3 text-xs text-coral-text">{pricingError}</p>}
-            {submitted && <p role="status" className="mt-3 text-xs text-emerald-400">Request Sent. The Yepper team will follow up.</p>}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onClick={() => setStep('channel')} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-on-inverse hover:bg-white/5">
-                Back
-              </button>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={submitRequest}
-                  disabled={!packageCode || submitting || submitted}
-                  className="rounded-lg bg-coral px-4 py-2 text-sm font-bold text-on-inverse transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting ? (channel.acceptsPayments ? 'Starting checkout…' : 'Sending…') : submitted ? 'Request Sent' : channel.acceptsPayments ? 'Pay for package' : 'Send booking request'}
-                </button>
-              </div>
-            </div>
-          </>
-        )}
+        </footer>
       </section>
     </div>
   );

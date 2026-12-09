@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "@flaticon/flaticon-uicons/css/regular/rounded.css";
-@import "@flaticon/flaticon-uicons/css/brands/all.css";
 @import "./styles/tokens.css";
 
 /* Marketing site palette: fixed, literal values on purpose. The public
@@ -98,6 +96,38 @@
   transform: translateY(0);
 }
 
+/* Yepper aurora: the app frame's signature backdrop. Two soft brand glows
+   (coral top-left, blue bottom-right) behind the glass panels, instead of a
+   flat black void. */
+@utility yp-aurora {
+  background-color: var(--yp-frame);
+  background-image:
+    radial-gradient(60rem 40rem at -10% -15%, var(--yp-aurora-a), transparent 60%),
+    radial-gradient(50rem 36rem at 110% 115%, var(--yp-aurora-b), transparent 60%);
+}
+@utility yp-glass-panel {
+  background-color: var(--yp-panel);
+  border: 1px solid var(--yp-hairline);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+/* Display headline with the coral-to-blue brand sweep. */
+@utility yp-gradient-text {
+  background-image: linear-gradient(100deg, #FF6A4D 0%, #E8472B 35%, #A83676 65%, #3B8BEB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Booking drawer entrance: slides in from the right on desktop, up from the
+   bottom on phones, over a fading backdrop. */
+@keyframes yp-drawer-in-x { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes yp-drawer-in-y { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes yp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.yp-drawer-in { animation: yp-drawer-in-y 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (min-width: 640px) { .yp-drawer-in { animation-name: yp-drawer-in-x; } }
+.yp-fade-in { animation: yp-fade-in 0.2s ease-out; }
+
 /* ── Base styles ─────────────────────────────────────────────── */
 
 *, *::before, *::after {
@@ -110,13 +140,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-html[data-theme="light"] body {
-  background:
-    radial-gradient(circle at 85% 0%, rgba(232, 71, 43, 0.08), transparent 40%),
-    radial-gradient(circle at 10% 0%, rgba(43, 127, 216, 0.06), transparent 40%),
-    #FAF8F6;
 }
 
 /* Autofill override: once Chrome recognizes a field (URL, address, etc.)
@@ -197,9 +220,13 @@ select:disabled {
 }
 
 /* ── Focus ring (accessible, on-brand) ──────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--yp-accent);
-  outline-offset: 2px;
+/* In the base layer so a component can opt out with outline-none when it
+   draws its own focus treatment (e.g. the search pill's ring). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--yp-accent);
+    outline-offset: 2px;
+  }
 }
 
 /* Brand gradient mesh: ambient backdrop for the whole homepage,
@@ -226,15 +253,7 @@ select:disabled {
   background-color: var(--color-surface-1);
 }
 
-html[data-theme="light"] .yp-mesh {
-  background:
-    radial-gradient(circle at 85% 0%, rgba(232, 71, 43, 0.08), transparent 40%),
-    radial-gradient(circle at 10% 0%, rgba(43, 127, 216, 0.06), transparent 40%),
-    #FAF8F6;
-  background-attachment: fixed;
-}
-
-html[data-theme="dark"] .yp-mesh {
+.yp-mesh {
   background: #0B0B0C;
   background-attachment: fixed;
 }

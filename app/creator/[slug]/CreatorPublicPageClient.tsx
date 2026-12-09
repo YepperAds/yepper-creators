@@ -10,9 +10,10 @@ import type { PublicCreator } from '@/app/_lib/public-home';
 import type { PublicCreatorPageData, PublicCreatorPlatform } from '@/app/_lib/creator-public-page';
 import { getToken } from '@/app/(adsense)/utils/token';
 import { getCreatorVisitorId } from '@/app/_lib/creator-visitor';
+import { brandColor } from '@/app/_lib/brand-color';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
-const PAGE_INPUT_CLASS = 'mt-1.5 min-h-11 w-full rounded-xl bg-(--color-surface-3) px-3 py-2.5 text-sm font-normal text-(--color-white) placeholder:text-(--color-muted)';
+const PAGE_INPUT_CLASS = 'mt-1.5 min-h-11 w-full rounded-md bg-surface-3 px-3 py-2.5 text-[15px] font-normal text-main outline-none ring-main/70 transition-shadow placeholder:text-subtle focus:ring-2';
 
 const SERVICE_OPTIONS = [
   ['brand_visit', 'Brand / business visit'],
@@ -147,14 +148,6 @@ function getProofStats(platform: PublicCreatorPlatform | null, creator: PublicCr
     stats.push({ label: 'Rwandan audience', value: `${rwandanShare}%`, source: 'Self-reported' });
   }
   return stats.slice(0, 4);
-}
-
-function platformTint(platform: PublicCreatorPlatform | null) {
-  const level = platform?.performance.level.toLowerCase();
-  if (level === 'exceptional') return '--yp-raised';
-  if (level === 'strong' || level === 'very strong') return '--yp-pending';
-  if (level === 'standard') return '--yp-blue';
-  return '--yp-success';
 }
 
 export default function CreatorPublicPageClient({ creator }: { creator: PublicCreatorPageData }) {
@@ -301,7 +294,12 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   }, [authenticated, recordBookingIntent, selectedPlatform]);
 
   useEffect(() => {
-    if (selectedPackages.length === 0) {
+    // The exact quote endpoint requires a signed-in user (it applies the
+    // live pricing config). Visitors who aren't logged in see an estimate
+    // built from the listed package prices instead; the exact total is
+    // calculated once they log in to continue booking.
+    const token = getToken();
+    if (selectedPackages.length === 0 || !authenticated || !token) {
       setPackageQuote(null);
       setQuoteError('');
       setQuoteLoading(false);
@@ -313,7 +311,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     setQuoteError('');
     fetch(`${BACKEND_URL}/api/social/campaigns/quote`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       signal: controller.signal,
       body: JSON.stringify({
         items: selectedPackages.map((selection) => ({
@@ -343,7 +342,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
         if (!controller.signal.aborted) setQuoteLoading(false);
       });
     return () => controller.abort();
-  }, [creator.id, selectedPackages]);
+  }, [authenticated, creator.id, selectedPackages]);
 
   const togglePackageSelection = (platform: PublicCreatorPlatform, item: PublicCreatorPlatform['packages'][number]) => {
     const isSelected = selectedPackages.some((selection) => selection.platform === platform.platform && selection.code === item.code);
@@ -508,7 +507,6 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   );
   const activeProfilePlatform = quotePlatform || activePlatform || creator.platforms[0] || null;
   const coverImage = creator.coverImage || activePlatform?.videos.find((video) => video.thumbnail)?.thumbnail || creator.avatar;
-  const tint = platformTint(activePlatform);
   const addOns = Object.entries(creator.addOns ?? {}).filter(([, value]) => value.enabled);
   const audienceDetails = creator.audienceDetails;
   const selectedPlatformCount = new Set(selectedPackages.map((selection) => selection.platform)).size;
@@ -521,42 +519,54 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   shareUrl.searchParams.set('source_creator_id', String(creator.id));
   shareUrl.searchParams.set('ref', String(creator.id));
 
+  const [showAllWork, setShowAllWork] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 280);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const brand = brandColor(creator.name);
+  const estimatedTotal = selectedPackages.reduce((sum, selection) => sum + selection.price, 0);
+  const totalAudience = creator.platforms.reduce((sum, platform) => sum + (isValidStat(platform.audienceCount) ? platform.audienceCount : 0), 0);
+  const visibleWork = showAllWork ? recentVideos : recentVideos.slice(0, 6);
+  const visiblePackages = activePlatform?.packages.filter((item) => creator.packageSettings?.[item.code]?.visible !== false) ?? [];
+  const aboutImage = creator.coverImage || creator.avatar;
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   return (
-    <main className="min-h-screen bg-(--color-bg) text-(--color-white)">
-      <header className="border-b border-(--color-border) bg-(--color-surface-1)">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="text-lg font-black tracking-tight">yepper<span className="text-(--color-coral-text)">.</span></Link>
-          <button type="button" onClick={() => setShareOpen(true)} aria-label="Share creator page" className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-(--color-surface-2) text-(--color-white) transition-transform active:scale-[0.98]">
-            <ShareIcon />
-          </button>
-        </div>
-      </header>
-
-      {isPageOwner && (
-        <div className="bg-(--color-surface-3)">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-6">
-            <p className="font-medium">This is how businesses see your page</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link href="/profile" className="min-h-11 rounded-lg bg-(--color-surface-2) px-3 py-2 text-sm font-semibold">Edit page</Link>
-              <button type="button" onClick={() => void shareProfile()} className="min-h-11 rounded-lg bg-(--color-surface-2) px-3 py-2 text-sm font-semibold">Copy link</button>
-              <Link href="/profile#your-page-stats" className="min-h-11 rounded-lg bg-(--color-surface-2) px-3 py-2 text-sm font-semibold">Your page stats</Link>
+    <main className="yp-aurora min-h-screen text-main">
+      <div className="mx-auto max-w-[1440px] md:p-2">
+        <div className="relative overflow-hidden bg-panel-solid md:rounded-(--yp-radius-panel) md:ring-1 md:ring-hairline">
+          {/* Sticky top bar: transparent over the hero, takes the creator's color once you scroll */}
+          <header
+            className="sticky top-0 z-40 flex h-16 items-center gap-3 px-4 transition-[background-color] duration-300 sm:px-8"
+            style={{ backgroundColor: scrolled ? `color-mix(in srgb, ${brand.color} 55%, #121214)` : 'transparent' }}
+          >
+            <Link href="/" aria-label="Yepper home" className="flex h-10 shrink-0 items-center rounded-full bg-black/35 px-3 backdrop-blur transition-colors hover:bg-black/55">
+              <Image src="/logos/yepper-logo.png" alt="Yepper" width={84} height={24} priority className="h-6 w-auto object-contain" />
+            </Link>
+            <div className={`flex min-w-0 items-center gap-3 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={!scrolled}>
+              <button type="button" tabIndex={scrolled ? 0 : -1} onClick={() => scrollTo('packages')} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-coral px-4 text-sm font-bold text-on-inverse shadow-lg transition-transform hover:scale-105">
+                <BookIcon className="h-4 w-4" /> Book
+              </button>
+              <span className="truncate font-(--font-display) text-lg font-bold text-white sm:text-xl">{creator.name}</span>
             </div>
-          </div>
-        </div>
-      )}
-      {creator.creatorPreferences?.pauseBookings && (
-        <div className="border-b border-(--color-border) bg-(--color-surface-2)">
-          <p className="mx-auto max-w-6xl px-4 py-3 text-sm text-(--color-muted) sm:px-6">
-            This creator is not accepting new bookings right now. You can still explore their page.
-          </p>
-        </div>
-      )}
+            <span className="flex-1" />
+            <button type="button" onClick={() => setShareOpen(true)} aria-label="Share creator page" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition-colors hover:bg-black/55">
+              <ShareIcon />
+            </button>
+            {!authenticated && (
+              <Link href="/login" className="hidden h-10 shrink-0 items-center rounded-full px-4 text-sm font-bold text-white/85 transition-colors hover:text-white sm:flex">Log in</Link>
+            )}
+            {!isPageOwner && (
+              <Link href="/login" className="hidden h-10 shrink-0 items-center rounded-full bg-white px-5 text-sm font-bold text-neutral-950 transition-transform hover:scale-[1.04] sm:flex">Get your own page</Link>
+            )}
+          </header>
 
-      <div className={`mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6 ${selectedPackages.length > 0 ? 'pb-36 lg:pb-10' : 'pb-10'}`}>
-        {shareMessage && <p role="status" className="mb-3 break-all text-sm text-(--color-muted)">{shareMessage}</p>}
-
-        <section className="overflow-hidden rounded-2xl bg-(--color-surface-2) shadow-sm">
-          <div className="relative h-32 overflow-hidden sm:h-48">
+          {/* Hero: a link-in-bio style profile card, centered on phones */}
+          <section className="relative -mt-16 overflow-hidden px-4 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-28" style={{ backgroundColor: brand.color }}>
             {coverImage ? (
               <Image
                 src={coverImage}
@@ -564,346 +574,460 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                 fill
                 priority
                 unoptimized
-                sizes="(max-width: 640px) 100vw, 1152px"
-                className={creator.coverImage ? 'object-cover' : 'scale-110 object-cover blur-sm'}
+                sizes="(max-width: 1440px) 100vw, 1440px"
+                className={creator.coverImage ? 'object-cover' : 'scale-125 object-cover opacity-70 blur-2xl'}
               />
             ) : (
-              <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(135deg, var(--yp-raised), var(--yp-hover))' }} />
+              <div className="absolute inset-0" style={{ backgroundImage: `radial-gradient(circle at 80% 10%, color-mix(in srgb, ${brand.color} 60%, #fff), ${brand.color} 45%, color-mix(in srgb, ${brand.color} 45%, #000))` }} />
             )}
-            <div className="absolute inset-0" style={{ backgroundColor: `color-mix(in srgb, var(${tint}) 18%, transparent)` }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-(--color-inverse)/35 to-transparent" />
-          </div>
+            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-black/75" />
+            <div aria-hidden="true" className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:18px_18px]" />
 
-          <div className="px-4 pb-5 sm:px-7 sm:pb-7">
-            <div className="-mt-10 flex items-end gap-3 sm:-mt-12 sm:gap-5">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-(--color-white) bg-(--color-surface-3) sm:h-24 sm:w-24">
-                {creator.avatar ? (
-                  <Image src={creator.avatar} alt={`${creator.name} profile`} fill priority unoptimized sizes="96px" className="object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-(--font-display) text-3xl font-bold">{creator.name.charAt(0).toUpperCase()}</div>
+            <div className="relative grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="flex flex-col items-center text-center text-white sm:flex-row sm:items-end sm:gap-7 sm:text-left">
+                <div className="rounded-full p-1 shadow-[0_16px_48px_rgba(0,0,0,0.5)]" style={{ backgroundImage: 'linear-gradient(135deg, #FF6A4D, #A83676, #3B8BEB)' }}>
+                  <div className="relative h-32 w-32 overflow-hidden rounded-full bg-surface-3 ring-4 ring-black/40 sm:h-40 sm:w-40 lg:h-44 lg:w-44">
+                    {creator.avatar ? (
+                      <Image src={creator.avatar} alt={`${creator.name} profile`} fill priority unoptimized sizes="176px" className="object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center font-(--font-display) text-6xl font-bold" style={{ backgroundColor: brand.color, color: brand.ink }}>{creator.name.charAt(0).toUpperCase()}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-5 min-w-0 sm:mt-0 sm:pb-2">
+                  {creator.platforms.length > 0 && (
+                    <p className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 text-sm font-semibold backdrop-blur"><VerifiedMark /> Verified on Yepper</p>
+                  )}
+                  <h1 className="mt-3 break-words font-(--font-display) text-4xl font-extrabold leading-[1.02] tracking-tight drop-shadow-sm sm:text-5xl lg:text-6xl">{creator.name}</h1>
+                  <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[15px] font-medium text-white/90 sm:justify-start">
+                    {creator.username && <span>@{creator.username}</span>}
+                    {creator.username && <span aria-hidden="true">·</span>}
+                    <span>{creator.city || 'Kigali'}</span>
+                  </p>
+                  {creator.categories?.length > 0 && (
+                    <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+                      {creator.categories.slice(0, 4).map((category) => <span key={category} className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white backdrop-blur">{category}</span>)}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Media-kit snapshot */}
+              <div className="rounded-3xl bg-black/35 p-5 text-white ring-1 ring-white/15 backdrop-blur-xl">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/70">Media kit</p>
+                <div className="mt-3 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="font-(--font-display) text-3xl font-bold tabular-nums">{totalAudience > 0 ? formatCount(totalAudience) : '—'}</p>
+                    <p className="text-sm text-white/75">total audience</p>
+                  </div>
+                  <div>
+                    <p className="font-(--font-display) text-3xl font-bold tabular-nums">{creator.platforms.length}</p>
+                    <p className="text-sm text-white/75">platform{creator.platforms.length === 1 ? '' : 's'}</p>
+                  </div>
+                </div>
+                {creator.platforms.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {creator.platforms.map((platform) => (
+                      <span key={platform.platform} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/15 px-3 text-sm font-semibold capitalize">
+                        <PlatformIcon platform={platform.platform} />
+                        {isValidStat(platform.audienceCount) ? formatCount(platform.audienceCount) : platformLabel(platform.platform)}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
-              <div className="min-w-0 flex-1 pb-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <h1 className="truncate font-(--font-display) text-[26px] font-bold leading-tight sm:text-[28px]">{creator.name}</h1>
-                  {creator.platforms.length > 0 && <VerifiedMark />}
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-(--color-muted)">
-                  {creator.username && <span>@{creator.username}</span>}
-                  {(creator.username || creator.city || 'Kigali') && <span aria-hidden="true">·</span>}
-                  <span>{creator.city || 'Kigali'}</span>
-                </div>
-              </div>
             </div>
+          </section>
 
-            {creator.bio && <p className="mt-3 max-w-3xl line-clamp-2 text-sm leading-5 text-(--color-muted)">{creator.bio}</p>}
+          {/* Body: the creator's color fades into the panel behind the action bar */}
+          <div className="relative px-4 pb-10 sm:px-8">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72" style={{ backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${brand.color} 38%, transparent), transparent)` }} />
 
-            {creator.categories?.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {creator.categories.map((category) => <span key={category} className="rounded-full bg-(--color-surface-3) px-3 py-1 text-xs font-medium">{category}</span>)}
+            {(isPageOwner || creator.creatorPreferences?.pauseBookings || shareMessage) && (
+              <div className="relative space-y-2 pt-5">
+                {isPageOwner && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-glass px-4 py-3 text-sm text-main ring-1 ring-hairline backdrop-blur">
+                    <p className="font-semibold">This is how brands see your page</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href="/profile" className="flex min-h-10 items-center rounded-full bg-white/15 px-4 font-semibold hover:bg-glass-strong">Edit page</Link>
+                      <button type="button" onClick={() => void shareProfile()} className="min-h-10 rounded-full bg-glass-strong px-4 font-semibold hover:bg-glass">Copy link</button>
+                      <Link href="/profile#your-page-stats" className="flex min-h-10 items-center rounded-full bg-glass-strong px-4 font-semibold hover:bg-glass">Page stats</Link>
+                    </div>
+                  </div>
+                )}
+                {creator.creatorPreferences?.pauseBookings && (
+                  <p className="rounded-lg bg-surface-3 px-4 py-3 text-sm text-subtle">This creator is not accepting new bookings right now. You can still explore their page.</p>
+                )}
+                {shareMessage && <p role="status" className="break-all text-sm text-subtle">{shareMessage}</p>}
               </div>
             )}
 
-            {creator.platforms.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-3" aria-label="Connected platforms">
-                {creator.platforms.map((platform) => (
-                  <button
-                    key={platform.platform}
-                    type="button"
-                    aria-label={`Show ${platform.platform} audience and packages`}
-                    aria-pressed={activePlatform?.platform === platform.platform}
-                    onClick={() => {
-                      setActivePlatform(platform);
-                      setQuotePlatform(platform);
-                      document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className="group flex min-h-14 min-w-14 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-(--color-muted) transition-transform active:scale-[0.98] aria-pressed:text-(--color-white)"
-                  >
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full ring-2 ${activePlatform?.platform === platform.platform ? 'bg-(--color-surface-3) ring-(--color-coral)' : 'bg-(--color-surface-2) ring-(--color-border)'}`}>
+            {/* Action bar */}
+            <div className="relative flex flex-wrap items-center gap-3 py-7 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => scrollTo('packages')}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.4)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] sm:flex-none"
+              >
+                <BookIcon className="h-5 w-5" />
+                Book {creator.name.split(' ')[0]}
+              </button>
+              <button type="button" onClick={() => scrollTo('custom-quote-request')} className="h-12 flex-1 rounded-full bg-glass px-5 text-[15px] font-bold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong sm:flex-none">
+                Request a quote
+              </button>
+              <button type="button" onClick={() => setShareOpen(true)} aria-label="Share this page" title="Share" className="flex h-12 w-12 items-center justify-center rounded-full bg-glass text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong">
+                <ShareIcon />
+              </button>
+              {creator.platforms.length > 0 && (
+                <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto" role="group" aria-label="Choose a platform">
+                  {creator.platforms.map((platform) => (
+                    <button
+                      key={platform.platform}
+                      type="button"
+                      aria-pressed={activePlatform?.platform === platform.platform}
+                      onClick={() => { setActivePlatform(platform); setQuotePlatform(platform); }}
+                      className="flex h-10 items-center gap-2 rounded-full bg-glass px-4 text-sm font-semibold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong aria-pressed:bg-main aria-pressed:text-background aria-pressed:ring-main"
+                    >
                       <PlatformIcon platform={platform.platform} />
-                    </span>
-                    <span className="text-[10px] capitalize">{platform.platform}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={() => document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' })} className="min-h-12 flex-1 rounded-xl bg-(--color-coral) px-5 py-3 text-sm font-bold text-on-inverse transition-transform active:scale-[0.98] sm:flex-none">Book a package</button>
-              <button type="button" onClick={() => document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' })} className="min-h-12 rounded-xl bg-(--color-surface-3) px-5 py-3 text-sm font-semibold transition-transform active:scale-[0.98]">Request a quote</button>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-6" aria-labelledby="proof-heading">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="proof-heading" className="font-(--font-display) text-lg font-bold">Audience proof</h2>
-            {activePlatform && <span className="text-xs capitalize text-(--color-muted)">{activePlatform.platform}</span>}
-          </div>
-          {proofStats.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {proofStats.map((stat) => <ProofStat key={stat.label} {...stat} />)}
-            </div>
-          ) : (
-            <p className="inline-flex rounded-full bg-(--color-surface-2) px-3 py-1.5 text-xs font-semibold text-(--color-muted)">New on Yepper</p>
-          )}
-          {audienceDetails && [
-            audienceDetails.ageRange,
-            audienceDetails.genderSplit,
-            audienceDetails.topCountries?.length > 0 ? audienceDetails.topCountries.join(', ') : '',
-            isValidStat(audienceDetails.monthlyReach) ? `${formatCount(audienceDetails.monthlyReach)} monthly reach` : '',
-          ].some(Boolean) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {audienceDetails.ageRange && <AudienceChip label={`Age ${audienceDetails.ageRange}`} />}
-              {audienceDetails.genderSplit && <AudienceChip label={audienceDetails.genderSplit} />}
-              {audienceDetails.topCountries?.length > 0 && <AudienceChip label={`Top countries: ${audienceDetails.topCountries.join(', ')}`} />}
-              {isValidStat(audienceDetails.monthlyReach) && <AudienceChip label={`${formatCount(audienceDetails.monthlyReach)} monthly reach`} />}
-              <span className="self-center text-[10px] text-(--color-muted)">Self-reported</span>
-            </div>
-          )}
-        </section>
-
-        <section className="mt-8" aria-labelledby="recent-heading">
-          <SectionHeading id="recent-heading" title="Recent work" />
-          {recentVideos.length > 0 ? (
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-              {recentVideos.map((video, index) => (
-                <a key={`${video.url}-${index}`} href={video.url || undefined} target="_blank" rel="noopener noreferrer" aria-label={`Open ${video.title || 'creator post'} with ${formatCount(video.views)} views`} className="group relative aspect-square overflow-hidden rounded-2xl bg-(--color-surface-3) transition-transform active:scale-[0.98]">
-                  {video.thumbnail && (
-                    <Image src={video.thumbnail} alt={video.title || 'Creator post'} fill unoptimized sizes="(max-width: 640px) 33vw, 240px" className="object-cover transition-transform group-hover:scale-105" />
-                  )}
-                  {isValidStat(video.views) && <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-(--color-inverse)/80 to-transparent px-2 pb-2 pt-6 text-right text-xs font-semibold text-on-inverse">{formatCount(video.views)} views</span>}
-                </a>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-(--color-muted)">Recent posts will appear here when available.</p>
-          )}
-        </section>
-
-        <div className="mt-9 grid items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.8fr)]">
-          <section id="packages" className="scroll-mt-6" aria-labelledby="packages-heading">
-            <SectionHeading id="packages-heading" title="Packages" description="Choose a platform to see available ways to work together." />
-
-            {creator.platforms.length > 0 && (
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-                {creator.platforms.map((platform) => (
-                  <button key={platform.platform} type="button" onClick={() => { setActivePlatform(platform); setQuotePlatform(platform); }} aria-pressed={activePlatform?.platform === platform.platform} className="min-h-11 shrink-0 rounded-full bg-(--color-surface-2) px-4 text-sm font-semibold capitalize text-(--color-muted) aria-pressed:bg-(--color-surface-3) aria-pressed:text-(--color-white)">
-                    {platform.platform}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-5">
-              <h3 className="mb-3 text-sm font-bold text-(--color-muted)">Ready to book</h3>
-              {activePlatform?.packages.filter((item) => creator.packageSettings?.[item.code]?.visible !== false).length ? (
-                <div className="space-y-3">
-                  {activePlatform.packages.filter((item) => creator.packageSettings?.[item.code]?.visible !== false).map((item) => (
-                    <PackageCard
-                      key={item.code}
-                      name={item.name}
-                      description={item.description || PACKAGE_DESCRIPTIONS[item.code] || 'Creator campaign placement on this platform.'}
-                      leadTime={creator.packageSettings?.[item.code]?.leadTimeDays ?? 7}
-                      price={item.monthlyPrice}
-                      selected={selectedPackages.some((selection) => selection.platform === activePlatform.platform && selection.code === item.code)}
-                      onAction={() => togglePackageSelection(activePlatform, item)}
-                    />
+                      {platformLabel(platform.platform)}
+                      {isValidStat(platform.audienceCount) && <span className="font-normal opacity-70">{formatCount(platform.audienceCount)}</span>}
+                    </button>
                   ))}
                 </div>
-              ) : (
-                <p className="rounded-2xl bg-(--color-surface-2) p-4 text-sm text-(--color-muted)">Packages for this platform are not listed yet. Request a custom quote to discuss a campaign.</p>
               )}
             </div>
 
-            {creator.monthlyPlans?.length > 0 && (
-              <div className="mt-7">
-                <h3 className="mb-3 text-sm font-bold text-(--color-muted)">Monthly plans</h3>
-                <div className="space-y-3">
-                  {creator.monthlyPlans.map((plan) => {
-                    const months = planCommitments[plan.id] ?? 1;
-                    const discount = months === 6 ? 0.1 : months === 3 ? 0.05 : 0;
-                    const upfrontTotal = Math.round(plan.monthlyPrice * months * (1 - discount));
-                    return (
-                      <article key={plan.id} className="rounded-2xl bg-(--color-surface-2) p-4 shadow-sm">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h4 className="font-semibold">{plan.name}</h4>
-                          <ul className="mt-2 space-y-1 text-sm text-(--color-muted)">
-                            {plan.includedItems.map((item, index) => <li key={`${plan.id}-${index}`}>• {item}</li>)}
-                          </ul>
-                        </div>
-                        <p className="shrink-0 text-right font-(--font-display) text-lg font-bold">RWF {formatPrice(plan.monthlyPrice)}<span className="block font-sans text-xs font-normal text-(--color-muted)">per month</span></p>
+            <div className="relative grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+              <div className="min-w-0 space-y-14">
+                {/* Audience proof */}
+                <section aria-labelledby="proof-heading">
+                  <SectionHeading id="proof-heading" title="Audience" description={activePlatform ? `On ${platformLabel(activePlatform.platform)}` : undefined} />
+                  {proofStats.length > 0 ? (
+                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {proofStats.map((stat) => <ProofStat key={stat.label} {...stat} />)}
+                    </div>
+                  ) : (
+                    <p className="mt-4 inline-flex rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-subtle">New on Yepper</p>
+                  )}
+                  {audienceDetails && [
+                    audienceDetails.ageRange,
+                    audienceDetails.genderSplit,
+                    audienceDetails.topCountries?.length > 0 ? audienceDetails.topCountries.join(', ') : '',
+                    isValidStat(audienceDetails.monthlyReach) ? 'reach' : '',
+                  ].some(Boolean) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {audienceDetails.ageRange && <AudienceChip label={`Age ${audienceDetails.ageRange}`} />}
+                      {audienceDetails.genderSplit && <AudienceChip label={audienceDetails.genderSplit} />}
+                      {audienceDetails.topCountries?.length > 0 && <AudienceChip label={`Top countries: ${audienceDetails.topCountries.join(', ')}`} />}
+                      {isValidStat(audienceDetails.monthlyReach) && <AudienceChip label={`${formatCount(audienceDetails.monthlyReach)} monthly reach`} />}
+                      <span className="text-sm text-subtle">Self-reported</span>
+                    </div>
+                  )}
+                </section>
+
+                {/* Recent work gallery */}
+                <section aria-labelledby="recent-heading">
+                  <SectionHeading id="recent-heading" title="Recent work" description="Latest posts and how they performed" />
+                  {visibleWork.length > 0 ? (
+                    <>
+                      <div className={`mt-5 grid gap-3 sm:gap-4 ${activePlatform?.platform === 'youtube' ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'}`}>
+                        {visibleWork.map((video, index) => (
+                          <a
+                            key={`${video.url}-${index}`}
+                            href={video.url || undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open ${video.title || 'creator post'}${isValidStat(video.views) ? ` with ${formatCount(video.views)} views` : ''}`}
+                            className="group block"
+                          >
+                            <span className={`relative block overflow-hidden rounded-2xl bg-surface-3 ring-1 ring-hairline ${activePlatform?.platform === 'youtube' ? 'aspect-video' : 'aspect-[4/5]'}`}>
+                              {video.thumbnail && <Image src={video.thumbnail} alt="" fill unoptimized sizes="(max-width: 640px) 100vw, 360px" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+                              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                              <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-white/90 text-neutral-950 opacity-0 shadow-xl transition-all group-hover:scale-100 group-hover:opacity-100"><PlayGlyph /></span>
+                              {isValidStat(video.views) && (
+                                <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+                                  {formatCount(video.views)} views
+                                </span>
+                              )}
+                            </span>
+                            <span className="mt-2.5 block line-clamp-2 text-[15px] font-semibold leading-snug text-main">{video.title || 'Untitled post'}</span>
+                            <span className="mt-0.5 block text-sm text-subtle">
+                              {[video.publishedAt ? formatDate(video.publishedAt) : '', isValidStat(video.likes) ? `${formatCount(video.likes)} likes` : ''].filter(Boolean).join(' · ')}
+                            </span>
+                          </a>
+                        ))}
                       </div>
-                      <p className="mt-3 text-xs text-(--color-muted)">3 months: 5% off · 6 months: 10% off, paid upfront</p>
-                      <p className="mt-1 text-xs font-semibold text-(--color-white)">{months} month{months === 1 ? '' : 's'} · RWF {formatPrice(upfrontTotal)} upfront</p>
-                      <label className="mt-3 block text-xs font-semibold text-(--color-muted)">Commitment
-                        <select
-                          value={planCommitments[plan.id] ?? 1}
-                          onChange={(event) => {
-                            const months = Number(event.target.value);
-                            if (months === 1 || months === 3 || months === 6) {
-                              setPlanCommitments((current) => ({ ...current, [plan.id]: months }));
-                            }
-                          }}
-                          className={`${PAGE_INPUT_CLASS} mt-1`}
-                        >
-                          <option value={1}>1 month · no discount</option>
-                          <option value={3}>3 months · 5% off</option>
-                          <option value={6}>6 months · 10% off, paid upfront</option>
-                        </select>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setServiceType('custom_campaign');
-                          setBrief(`${plan.name} · ${months} month${months === 1 ? '' : 's'} · RWF ${formatPrice(upfrontTotal)} total${plan.includedItems.length ? ` · Includes: ${plan.includedItems.join(', ')}` : ''}`);
-                          document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                        className="mt-3 min-h-11 w-full rounded-xl bg-(--color-surface-3) px-4 text-sm font-semibold transition-transform active:scale-[0.98]"
-                      >Request this plan</button>
-                    </article>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+                      {recentVideos.length > 6 && (
+                        <button type="button" onClick={() => setShowAllWork((value) => !value)} className="mt-5 h-10 rounded-full bg-glass px-5 text-sm font-bold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong">
+                          {showAllWork ? 'Show less' : `See all ${recentVideos.length}`}
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <p className="mt-3 text-[15px] text-subtle">Recent posts will appear here when available.</p>
+                  )}
+                </section>
 
-            {addOns.length > 0 && (
-              <div className="mt-7">
-                <h3 className="mb-3 text-sm font-bold text-(--color-muted)">Add-ons</h3>
-                <div className="space-y-3">
-                  {addOns.map(([key, addon]) => (
-                    <AddOnCard
-                      key={key}
-                      addon={addon}
-                      onRequest={() => {
-                        setServiceType('custom_campaign');
-                        setBrief(`${addonTitle(addon)}${addon.description ? ` · ${addon.description}` : ''}`);
-                        document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
+                {/* Packages */}
+                <section id="packages" className="scroll-mt-20" aria-labelledby="packages-heading">
+                  <SectionHeading id="packages-heading" title="Work with me" description="Pick one or more packages. Yepper holds the payment until the post is live." />
+
+                  <div className="mt-5">
+                    {visiblePackages.length ? (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {visiblePackages.map((item) => (
+                          <PackageCard
+                            key={item.code}
+                            accent={brand.color}
+                            platform={activePlatform!.platform}
+                            name={item.name}
+                            description={item.description || PACKAGE_DESCRIPTIONS[item.code] || 'Creator campaign placement on this platform.'}
+                            leadTime={creator.packageSettings?.[item.code]?.leadTimeDays ?? 7}
+                            price={item.monthlyPrice}
+                            selected={selectedPackages.some((selection) => selection.platform === activePlatform!.platform && selection.code === item.code)}
+                            onAction={() => togglePackageSelection(activePlatform!, item)}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="rounded-3xl bg-glass p-5 text-[15px] text-subtle ring-1 ring-hairline">Packages for this platform are not listed yet. Request a custom quote to discuss a campaign.</p>
+                    )}
+                  </div>
+
+                  {creator.monthlyPlans?.length > 0 && (
+                    <div className="mt-10">
+                      <h3 className="font-(--font-display) text-xl font-bold">Monthly plans</h3>
+                      <p className="mt-1 text-sm text-subtle">3 months: 5% off · 6 months: 10% off, paid upfront</p>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {creator.monthlyPlans.map((plan) => {
+                          const months = planCommitments[plan.id] ?? 1;
+                          const discount = months === 6 ? 0.1 : months === 3 ? 0.05 : 0;
+                          const upfrontTotal = Math.round(plan.monthlyPrice * months * (1 - discount));
+                          return (
+                            <article key={plan.id} className="flex flex-col rounded-3xl bg-glass p-5 ring-1 ring-hairline transition-colors hover:bg-glass-strong">
+                              <h4 className="text-lg font-bold">{plan.name}</h4>
+                              <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums">RWF {formatPrice(plan.monthlyPrice)}<span className="ml-1 font-sans text-sm font-medium text-subtle">/ month</span></p>
+                              <ul className="mt-3 flex-1 space-y-1.5 text-[15px] text-subtle">
+                                {plan.includedItems.map((item, index) => (
+                                  <li key={`${plan.id}-${index}`} className="flex gap-2"><span className="text-coral-text" aria-hidden="true">✓</span>{item}</li>
+                                ))}
+                              </ul>
+                              <div className="mt-4 flex gap-1 rounded-full bg-surface-3 p-1" role="group" aria-label={`Commitment for ${plan.name}`}>
+                                {([1, 3, 6] as const).map((option) => (
+                                  <button
+                                    key={option}
+                                    type="button"
+                                    aria-pressed={months === option}
+                                    onClick={() => setPlanCommitments((current) => ({ ...current, [plan.id]: option }))}
+                                    className="h-8 flex-1 rounded-full text-sm font-semibold text-subtle transition-colors aria-pressed:bg-main aria-pressed:text-background"
+                                  >
+                                    {option} mo
+                                  </button>
+                                ))}
+                              </div>
+                              <p className="mt-2 text-sm font-semibold">{months} month{months === 1 ? '' : 's'} · RWF {formatPrice(upfrontTotal)} upfront</p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setServiceType('custom_campaign');
+                                  setBrief(`${plan.name} · ${months} month${months === 1 ? '' : 's'} · RWF ${formatPrice(upfrontTotal)} total${plan.includedItems.length ? ` · Includes: ${plan.includedItems.join(', ')}` : ''}`);
+                                  scrollTo('custom-quote-request');
+                                }}
+                                className="mt-4 h-11 rounded-full bg-main text-sm font-bold text-background transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                              >Request this plan</button>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {addOns.length > 0 && (
+                    <div className="mt-10">
+                      <h3 className="font-(--font-display) text-xl font-bold">Add-ons</h3>
+                      <div className="mt-4 space-y-1">
+                        {addOns.map(([key, addon]) => (
+                          <AddOnCard
+                            key={key}
+                            addon={addon}
+                            onRequest={() => {
+                              setServiceType('custom_campaign');
+                              setBrief(`${addonTitle(addon)}${addon.description ? ` · ${addon.description}` : ''}`);
+                              scrollTo('custom-quote-request');
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* About the creator */}
+                <section aria-labelledby="about-heading">
+                  <SectionHeading id="about-heading" title="About" />
+                  <div className="mt-5 overflow-hidden rounded-3xl bg-glass ring-1 ring-hairline">
+                    <div className="relative h-56 sm:h-72" style={{ backgroundColor: brand.color }}>
+                      {aboutImage && <Image src={aboutImage} alt="" fill unoptimized sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                      <div className="absolute bottom-4 left-5 right-5 text-white">
+                        <p className="flex items-center gap-2 font-(--font-display) text-2xl font-bold">{creator.name} {creator.platforms.length > 0 && <VerifiedMark />}</p>
+                        {totalAudience > 0 && <p className="mt-1 text-[15px] text-white/85">{formatPrice(totalAudience)} people across {creator.platforms.length} platform{creator.platforms.length === 1 ? '' : 's'}</p>}
+                      </div>
+                    </div>
+                    <div className="space-y-4 p-5">
+                      <p className="max-w-3xl whitespace-pre-line text-[15px] leading-7 text-subtle">
+                        {creator.bio || `${creator.name} creates content for an audience in ${creator.city || 'Kigali'} and beyond. Book a package and Yepper handles payment and proof of posting.`}
+                      </p>
+                      {creator.categories?.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {creator.categories.map((category) => <span key={category} className="rounded-full bg-surface-3 px-3 py-1.5 text-sm font-medium">{category}</span>)}
+                        </div>
+                      )}
+                      {creator.platforms.some((platform) => platform.profileUrl) && (
+                        <div className="flex flex-wrap gap-2">
+                          {creator.platforms.filter((platform) => platform.profileUrl).map((platform) => (
+                            <a key={platform.platform} href={platform.profileUrl!} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-2 rounded-full border border-border px-3 text-sm font-semibold capitalize transition-colors hover:border-main">
+                              <PlatformIcon platform={platform.platform} /> {platformLabel(platform.platform)}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <aside className="space-y-4 lg:sticky lg:top-20">
+                {selectedPackages.length > 0 && (
+                  <div className="hidden lg:block">
+                    <BookingSummary
+                      estimate={estimatedTotal}
+                      count={selectedPackages.length}
+                      selectedPlatformCount={selectedPlatformCount}
+                      quote={packageQuote}
+                      loading={quoteLoading}
+                      error={quoteError}
+                      onContinue={continueBooking}
                     />
-                  ))}
+                  </div>
+                )}
+                {activeProfilePlatform && (
+                  <section id="custom-quote-request" className="scroll-mt-20 rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-6">
+                    <SectionHeading title="Request a quote" description="The creator replies with a price. You won’t pay until you accept it." small />
+                    <form onSubmit={submitQuote} className="mt-4 space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Platform">
+                          <select value={activeProfilePlatform.platform} onChange={(event) => {
+                            const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
+                            setQuotePlatform(platform);
+                            if (platform) setActivePlatform(platform);
+                          }} className={`${PAGE_INPUT_CLASS} capitalize`}>
+                            {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platformLabel(platform.platform)}</option>)}
+                          </select>
+                        </Field>
+                        <Field label="Service">
+                          <select value={serviceType} onChange={(event) => setServiceType(event.target.value)} className={PAGE_INPUT_CLASS}>
+                            {SERVICE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                        </Field>
+                      </div>
+                      <Field label={<>Business name <span className="font-normal text-subtle">(optional)</span></>}>
+                        <input value={businessName} onChange={(event) => setBusinessName(event.target.value)} maxLength={160} className={PAGE_INPUT_CLASS} />
+                      </Field>
+                      <Field label="Business location">
+                        <input value={location} onChange={(event) => setLocation(event.target.value)} required maxLength={500} placeholder="Area and nearby landmark" className={PAGE_INPUT_CLASS} />
+                      </Field>
+                      {/* Set by "Request this plan" / add-on buttons; sent as the brief. */}
+                      {brief && (
+                        <div className="flex items-start justify-between gap-3 rounded-2xl bg-coral/10 px-4 py-3 ring-1 ring-coral/30">
+                          <p className="min-w-0 text-sm text-main"><span className="font-semibold">You&apos;re requesting:</span> {brief}</p>
+                          <button type="button" onClick={() => setBrief('')} aria-label="Clear requested plan" className="shrink-0 text-sm font-semibold text-subtle hover:text-main">Clear</button>
+                        </div>
+                      )}
+                      {message && <p role="status" className="rounded-md bg-surface-3 p-3 text-sm text-subtle">{message}</p>}
+                      <button type="submit" disabled={submitting || !location.trim()} className="h-12 w-full rounded-full bg-coral px-5 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100">
+                        {submitting ? 'Sending request…' : authenticated ? 'Send quote request' : 'Continue'}
+                      </button>
+                    </form>
+                  </section>
+                )}
+
+                <section className="rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-6" aria-labelledby="how-heading">
+                  <SectionHeading id="how-heading" title="How it works" small />
+                  <ol className="mt-4 space-y-4">
+                    <HowStep step={1} title="Choose a package" description="Pick the platform and the kind of post you want." />
+                    <HowStep step={2} title="Pay Yepper" description="Your money is held safely until the work is delivered." />
+                    <HowStep step={3} title="Creator posts" description="You get a proof report with the live link and results." />
+                  </ol>
+                </section>
+              </aside>
+            </div>
+
+            {/* Creator-acquisition footer */}
+            <section className="relative mt-14 overflow-hidden rounded-xl px-6 py-8 sm:px-10" style={{ backgroundImage: 'linear-gradient(120deg, #E8472B 0%, #A83676 55%, #2B7FD8 100%)' }}>
+              <div aria-hidden="true" className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+              <div className="relative flex flex-col gap-5 text-white sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-(--font-display) text-2xl font-bold sm:text-3xl">Have an audience? Get your own page.</p>
+                  <p className="mt-1 text-[15px] text-white/85">Like {creator.name}, put one link in your bio and let brands book you.</p>
                 </div>
+                <Link href="/login" className="flex h-12 shrink-0 items-center justify-center rounded-full bg-white px-6 text-[15px] font-bold text-neutral-950 transition-transform hover:scale-[1.04]">Claim your page</Link>
               </div>
-            )}
-
-            <article className="mt-7 rounded-2xl bg-(--color-surface-2) p-5 shadow-sm">
-              <h3 className="font-(--font-display) text-lg font-bold">Custom quote</h3>
-              <p className="mt-1 text-sm text-(--color-muted)">For business visits, event coverage, professional production, multi-location shoots, or a custom campaign.</p>
-              <button type="button" onClick={() => document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' })} className="mt-4 min-h-11 rounded-xl bg-(--color-surface-3) px-4 text-sm font-semibold transition-transform active:scale-[0.98]">Request a quote</button>
-            </article>
-          </section>
-
-          <aside className="space-y-7">
-            {selectedPackages.length > 0 && (
-              <div className="hidden lg:block">
-                <div className="sticky top-5">
-                  <BookingSummary
-                    count={selectedPackages.length}
-                    selectedPlatformCount={selectedPlatformCount}
-                    quote={packageQuote}
-                    loading={quoteLoading}
-                    error={quoteError}
-                    onContinue={continueBooking}
-                  />
-                </div>
-              </div>
-            )}
-            {activeProfilePlatform && (
-              <section id="custom-quote-request" className="scroll-mt-6 rounded-2xl bg-(--color-surface-2) p-5 shadow-sm sm:p-6">
-                <SectionHeading title="Request a quote" description="The creator will reply with a price. You won’t pay until you accept it." />
-                <form onSubmit={submitQuote} className="mt-4 space-y-3">
-                  <Field label="Platform">
-                    <select value={activeProfilePlatform.platform} onChange={(event) => {
-                      const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
-                      setQuotePlatform(platform);
-                      if (platform) setActivePlatform(platform);
-                    }} className={PAGE_INPUT_CLASS}>
-                      {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platform.platform}</option>)}
-                    </select>
-                  </Field>
-                  <Field label="Service">
-                    <select value={serviceType} onChange={(event) => setServiceType(event.target.value)} className={PAGE_INPUT_CLASS}>
-                      {SERVICE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                    </select>
-                  </Field>
-                  <Field label={<>Business name <span className="font-normal text-(--color-muted)">(optional)</span></>}>
-                    <input value={businessName} onChange={(event) => setBusinessName(event.target.value)} maxLength={160} className={PAGE_INPUT_CLASS} />
-                  </Field>
-                  <Field label="Business location (area and landmark)">
-                    <input value={location} onChange={(event) => setLocation(event.target.value)} required maxLength={500} placeholder="Area and nearby landmark" className={PAGE_INPUT_CLASS} />
-                  </Field>
-                  <Field label={<>Google Maps link <span className="font-normal text-(--color-muted)">(optional)</span></>}>
-                    <input type="url" value={googleMapsLink} onChange={(event) => setGoogleMapsLink(event.target.value)} placeholder="https://maps.google.com/…" className={PAGE_INPUT_CLASS} />
-                  </Field>
-                  <Field label="Preferred dates">
-                    <input value={preferredDates} onChange={(event) => setPreferredDates(event.target.value)} required maxLength={300} placeholder="Dates or date range" className={PAGE_INPUT_CLASS} />
-                  </Field>
-                  <Field label="Brief">
-                    <textarea value={brief} onChange={(event) => setBrief(event.target.value)} required maxLength={3000} rows={3} placeholder="What would you like the creator to make?" className={`${PAGE_INPUT_CLASS} resize-y`} />
-                  </Field>
-                  <Field label={<>Destination URL <span className="font-normal text-(--color-muted)">(optional)</span></>}>
-                    <input type="url" value={destinationUrl} onChange={(event) => setDestinationUrl(event.target.value)} placeholder="https://yourbusiness.example" className={PAGE_INPUT_CLASS} />
-                  </Field>
-                  {message && <p role="status" className="rounded-xl bg-(--color-surface-3) p-3 text-sm text-(--color-muted)">{message}</p>}
-                  <button type="submit" disabled={submitting || !location.trim() || !preferredDates.trim() || !brief.trim()} className="min-h-12 w-full rounded-xl bg-(--color-coral) px-5 py-3 text-sm font-bold text-on-inverse transition-transform active:scale-[0.98] disabled:opacity-50">
-                    {submitting ? 'Sending request…' : authenticated ? 'Send quote request' : 'Continue'}
-                  </button>
-                </form>
-              </section>
-            )}
-
-            <section className="rounded-2xl bg-(--color-surface-2) p-5 shadow-sm sm:p-6" aria-labelledby="how-heading">
-              <SectionHeading id="how-heading" title="How it works" />
-              <ol className="mt-4 space-y-4">
-                <HowStep icon="package" title="Choose a package" description="Select the creator’s platform and service." />
-                <HowStep icon="payment" title="Pay Yepper" description="Complete payment for your selected package." />
-                <HowStep icon="report" title="Creator posts" description="Receive a proof report when the work is done." />
-              </ol>
             </section>
-          </aside>
-        </div>
 
-        <footer className="mt-10 flex flex-col gap-2 border-t border-(--color-border) pt-5 text-xs text-(--color-muted) sm:flex-row sm:items-center sm:justify-between">
-          <p>Powered by <Link href="/" className="font-semibold text-(--color-white)">Yepper</Link></p>
-          <p>Are you a creator? <Link href="/login" className="font-semibold text-(--color-white)">Get your own page</Link></p>
-        </footer>
+            <footer className="mt-8 flex flex-col gap-2 border-t border-border pt-5 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between">
+              <p>Powered by <Link href="/" className="font-bold text-main hover:underline">Yepper</Link>, the direct advertising marketplace</p>
+              <p className="flex gap-4">
+                <Link href="/how-it-works" className="hover:text-main">How it works</Link>
+                <Link href="/terms" className="hover:text-main">Terms</Link>
+                <Link href="/privacy" className="hover:text-main">Privacy</Link>
+              </p>
+            </footer>
+          </div>
+        </div>
       </div>
 
       {shareOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-(--color-inverse)/70 p-4" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setShareOpen(false);
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" className="w-full max-w-sm rounded-2xl bg-(--color-surface-2) p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="share-dialog-title" className="font-(--font-display) text-xl font-bold">Share this page</h2>
-                <p className="mt-1 break-all text-xs text-(--color-muted)">{shareUrl.toString()}</p>
+          <section role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" className="w-full max-w-sm overflow-hidden rounded-2xl bg-panel shadow-2xl">
+            <div className="px-5 pb-4 pt-5" style={{ backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${brand.color} 55%, transparent), transparent)` }}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 id="share-dialog-title" className="font-(--font-display) text-2xl font-bold">Share this page</h2>
+                  <p className="mt-1 break-all text-sm text-subtle">{shareUrl.toString().replace(/^https?:\/\//, '').split('?')[0]}</p>
+                </div>
+                <button type="button" onClick={() => setShareOpen(false)} aria-label="Close share options" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/30 text-lg text-white">×</button>
               </div>
-              <button type="button" onClick={() => setShareOpen(false)} aria-label="Close share options" className="min-h-11 min-w-11 rounded-full bg-(--color-surface-3)">×</button>
             </div>
-            <button type="button" onClick={() => void shareProfile()} className="mt-4 min-h-11 w-full rounded-xl bg-(--color-coral) px-4 text-sm font-bold text-on-inverse">Copy link</button>
-            <a href={`https://wa.me/?text=${encodeURIComponent(shareUrl.toString())}`} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-(--color-surface-3) px-4 text-sm font-semibold">Share on WhatsApp</a>
-            <div className="mt-5 flex flex-col items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl.toString())}`} alt={`QR code for ${creator.name}'s Yepper page`} loading="lazy" className="h-44 w-44 rounded-lg bg-white p-2" />
-              <p className="text-xs text-(--color-muted)">Scan to open the creator page</p>
+            <div className="px-5 pb-5">
+              <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl.toString())}`} alt={`QR code for ${creator.name}'s Yepper page`} loading="lazy" className="h-44 w-44" />
+                <p className="text-sm font-medium text-neutral-600">Scan to open the page</p>
+              </div>
+              <button type="button" onClick={() => void shareProfile()} className="mt-4 h-12 w-full rounded-full bg-coral px-4 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02]">Copy link</button>
+              <a href={`https://wa.me/?text=${encodeURIComponent(shareUrl.toString())}`} target="_blank" rel="noopener noreferrer" className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-border px-4 text-[15px] font-bold transition-colors hover:border-main">Share on WhatsApp</a>
             </div>
           </section>
         </div>
       )}
 
       {selectedPackages.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 bg-(--color-surface-2) p-3 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] lg:hidden" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-          <BookingSummary
-            count={selectedPackages.length}
-            selectedPlatformCount={selectedPlatformCount}
-            quote={packageQuote}
-            loading={quoteLoading}
-            error={quoteError}
-            onContinue={continueBooking}
-          />
+        <div className="fixed inset-x-0 bottom-0 z-40 p-2 lg:hidden" style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
+          <div className="rounded-lg shadow-[0_-8px_32px_rgba(0,0,0,0.4)]" style={{ backgroundColor: `color-mix(in srgb, ${brand.color} 30%, var(--yp-surface))` }}>
+            <BookingSummary
+              compact
+              estimate={estimatedTotal}
+              count={selectedPackages.length}
+              selectedPlatformCount={selectedPlatformCount}
+              quote={packageQuote}
+              loading={quoteLoading}
+              error={quoteError}
+              onContinue={continueBooking}
+            />
+          </div>
         </div>
       )}
 
@@ -928,21 +1052,32 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   );
 }
 
+function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+}
+
 function ProofStat({ label, value, source }: { label: string; value: string; source: 'Connected' | 'Self-reported' }) {
   return (
-    <article className="rounded-2xl bg-(--color-surface-2) p-3 shadow-sm sm:p-4">
-      <p className="font-(--font-display) text-2xl font-bold leading-tight sm:text-3xl">{value}</p>
-      <p className="mt-1 text-xs font-medium">{label}</p>
-      <p className="mt-1 text-[10px] text-(--color-muted)">{source}</p>
+    <article className="rounded-2xl bg-glass p-4 ring-1 ring-hairline">
+      <p className="font-(--font-display) text-3xl font-bold leading-tight tabular-nums">{value}</p>
+      <p className="mt-1 text-sm font-medium text-main">{label}</p>
+      <p className="mt-1 flex items-center gap-1 text-xs text-subtle">
+        {source === 'Connected' && <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />}
+        {source === 'Connected' ? 'Live from platform' : source}
+      </p>
     </article>
   );
 }
 
 function AudienceChip({ label }: { label: string }) {
-  return <span className="rounded-full bg-(--color-surface-2) px-3 py-1.5 text-xs text-(--color-muted)">{label}</span>;
+  return <span className="rounded-full bg-glass px-3 py-1.5 text-sm text-main ring-1 ring-hairline">{label}</span>;
 }
 
-function PackageCard({ name, description, leadTime, price, selected, onAction }: {
+function PackageCard({ accent, platform, name, description, leadTime, price, selected, onAction }: {
+  accent: string;
+  platform: PublicCreatorPlatform['platform'];
   name: string;
   description: string;
   leadTime: number;
@@ -950,22 +1085,36 @@ function PackageCard({ name, description, leadTime, price, selected, onAction }:
   selected: boolean;
   onAction: () => void;
 }) {
+  // Ticket-style card: the "ad slot" motif, with a perforated tear line
+  // between what you get and what it costs.
   return (
-    <article className="rounded-2xl bg-(--color-surface-2) p-4 shadow-sm transition-transform active:scale-[0.98]">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-semibold">{name}</h4>
-          </div>
-          <p className="mt-1 text-sm text-(--color-muted)">{description}</p>
-          <p className="mt-2 text-xs text-(--color-muted)">Posted within {leadTime} days</p>
+    <article className={`relative flex flex-col rounded-3xl transition-all ${selected ? 'bg-coral/10 ring-2 ring-coral' : 'bg-glass ring-1 ring-hairline hover:-translate-y-0.5 hover:bg-glass-strong'}`}>
+      <div className="flex-1 p-5 pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold capitalize" style={{ backgroundColor: `color-mix(in srgb, ${accent} 22%, transparent)` }}>
+            <PlatformIcon platform={platform} /> {platformLabel(platform)}
+          </p>
+          <p className="text-sm text-subtle">Live in {leadTime} days</p>
         </div>
-        <p className="shrink-0 text-right font-(--font-display) text-lg font-bold">RWF {formatPrice(price)}</p>
+        <h4 className="mt-3 text-lg font-bold leading-snug">{name}</h4>
+        <p className="mt-1 text-[15px] leading-relaxed text-subtle">{description}</p>
       </div>
-      <button type="button" onClick={onAction} aria-pressed={selected} className={`mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-transform active:scale-[0.98] ${selected ? 'bg-(--color-coral) text-on-inverse' : 'bg-(--color-surface-3)'}`}>
-        <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-xs">{selected ? '✓' : '+'}</span>
-        {selected ? 'Selected' : 'Select package'}
-      </button>
+      <div aria-hidden="true" className="relative mx-5 border-t-2 border-dashed border-hairline">
+        <span className="absolute -left-8 -top-3 h-6 w-6 rounded-full bg-panel-solid" />
+        <span className="absolute -right-8 -top-3 h-6 w-6 rounded-full bg-panel-solid" />
+      </div>
+      <div className="flex items-center justify-between gap-3 p-5 pt-4">
+        <p className="font-(--font-display) text-2xl font-bold tabular-nums">RWF {formatPrice(price)}</p>
+        <button
+          type="button"
+          onClick={onAction}
+          aria-pressed={selected}
+          aria-label={selected ? `Remove ${name}` : `Add ${name}`}
+          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-bold transition-transform hover:scale-[1.03] active:scale-95 ${selected ? 'bg-coral text-on-inverse' : 'bg-main text-background'}`}
+        >
+          {selected ? '✓ Added' : '+ Add'}
+        </button>
+      </div>
     </article>
   );
 }
@@ -987,51 +1136,63 @@ function AddOnCard({ addon, onRequest }: {
     ? `${addon.hoursPerEvent ?? 'Flexible'} hours per event · ${addon.eventsPerMonth ?? 'Flexible'} events per month`
     : 'hours' in addon ? `${addon.hours ?? 'Flexible'} hours` : '';
   return (
-    <article className="flex items-start justify-between gap-3 rounded-2xl bg-(--color-surface-2) p-4 shadow-sm">
-      <div>
-        <h4 className="font-semibold">{addonTitle(addon)}</h4>
-        {description && <p className="mt-1 text-sm text-(--color-muted)">{description}</p>}
-        {promo && <p className="mt-1 text-xs text-(--color-muted)">{promo}</p>}
-        {hours && <p className="mt-1 text-xs text-(--color-muted)">{hours}</p>}
+    <article className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5 transition-colors hover:bg-glass">
+      <div className="min-w-0">
+        <h4 className="text-[15px] font-semibold">{addonTitle(addon)}</h4>
+        {description && <p className="mt-0.5 text-sm text-subtle">{description}</p>}
+        {promo && <p className="mt-0.5 text-sm text-subtle">{promo}</p>}
+        {hours && <p className="mt-0.5 text-sm text-subtle">{hours}</p>}
       </div>
-      <div className="shrink-0 text-right">
-        <p className="text-sm font-semibold">{isValidStat(price) ? `RWF ${formatPrice(price)}` : 'Request'}</p>
-        <button type="button" onClick={onRequest} className="mt-2 min-h-11 rounded-lg bg-(--color-surface-3) px-3 text-xs font-semibold">Request</button>
+      <div className="flex shrink-0 items-center gap-3">
+        <p className="text-sm font-semibold tabular-nums">{isValidStat(price) ? `RWF ${formatPrice(price)}` : 'On request'}</p>
+        <button type="button" onClick={onRequest} className="h-9 rounded-full border border-subtle px-4 text-sm font-bold transition-colors hover:border-main">Request</button>
       </div>
     </article>
   );
 }
 
-function BookingSummary({ count, selectedPlatformCount, quote, loading, error, onContinue }: {
+function BookingSummary({ count, selectedPlatformCount, quote, loading, error, onContinue, estimate, compact = false }: {
   count: number;
+  estimate: number;
   selectedPlatformCount: number;
   quote: PackageQuote | null;
   loading: boolean;
   error: string;
   onContinue: () => void;
+  compact?: boolean;
 }) {
   return (
-    <section aria-label="Selected packages" className="rounded-2xl bg-(--color-surface-2) p-4 shadow-sm">
+    <section aria-label="Selected packages" className={compact ? 'p-3' : 'rounded-3xl bg-glass p-5 ring-1 ring-hairline'}>
       <div className="flex items-center justify-between gap-3">
-        <p className="font-semibold">{count} {count === 1 ? 'package' : 'packages'}</p>
-        <p className="font-(--font-display) text-lg font-bold">
-          {loading ? 'Calculating…' : quote ? `RWF ${formatPrice(quote.total)}` : 'Total unavailable'}
-        </p>
+        <div className="min-w-0">
+          <p className="text-sm text-subtle">{count} {count === 1 ? 'package' : 'packages'} selected</p>
+          <p className="font-(--font-display) text-2xl font-bold tabular-nums">
+            {loading ? 'Calculating…' : quote ? `RWF ${formatPrice(quote.total)}` : estimate > 0 ? `≈ RWF ${formatPrice(estimate)}` : 'Total unavailable'}
+          </p>
+          {!loading && !quote && estimate > 0 && <p className="text-xs text-subtle">Estimate · exact total after you log in</p>}
+        </div>
+        {compact && (
+          <button type="button" onClick={onContinue} className="h-12 shrink-0 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse transition-transform active:scale-[0.98]">Continue</button>
+        )}
       </div>
       {selectedPlatformCount >= 2 && quote?.bundled && quote.bundleDiscountRate > 0 && (
-        <p className="mt-1 text-right text-xs font-medium text-(--color-muted)">
-          Includes {Math.round(quote.bundleDiscountRate * 100)}% cross-platform discount in this quote
+        <p className="mt-1 text-sm font-medium text-success">
+          Includes {Math.round(quote.bundleDiscountRate * 100)}% cross-platform discount
         </p>
       )}
-      {error && <p role="alert" className="mt-2 text-xs text-(--color-coral-text)">{error}</p>}
-      <button
-        type="button"
-        onClick={onContinue}
-        className="mt-3 min-h-11 w-full rounded-xl bg-(--color-coral) px-4 text-sm font-bold text-on-inverse transition-transform active:scale-[0.98]"
-      >
-        Continue
-      </button>
-      <p className="mt-2 text-xs text-(--color-muted)">Continue opens booking for the first selected package; selected packages are booked separately.</p>
+      {error && <p role="alert" className="mt-2 text-sm text-coral-text">{error}</p>}
+      {!compact && (
+        <>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="mt-4 h-12 w-full rounded-full bg-coral px-4 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98]"
+          >
+            Continue to booking
+          </button>
+          <p className="mt-2 text-sm text-subtle">Continue opens booking for the first selected package; selected packages are booked separately.</p>
+        </>
+      )}
     </section>
   );
 }
@@ -1044,29 +1205,38 @@ function addonTitle(addon: PublicCreatorPageData['addOns'][keyof PublicCreatorPa
 }
 
 function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return   <label className="block text-xs font-semibold text-(--color-muted)">{label}{children}</label>;
+  return <label className="block text-sm font-semibold text-main">{label}{children}</label>;
 }
 
-function SectionHeading({ id, title, description }: { id?: string; title: string; description?: string }) {
+function SectionHeading({ id, title, description, small = false }: { id?: string; title: string; description?: string; small?: boolean }) {
   return (
     <div>
-      <h2 id={id} className="font-(--font-display) text-xl font-bold sm:text-2xl">{title}</h2>
-      {description && <p className="mt-1 text-sm text-(--color-muted)">{description}</p>}
+      <h2 id={id} className={`font-(--font-display) font-bold tracking-tight ${small ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>{title}</h2>
+      {description && <p className="mt-1 text-[15px] text-subtle">{description}</p>}
     </div>
   );
 }
 
-function HowStep({ icon, title, description }: { icon: 'package' | 'payment' | 'report'; title: string; description: string }) {
+function HowStep({ step, title, description }: { step: number; title: string; description: string }) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--color-surface-3) text-(--color-white)">
-        {icon === 'package' && <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></svg>}
-        {icon === 'payment' && <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18m-14 5h4" /></svg>}
-        {icon === 'report' && <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2"><path d="M5 3h10l4 4v14H5z" /><path d="M14 3v5h5m-11 5h8m-8 4h5" /></svg>}
-      </span>
-      <div><h3 className="text-sm font-semibold">{title}</h3><p className="mt-0.5 text-xs text-(--color-muted)">{description}</p></div>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-3 font-(--font-display) text-base font-bold text-main">{step}</span>
+      <div><h3 className="text-[15px] font-semibold">{title}</h3><p className="mt-0.5 text-sm text-subtle">{description}</p></div>
     </li>
   );
+}
+
+function BookIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className={`${className} fill-none stroke-current`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>;
+}
+
+function PlayGlyph() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-current"><path d="M7 4.5v15l12-7.5-12-7.5Z" /></svg>;
+}
+
+const PLATFORM_LABEL: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram' };
+function platformLabel(platform: string) {
+  return PLATFORM_LABEL[platform] ?? platform;
 }
 
 function PlatformIcon({ platform }: { platform: PublicCreatorPlatform['platform'] }) {

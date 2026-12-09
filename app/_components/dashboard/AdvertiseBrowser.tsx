@@ -494,10 +494,10 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
           <h3 className="mt-2 text-2xl font-bold tracking-tight text-on-inverse font-(--font-display) sm:text-3xl">Choose where your ad appears</h3>
           <p className="mt-2 text-sm leading-6 text-on-inverse">Reach audiences on registered websites and creator channels. Select a placement to see its available options.</p>
         </div>
-        <div className="mt-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter advertising platforms">
+        <div className="yp-scroll-row mt-6 flex max-w-full gap-2.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter advertising platforms">
           {platformFilters.map((filter) => (
             <button key={filter.id} type="button" role="tab" aria-selected={platformFilter === filter.id} onClick={() => setPlatformFilter(filter.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${platformFilter === filter.id ? 'border-border bg-white text-black' : 'border-border bg-white/[0.04] text-on-inverse hover:border-border hover:text-on-inverse'}`}>
+              className={`flex h-10 shrink-0 items-center rounded-full border px-5 text-sm font-semibold transition-colors ${platformFilter === filter.id ? 'border-border bg-white text-black' : 'border-border bg-white/[0.04] text-on-inverse hover:border-border hover:text-on-inverse'}`}>
               {filter.label}<span className={`ml-2 text-xs ${platformFilter === filter.id ? 'text-black/55' : 'text-on-inverse'}`}>{filter.count}</span>
             </button>
           ))}

@@ -126,7 +126,9 @@ exports.createRequest = async (req, res) => {
   const platform = String(req.body?.platform || '').trim().toLowerCase();
   const serviceType = String(req.body?.service_type || '').trim();
   const location = String(req.body?.business_location || '').trim();
-  const dates = String(req.body?.preferred_dates || '').trim();
+  // Dates and brief are optional: the public creator page only asks for the
+  // service and location; the creator agrees the details when quoting.
+  const dates = String(req.body?.preferred_dates || '').trim() || 'Flexible';
   const brief = String(req.body?.brief || '').trim();
   const destinationUrl = safeUrl(req.body?.destination_url);
   const googleMapsLink = safeUrl(req.body?.google_maps_link);
@@ -137,9 +139,9 @@ exports.createRequest = async (req, res) => {
   const longitude = rawLng === '' || rawLng == null ? null : Number(rawLng);
 
   if (!creatorId || !PLATFORMS.has(platform) || !SERVICE_TYPES.has(serviceType)
-    || !location || location.length > 500 || !dates || dates.length > 300
-    || !brief || brief.length > 3000) {
-    return res.status(400).json({ success: false, message: 'Complete the service, location, preferred dates, and brief fields' });
+    || !location || location.length > 500 || dates.length > 300
+    || brief.length > 3000) {
+    return res.status(400).json({ success: false, message: 'Choose a service and add your business location' });
   }
   if (req.body?.destination_url && !destinationUrl) {
     return res.status(400).json({ success: false, message: 'Enter a valid http or https destination link' });

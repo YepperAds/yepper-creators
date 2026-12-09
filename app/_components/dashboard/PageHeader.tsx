@@ -1,21 +1,20 @@
 import { ArrowLeftIcon } from "@/app/_components/shared/flaticon-icons";
 
-// Quiet, centered page label, not a bold title block, just enough to
-// orient you. `shrink-0` so it never compresses when the scrollable body
-// below needs the space; same background as the page so it reads as part
-// of the page, not a boxed header bar.
+// Page title for dashboard panels: a back pill and a confident display
+// heading, sitting on the panel itself (no boxed bar), with enough room
+// above and below that content never feels jammed against it.
 export default function PageHeader({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
-    <div className="relative shrink-0 pt-5 pb-2 text-center bg-background">
+    <div className="shrink-0 pb-4 pt-6 sm:pt-8">
       {onBack && (
         <button
           onClick={onBack}
-          className="absolute left-0 top-4 flex items-center gap-1.5 text-xs font-medium text-subtle hover:text-main transition-colors"
+          className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-glass px-3.5 text-sm font-semibold text-subtle ring-1 ring-hairline transition-colors hover:bg-glass-strong hover:text-main"
         >
-          <ArrowLeftIcon className="w-3.5 h-3.5" /> Back
+          <ArrowLeftIcon className="h-4 w-4" /> Back
         </button>
       )}
-      <p className="text-base font-semibold text-main">{title}</p>
+      <h1 className="font-(--font-display) text-2xl font-bold tracking-tight text-main sm:text-3xl">{title}</h1>
     </div>
   );
 }

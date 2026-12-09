@@ -27,7 +27,7 @@ function BackToFeed({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="mb-4 flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-main bg-surface-2 rounded-full px-3 py-1.5 border border-border transition-colors"
+      className="mb-5 inline-flex h-9 items-center gap-1.5 rounded-full bg-glass px-3.5 text-sm font-semibold text-subtle ring-1 ring-hairline transition-colors hover:bg-glass-strong hover:text-main"
     >
       <ArrowLeftIcon className="w-4 h-4" /> Back to feed
     </button>
@@ -37,7 +37,7 @@ function BackToFeed({ onClick }: { onClick: () => void }) {
 // Every panel that renders in the center column shares this exact card
 // treatment (width, margins, padding) with the default feed's "Contents on
 // Yepper" card below, so no panel ever looks narrower/smaller than another.
-const PANEL_CARD = 'rounded-3xl border border-border bg-surface-2 p-4 sm:p-6';
+const PANEL_CARD = 'rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-8';
 
 // These older panels don't manage their own header/scroll region (see
 // PageHeader.tsx for the ones that do: HomeExplore, DealsGrid,
@@ -45,7 +45,7 @@ const PANEL_CARD = 'rounded-3xl border border-border bg-surface-2 p-4 sm:p-6';
 // scroll now), so they need this wrapper to stay reachable at all.
 function LegacyPanel({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
   return (
-    <div className="h-full overflow-y-auto py-4">
+    <div className="h-full overflow-y-auto pb-32 pt-6 sm:pt-8 md:pb-10">
       <BackToFeed onClick={onBack} />
       <div className={PANEL_CARD}>{children}</div>
     </div>
@@ -74,7 +74,7 @@ export default function CenterPanel({
   let content: React.ReactNode;
   if (panel === 'add-website') {
     content = (
-      <div className="h-full overflow-y-auto py-4">
+      <div className="h-full overflow-y-auto pb-32 pt-6 sm:pt-8 md:pb-10">
         <AddWebsiteForm
           embedded
           onCreated={(websiteId: string) => router.replace(`/?panel=websites&websiteId=${websiteId}`, { scroll: false })}
@@ -88,7 +88,7 @@ export default function CenterPanel({
     content = (
       <div className="h-full flex flex-col overflow-hidden">
         <PageHeader title="Websites" onBack={backToFeed} />
-        <div className="flex-1 overflow-y-auto py-4">
+        <div className="flex-1 overflow-y-auto pb-32 pt-2 md:pb-10">
           <WebsitesList addWebsiteHref="/?panel=add-website" initialExpandedId={searchParams.get('websiteId') ?? undefined} />
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function CenterPanel({
     content = (
       <div className="h-full flex flex-col overflow-hidden">
         <PageHeader title="Social Media" onBack={backToFeed} />
-        <div className="flex-1 overflow-y-auto py-4">
+        <div className="flex-1 overflow-y-auto pb-32 pt-2 md:pb-10">
           <CreatorSocialControlRoom />
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function CenterPanel({
     content = <DealsGrid deals={hotDeals} websites={websites} creators={creators} onBack={backToFeed} />;
   } else if (panel === 'advertise') {
     content = (
-      <div className="h-full overflow-y-auto py-4">
+      <div className="h-full overflow-y-auto pb-32 pt-6 sm:pt-8 md:pb-10">
         <AdvertiseBrowser websites={websites} creators={creators} hotDeals={hotDeals} initialDealId={dealId} onBackToFeed={backToFeed} />
       </div>
     );

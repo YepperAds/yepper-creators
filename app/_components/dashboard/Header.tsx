@@ -133,6 +133,17 @@ export default function Header() {
             List your channel
           </button>
         )}
+        {pageUrl && stage && (
+          <button
+            type="button"
+            onClick={stage.openDapy}
+            title="dapY: turn a deal you agreed with a client into a payment link"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-glass px-3 text-sm font-semibold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong sm:px-4"
+          >
+            <PlusIcon className="h-4 w-4" strokeWidth={2.5} />
+            <span className="font-(--font-display) font-extrabold tracking-tight">dap<span className="text-coral-text">Y</span></span>
+          </button>
+        )}
         {pageUrl && (
           <button
             type="button"

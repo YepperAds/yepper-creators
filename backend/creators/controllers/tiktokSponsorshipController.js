@@ -219,9 +219,6 @@ exports.getQuote = async (req, res) => {
       [creatorId],
     );
     const followerCount = Number(connection.rows[0].followers_count || 0);
-    if (followerCount < 1_000) {
-      return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
-    }
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'tiktok', followerCount, pricingConfig);
     const packagePrices = availablePackages.map((item) => {
@@ -232,6 +229,7 @@ exports.getQuote = async (req, res) => {
         commitmentMonths,
         performanceMultiplier: performance.multiplier,
         pricingConfig,
+        tiktokProfile: profile,
       });
       return {
         ...item,
@@ -349,9 +347,6 @@ exports.initiate = async (req, res) => {
       return res.status(409).json({ success: false, message: 'This creator has reached their stated sponsored-post capacity for this month' });
     }
 
-    if (Number(connection.rows[0].followers_count || 0) < 1_000) {
-      return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
-    }
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(
       creatorId, 'tiktok', Number(connection.rows[0].followers_count || 0), pricingConfig,
@@ -365,6 +360,7 @@ exports.initiate = async (req, res) => {
       commitmentMonths,
       performanceMultiplier: performance.multiplier,
       pricingConfig,
+      tiktokProfile: profile,
     });
     const amount = priced.totalPrice;
     const creatorEarnings = priced.creatorEarnings;
@@ -501,7 +497,6 @@ exports.createRequest = async (req, res) => {
       return res.status(409).json({ success: false, message: 'This TikTok package is not available from the creator' });
     }
     const followers = Number(connection.followers_count || 0);
-    if (followers < 1_000) return res.status(409).json({ success: false, message: 'TikTok pricing starts at 1,000 followers' });
 
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'tiktok', followers, pricingConfig);
@@ -514,6 +509,7 @@ exports.createRequest = async (req, res) => {
       commitmentMonths: 1,
       performanceMultiplier: performance.multiplier,
       pricingConfig,
+      tiktokProfile: profile,
     });
     const requestTotal = pricedAtOneMonth.monthlyPrice * commitmentMonths;
     const priced = {

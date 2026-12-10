@@ -1,3 +1,4 @@
+import { backendAuthHeaders } from '@/app/_lib/backend-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 const BACKEND_URL = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
@@ -8,7 +9,7 @@ async function forward(request: NextRequest, method: 'GET' | 'POST') {
       method,
       headers: {
         Accept: 'application/json',
-        cookie: request.headers.get('cookie') ?? '',
+        ...backendAuthHeaders(request),
         ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(method === 'POST' ? { body: await request.text() } : {}),

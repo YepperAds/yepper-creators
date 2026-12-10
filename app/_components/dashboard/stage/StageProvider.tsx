@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRightIcon, GlobeAltIcon, XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
 import YoutubeChannelPackagePicker from '../YoutubeChannelPackagePicker';
+import DapyModal from '../dapy/DapyModal';
 import { fetchDashboardAds, type MyAd, type OwnWebsite, type YoutubeChannel } from '@/app/_lib/my-ads';
 import type { PublicCreator } from '@/app/_lib/public-home';
 
@@ -29,6 +30,8 @@ interface StageValue {
   /** Opens the right booking flow for a creator (partner picker or ad spaces). */
   openPackages: (creator: PublicCreator) => void;
   openAccountChooser: () => void;
+  /** Opens the dapY creator (a deal the creator agreed with a client). */
+  openDapy: () => void;
   library: { websites: OwnWebsite[]; channels: YoutubeChannel[]; ads: MyAd[]; loading: boolean };
   user: StageUser | null;
 }
@@ -52,6 +55,7 @@ export default function StageProvider({ children }: { children: React.ReactNode 
   const [modalCreator, setModalCreator] = useState<PublicCreator | null>(null);
   const [partnerChannel, setPartnerChannel] = useState<PublicCreator | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
+  const [dapyOpen, setDapyOpen] = useState(false);
   const [library, setLibrary] = useState<StageValue['library']>({ websites: [], channels: [], ads: [], loading: true });
   const [user, setUser] = useState<StageUser | null>(null);
 
@@ -107,6 +111,7 @@ export default function StageProvider({ children }: { children: React.ReactNode 
     setTint,
     openPackages,
     openAccountChooser: () => setChooserOpen(true),
+    openDapy: () => setDapyOpen(true),
     library,
     user,
   }), [selected, tint, openPackages, library, user]);
@@ -121,6 +126,7 @@ export default function StageProvider({ children }: { children: React.ReactNode 
         onClose={() => setPartnerChannel(null)}
       />
       <AccountChooser open={chooserOpen} onClose={() => setChooserOpen(false)} />
+      <DapyModal open={dapyOpen} onClose={() => setDapyOpen(false)} />
     </StageContext.Provider>
   );
 }

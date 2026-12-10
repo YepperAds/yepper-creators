@@ -26,6 +26,7 @@ const SERVICE_OPTIONS = [
 ] as const;
 
 const PACKAGE_DESCRIPTIONS: Record<string, string> = {
+  brand_visit_video: 'The creator visits your business and films a video there.',
   story: 'A story placement shared with the creator’s audience.',
   advertiser_image_post: 'Your image published as a creator post.',
   creator_captured_photo: 'An original photo captured by the creator.',

@@ -1,6 +1,7 @@
 'use strict';
 
 const PACKAGE_CODES = [
+  'brand_visit_video',
   'story',
   'advertiser_image_post',
   'creator_captured_photo',

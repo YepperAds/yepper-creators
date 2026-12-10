@@ -351,12 +351,12 @@ async function resolveTikTokSystemPrice(creatorId, packageCode, commitmentMonths
     throw httpError(400, 'This TikTok package is not enabled by the creator');
   }
   const followers = Number(connection.rows[0].followers_count || 0);
-  if (followers < 1_000) throw httpError(400, 'TikTok pricing starts at 1,000 followers');
   const priced = calculateSocialItemPrice({
     platform: 'tiktok',
     audienceCount: followers,
     packageCode,
     commitmentMonths: Number(commitmentMonths),
+    tiktokProfile: profile,
   });
   return {
     systemPrice: priced.totalPrice,

@@ -1,9 +1,9 @@
+import { backendAuthHeaders } from '@/app/_lib/backend-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 const CREATOR_API = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
 
 async function forward(req: NextRequest, path: string[]) {
-  const cookieHeader = req.headers.get('cookie') ?? '';
   const body = req.method === 'GET' ? undefined : await req.text();
   try {
     const upstream = await fetch(
@@ -13,7 +13,7 @@ async function forward(req: NextRequest, path: string[]) {
         headers: {
           Accept: 'application/json',
           ...(body ? { 'Content-Type': 'application/json' } : {}),
-          cookie: cookieHeader,
+          ...backendAuthHeaders(req),
         },
         body,
         cache: 'no-store',

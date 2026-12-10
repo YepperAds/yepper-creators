@@ -8,6 +8,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 const PACKAGE_OPTIONS = [
+  ['brand_visit_video', 'Brand visit video'],
   ['story', 'Story'],
   ['advertiser_image_post', 'Advertiser-provided image post'],
   ['creator_captured_photo', 'Creator-captured photo'],

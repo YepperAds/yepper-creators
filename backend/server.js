@@ -309,6 +309,22 @@ async function startServer() {
     console.warn('⚠️  Migration 20261206_creator_custom_quotes skipped:', err.message?.split('\n')[0]);
   }
 
+  try {
+    const { up: backfillTikTokPrices } = require('./migrations/20261210_tiktok_package_prices');
+    const count = await backfillTikTokPrices();
+    console.log(`✓ TikTok package prices ready${count ? ` (backfilled ${count})` : ''}`);
+  } catch (err) {
+    console.warn('⚠️  Migration 20261210_tiktok_package_prices skipped:', err.message?.split('\n')[0]);
+  }
+
+  try {
+    const { up: createDapyDeals } = require('./migrations/20261210_creator_dapy_deals');
+    await createDapyDeals();
+    console.log('✓ creator dapY deals ready');
+  } catch (err) {
+    console.warn('⚠️  Migration 20261210_creator_dapy_deals skipped:', err.message?.split('\n')[0]);
+  }
+
   // Ad post stats are fetched live from YouTube on every getAdPosts call — no cron needed.
 
   function bindPort(port) {

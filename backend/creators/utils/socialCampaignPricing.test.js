@@ -10,12 +10,46 @@ const {
   isLegacyCustomQuotePackage,
 } = require('./socialCampaignPricing');
 
-test('legacy Brand Visit package is classified as a quote-only item, never a fixed-price package', () => {
+test('legacy Brand Visit Hot Deal items stay quote-only, while Brand Visit is now a creator-priced package', () => {
   assert.equal(isLegacyCustomQuotePackage('brand_visit_video'), true);
   assert.equal(isLegacyCustomQuotePackage('creator_location_video'), false);
-  assert.throws(() => calculateSocialItemPrice({
+  const brandVisit = calculateSocialItemPrice({
     platform: 'tiktok', audienceCount: 1_000, packageCode: 'brand_visit_video',
-  }), /Invalid TikTok package/);
+  });
+  // Creator's default price 30,000 + Yepper's 5% fee; the creator earns exactly 30,000.
+  assert.equal(brandVisit.monthlyPrice, 31_500);
+  assert.equal(brandVisit.creatorEarnings, 30_000);
+  assert.equal(brandVisit.yepperRevenue, 1_500);
+  assert.equal(brandVisit.creatorPriced, true);
+});
+
+test('TikTok creators set their own prices, except the Yepper-priced Advertiser-Provided Image Post', () => {
+  const tiktokProfile = { packagePrices: { brand_visit_video: 99_000, creator_location_video: 70_000, creator_captured_photo: 41_000, story: 12_500 } };
+  const priced = (packageCode, commitmentMonths = 1) => calculateSocialItemPrice({
+    platform: 'tiktok', audienceCount: 12_000, packageCode, commitmentMonths, performanceMultiplier: 1.2, tiktokProfile,
+  });
+  // Creator prices + 5% Yepper fee (no performance multiplier), commitment discounts on top.
+  assert.equal(priced('brand_visit_video').monthlyPrice, 103_950);
+  assert.equal(priced('brand_visit_video').creatorEarnings, 99_000);
+  assert.equal(priced('creator_location_video', 3).monthlyPrice, 69_825);
+  assert.equal(priced('creator_location_video', 3).totalPrice, 209_475);
+  assert.equal(priced('story', 6).monthlyPrice, 11_813);
+  // Image Post ignores any creator price and uses the tier config (with performance).
+  assert.equal(priced('advertiser_image_post').creatorPriced, false);
+  assert.equal(priced('advertiser_image_post').monthlyPrice, Math.round(15_000 * 1.2));
+});
+
+test('TikTok has no follower minimum: small accounts use the Entry tier defaults', () => {
+  for (const audienceCount of [0, 250, 999]) {
+    assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount, packageCode: 'creator_location_video' }).monthlyPrice, 26_250);
+    assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount, packageCode: 'advertiser_image_post' }).monthlyPrice, 8_000);
+  }
+});
+
+test('missing or invalid saved prices fall back to the follower-tier defaults', () => {
+  const tiktokProfile = { packagePrices: { story: 'abc', creator_location_video: -5 } };
+  assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount: 60_000, packageCode: 'story', tiktokProfile }).monthlyPrice, 15_750);
+  assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount: 60_000, packageCode: 'creator_location_video', tiktokProfile }).monthlyPrice, 78_750);
 });
 
 test('calculates platform-specific prices and commitment discounts once', () => {
@@ -36,10 +70,10 @@ test('calculates platform-specific prices and commitment discounts once', () => 
     packageCode: 'creator_location_video',
     commitmentMonths: 3,
   });
-  assert.equal(tiktok.monthlyPrice, 23_750);
-  assert.equal(tiktok.totalPrice, 71_250);
-  assert.equal(tiktok.creatorEarnings, 49_875);
-  assert.equal(tiktok.yepperRevenue, 21_375);
+  assert.equal(tiktok.monthlyPrice, 24_938);
+  assert.equal(tiktok.totalPrice, 74_814);
+  assert.equal(tiktok.creatorEarnings, 71_251);
+  assert.equal(tiktok.yepperRevenue, 3_563);
 
   const sixMonthTikTok = calculateSocialItemPrice({
     platform: 'tiktok',
@@ -47,8 +81,8 @@ test('calculates platform-specific prices and commitment discounts once', () => 
     packageCode: 'creator_location_video',
     commitmentMonths: 6,
   });
-  assert.equal(sixMonthTikTok.monthlyPrice, 22_500);
-  assert.equal(sixMonthTikTok.totalPrice, 135_000);
+  assert.equal(sixMonthTikTok.monthlyPrice, 23_625);
+  assert.equal(sixMonthTikTok.totalPrice, 141_750);
   assert.equal(sixMonthTikTok.commitmentDiscountRate, 0.1);
 });
 
@@ -81,11 +115,12 @@ test('matches workbook YouTube monthly rates and contract totals for every tier'
 });
 
 test('matches Entry-tier prices for all fixed-price TikTok packages', () => {
+  // Creator-priced packages: sheet default + 5% Yepper fee; Image Post: Yepper's price.
   const expectedPrices = {
-    creator_location_video: 25_000,
-    creator_captured_photo: 15_000,
+    creator_location_video: 26_250,
+    creator_captured_photo: 15_750,
     advertiser_image_post: 8_000,
-    story: 5_000,
+    story: 5_250,
   };
 
   for (const [packageCode, amount] of Object.entries(expectedPrices)) {
@@ -102,9 +137,9 @@ test('applies the bundle discount to each selected platform and removes it when 
   const combined = calculateSocialCampaignPrice(selections);
   assert.equal(combined.bundled, true);
   assert.equal(combined.platforms.youtube.total, 46_359);
-  assert.equal(combined.platforms.tiktok.total, 4_500);
-  assert.equal(combined.crossPlatformDiscount, 5_651);
-  assert.equal(combined.total, 50_859);
+  assert.equal(combined.platforms.tiktok.total, 4_725);
+  assert.equal(combined.crossPlatformDiscount, 5_676);
+  assert.equal(combined.total, 51_084);
   assert.equal(combined.creatorEarnings + combined.yepperRevenue, combined.total);
 
   const youtubeOnly = calculateSocialCampaignPrice(selections.slice(0, 1));
@@ -119,7 +154,7 @@ test('cross-platform discount is limited to the same creator and is reported as 
   ];
   const priced = calculateSocialCampaignPrice(selections);
   assert.equal(priced.bundled, false);
-  assert.equal(priced.total, 56_510);
+  assert.equal(priced.total, 56_760);
   assert.equal(priced.crossPlatformDiscount, 0);
 
   const customConfig = {

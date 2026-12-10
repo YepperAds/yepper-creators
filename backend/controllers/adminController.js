@@ -10,6 +10,7 @@ const ImportAd    = require('../AdOwner/models/WebAdvertiseModel');
 const sendEmailNotification = require('./emailService');
 const { getCampaignProcessingBudget } = require('../creators/utils/processingBudgetService');
 const { TIKTOK_PACKAGES } = require('../creators/utils/socialCampaignPricing');
+const { defaultTikTokPackagePrices } = require('../creators/utils/tiktokPackagePrices');
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -249,6 +250,9 @@ exports.getTiktokers = async (req, res) => {
       enabledPackages: Array.isArray(row.tiktok_profile?.enabledPackages)
         ? row.tiktok_profile.enabledPackages
         : TIKTOK_PACKAGES.map((item) => item.code),
+      // Prices per package (creator-set, or spreadsheet defaults), and the
+      // Yepper-set Image Post price is left to the pricing config.
+      ...require('../creators/controllers/creatorController').tiktokPricingSummary(row.tiktok_profile, row.followers),
       connectedAt: row.connected_at,
     }));
     return res.json({ success: true, tiktokers, total, page: parseInt(page), limit: lim });
@@ -337,10 +341,14 @@ exports.createManualTiktoker = async (req, res) => {
     await connection.query(
       `INSERT INTO social_connections
          (creator_id, provider, username, followers_count, profile_url, avatar_url, total_views, total_posts, tiktok_profile, last_public_video_refresh_at)
-       VALUES ($1,'tiktok',$2,$3,$4,$5,0,0,
-         '{"postsPerWeek":1,"sponsoredPostsPerMonth":100,"enabledPackages":["creator_location_video","creator_captured_photo","advertiser_image_post","story"]}'::jsonb,
-         NOW())`,
-      [creatorId, handle, followerCount, profileUrl, imageUrl],
+       VALUES ($1,'tiktok',$2,$3,$4,$5,0,0,$6::jsonb,NOW())`,
+      [creatorId, handle, followerCount, profileUrl, imageUrl, JSON.stringify({
+        postsPerWeek: 1,
+        sponsoredPostsPerMonth: 100,
+        enabledPackages: TIKTOK_PACKAGES.map((item) => item.code),
+        // Seeded from the pricing sheet; editable from the admin TikTok page.
+        packagePrices: defaultTikTokPackagePrices(followerCount),
+      })],
     );
     if (videoUrl) {
       await connection.query(
@@ -357,6 +365,19 @@ exports.createManualTiktoker = async (req, res) => {
     return res.status(err.status || 500).json({ success: false, message: err.message || 'Could not add TikTok creator' });
   } finally {
     if (connection) connection.release();
+  }
+};
+
+// PUT /api/admin/tiktoks/manual/:creatorId/package-prices: an admin sets the
+// prices of a manually added (mock) TikTok account. Real creators set their own.
+exports.updateManualTiktokerPrices = async (req, res) => {
+  try {
+    const { saveTikTokPackagePrices } = require('../creators/controllers/creatorController');
+    const { status, body } = await saveTikTokPackagePrices(req.params.creatorId, req.body?.packagePrices, { mockOnly: true });
+    return res.status(status).json(body);
+  } catch (err) {
+    console.error('updateManualTiktokerPrices error:', err);
+    return res.status(500).json({ success: false, message: 'Could not save TikTok prices' });
   }
 };
 

@@ -5,8 +5,11 @@ import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse } from '@/app/_types/auth';
 import ConnectAccountsPage from '@/app/(advertiser)/connect-accounts/page';
 import CreatorPublicPageSettings from '@/app/(advertiser)/profile/CreatorPublicPageSettings';
+import TikTokPackagePricing from './TikTokPackagePricing';
+import DapyList from './dapy/DapyList';
+import { useOptionalStage } from './stage/StageProvider';
 
-type ActiveTab = 'Overview' | 'Visitors' | 'Requests' | 'Campaigns' | 'Earnings' | 'My page' | 'Accounts' | 'Settings';
+type ActiveTab = 'Overview' | 'Visitors' | 'Requests' | 'Campaigns' | 'Earnings' | 'dapY' | 'My page' | 'Accounts' | 'Settings';
 type ShareSource = 'bio' | 'caption' | 'story' | 'whatsapp';
 
 interface VisitorAnalytics {
@@ -152,6 +155,7 @@ const TABS = [
   { label: 'Requests', phase: null },
   { label: 'Campaigns', phase: null },
   { label: 'Earnings', phase: null },
+  { label: 'dapY', phase: null },
   { label: 'My page', phase: null },
   { label: 'Accounts', phase: null },
   { label: 'Settings', phase: null },
@@ -184,6 +188,7 @@ function SkeletonCard() {
 }
 
 export default function CreatorSocialControlRoom() {
+  const stage = useOptionalStage();
   const [activeTab, setActiveTab] = useState<ActiveTab>('Overview');
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [analytics, setAnalytics] = useState<VisitorAnalytics | null>(null);
@@ -453,6 +458,7 @@ export default function CreatorSocialControlRoom() {
             Refresh
           </button>
         </section>
+        <TikTokPackagePricing onConnect={() => setActiveTab('Accounts')} />
         {error && (
           <div className={CARD_CLASS} role="alert">
             <p className="text-sm text-main">{error}</p>
@@ -834,6 +840,15 @@ export default function CreatorSocialControlRoom() {
     );
   }
 
+  if (activeTab === 'dapY') {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-4 pb-8">
+        <TabNavigation activeTab={activeTab} onSelect={setActiveTab} />
+        <DapyList onCreate={() => stage?.openDapy()} />
+      </div>
+    );
+  }
+
   if (activeTab === 'My page') {
     const publicLink = handle
       ? new URL(`/${encodeURIComponent(handle)}`, process.env.NEXT_PUBLIC_APP_URL || 'https://yepper.cc')
@@ -900,6 +915,7 @@ export default function CreatorSocialControlRoom() {
           <h2 className="font-semibold text-main">Live page preview</h2>
           <p className="mt-1 text-sm text-subtle">Saving in the editor below updates the public page. Open the public page to confirm its full layout.</p>
         </section>
+        <TikTokPackagePricing onConnect={() => setActiveTab('Accounts')} />
         <div className="rounded-xl border border-border bg-surface-2 p-4 sm:p-5">
           <CreatorPublicPageSettings />
         </div>
@@ -1390,6 +1406,7 @@ function TabNavigation({
           || tab.label === 'Requests'
           || tab.label === 'Campaigns'
           || tab.label === 'Earnings'
+          || tab.label === 'dapY'
           || tab.label === 'My page'
           || tab.label === 'Settings'
           || tab.label === 'Accounts';

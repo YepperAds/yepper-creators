@@ -2,6 +2,7 @@
 
 const { DEFAULT_CREATOR_PRICING } = require('./creatorPricingConfig');
 const { resolveCreatorShare } = require('./creatorShare');
+const { isCreatorPricedPackage, resolveTikTokPackagePrices, withYepperFee, YEPPER_TIKTOK_FEE_RATE } = require('./tiktokPackagePrices');
 const CREATOR_SHARE = DEFAULT_CREATOR_PRICING.creatorShare;
 const BUNDLE_DISCOUNT = DEFAULT_CREATOR_PRICING.crossPlatformDiscount;
 const COMMITMENT_DISCOUNTS = Object.freeze(DEFAULT_CREATOR_PRICING.commitmentDiscounts);
@@ -25,11 +26,15 @@ const TIKTOK_PERFORMANCE_LEVELS = Object.freeze([
   { minRatio: 0.80, level: 'Exceptional', multiplier: 1.25 },
 ]);
 
+// The five TikTok packages (see "Yepper Pricing New Model.xlsx").
+// creatorPriced: the creator sets this price themselves (tiktokPackagePrices.js);
+// otherwise it comes from Yepper's tier pricing config.
 const TIKTOK_PACKAGES = Object.freeze([
-  { code: 'creator_location_video', name: 'Creator-Location Video', description: 'Creator promotes the product from their usual filming location.' },
-  { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'Creator takes an original photo for the advertiser.' },
-  { code: 'advertiser_image_post', name: 'Advertiser-Provided Image Post', description: 'Creator publishes an image supplied by the advertiser.' },
-  { code: 'story', name: 'Story', description: 'Advertiser purchases a TikTok story placement.' },
+  { code: 'brand_visit_video', name: 'Brand Visit Video', description: 'Creator visits your business and films a video there.', creatorPriced: true },
+  { code: 'creator_location_video', name: 'Creator-Location Video', description: 'Creator promotes the product from their usual filming location.', creatorPriced: true },
+  { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'Creator takes an original photo for the advertiser.', creatorPriced: true },
+  { code: 'advertiser_image_post', name: 'Advertiser-Provided Image Post', description: 'Creator publishes an image supplied by the advertiser.', creatorPriced: false },
+  { code: 'story', name: 'Story', description: 'Advertiser purchases a TikTok story placement.', creatorPriced: true },
 ]);
 const TIKTOK_SPONSORSHIP_PACKAGE_CODE = 'creator_location_video';
 const LEGACY_CUSTOM_QUOTE_PACKAGE_CODE = 'brand_visit_video';
@@ -103,6 +108,9 @@ function calculateSocialItemPrice({
   bundled = false,
   performanceMultiplier = 1,
   pricingConfig = DEFAULT_CREATOR_PRICING,
+  // TikTok account profile (social_connections.tiktok_profile): carries the
+  // creator's own package prices. Optional; spreadsheet defaults otherwise.
+  tiktokProfile = null,
 }) {
   if (!['youtube', 'tiktok', 'instagram'].includes(platform)) throw new TypeError('Platform must be youtube, tiktok, or instagram');
   if (!Object.prototype.hasOwnProperty.call(pricingConfig.commitmentDiscounts, commitmentMonths)) {
@@ -114,17 +122,26 @@ function calculateSocialItemPrice({
 
   const platformConfig = pricingConfig[platform];
   if (!platformConfig?.tiers) throw new TypeError(`Pricing is not configured for ${platform}`);
-  const tier = findTier(platformConfig.tiers.map((item) => ({
+  const tiers = platformConfig.tiers.map((item) => ({
     ...item,
     max: item.max === null ? Infinity : item.max,
     packages: item.packagePrices || item.packages,
-  })), audienceCount);
+  }));
+  // No follower minimum: an account below the first tier prices as that tier.
+  const tier = findTier(tiers, audienceCount)
+    || (Number(audienceCount) < tiers[0].min ? tiers[0] : undefined);
   if (!tier) throw new TypeError('No pricing tier found for audience count');
 
   let baseMonthlyPrice;
+  let appliedMultiplier = performanceMultiplier;
   if (platform === 'youtube') {
     if (packageCode !== 'youtube_video') throw new TypeError('Invalid YouTube package');
     baseMonthlyPrice = Math.round(tier.monthlyPrice * (tier.name === 'Test' ? 1 : performanceMultiplier));
+  } else if (platform === 'tiktok' && isCreatorPricedPackage(packageCode)) {
+    // The creator chose this number, so it isn't scaled by performance.
+    // Brands pay it plus Yepper's 5% fee; the creator earns their own price.
+    baseMonthlyPrice = withYepperFee(resolveTikTokPackagePrices(tiktokProfile, audienceCount)[packageCode]);
+    appliedMultiplier = 1;
   } else {
     if (!Object.prototype.hasOwnProperty.call(tier.packages, packageCode)) throw new TypeError('Invalid TikTok package');
     baseMonthlyPrice = Math.round(tier.packages[packageCode] * performanceMultiplier);
@@ -138,12 +155,16 @@ function calculateSocialItemPrice({
   const commitmentDiscountAmount = listSubtotal - (commitmentMonthlyPrice * commitmentMonths);
   const totalPrice = monthlyPrice * commitmentMonths;
   const bundleDiscountAmount = (commitmentMonthlyPrice * commitmentMonths) - totalPrice;
-  const creatorShare = resolveCreatorShare({
-    creatorId,
-    sourceCreatorId: source_creator_id,
-    creatorShare: pricingConfig.creatorShare,
-    ownLinkCreatorShare: pricingConfig.ownLinkCreatorShare,
-  });
+  const creatorPriced = platform === 'tiktok' && isCreatorPricedPackage(packageCode);
+  // Creator-priced packages: everything except Yepper's 5% goes to the creator.
+  const creatorShare = creatorPriced
+    ? 1 / (1 + YEPPER_TIKTOK_FEE_RATE)
+    : resolveCreatorShare({
+      creatorId,
+      sourceCreatorId: source_creator_id,
+      creatorShare: pricingConfig.creatorShare,
+      ownLinkCreatorShare: pricingConfig.ownLinkCreatorShare,
+    });
   const creatorEarnings = Math.round(totalPrice * creatorShare);
 
   return {
@@ -162,7 +183,9 @@ function calculateSocialItemPrice({
     totalPrice,
     creatorEarnings,
     yepperRevenue: totalPrice - creatorEarnings,
-    performanceMultiplier: tier.name === 'Test' ? 1 : performanceMultiplier,
+    performanceMultiplier: tier.name === 'Test' ? 1 : appliedMultiplier,
+    creatorPriced,
+    yepperFeeRate: creatorPriced ? YEPPER_TIKTOK_FEE_RATE : null,
   };
 }
 

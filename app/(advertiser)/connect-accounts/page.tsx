@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { api, AUTH_ENDPOINTS, SOCIAL_ENDPOINTS } from '@/app/_lib/api';
 import type { YouTubePricingResult } from '@/app/_lib/pricing/youtubePricing';
 import type { AuthResponse, User } from '@/app/_types/auth';
+// Instagram connect: PAUSED. Uncomment to restore (and the card render below).
+// import InstagramConnectCard from '@/app/_components/dashboard/InstagramConnectCard';
 import {
   ArrowDownTrayIcon, 
   ArrowPathIcon,
@@ -597,6 +599,14 @@ export default function ConnectAccountsPage() {
           </button>
         )}
       </div>
+
+      {/* Instagram connect: PAUSED. Uncomment to restore (and the import above).
+      {process.env.NEXT_PUBLIC_INSTAGRAM_CONNECT_ENABLED === 'true' && !socialLocked && (
+        <div className="mb-3">
+          <InstagramConnectCard creatorId={user?.id ? String(user.id) : null} />
+        </div>
+      )}
+      */}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {PLATFORMS.filter((platform) => !platform.comingSoon).map((platform) => {

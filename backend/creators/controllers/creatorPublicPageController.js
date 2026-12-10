@@ -90,16 +90,21 @@ exports.getPublicProfile = async (req, res) => {
             performanceMultiplier: performance.multiplier, pricingConfig,
           }).monthlyPrice,
         }]
-        : platform === 'tiktok' && audienceCount >= 1_000
-          ? TIKTOK_PACKAGES.map((item) => ({
-            code: item.code,
-            name: item.name,
-            description: item.description,
-            monthlyPrice: calculateSocialItemPrice({
-              platform, audienceCount, packageCode: item.code,
-              performanceMultiplier: performance.multiplier, pricingConfig,
-            }).monthlyPrice,
-          }))
+        : platform === 'tiktok'
+          // Only the packages the creator offers, at the prices they set.
+          ? TIKTOK_PACKAGES
+            .filter((item) => !Array.isArray(connection.tiktok_profile?.enabledPackages)
+              || connection.tiktok_profile.enabledPackages.includes(item.code))
+            .map((item) => ({
+              code: item.code,
+              name: item.name,
+              description: item.description,
+              monthlyPrice: calculateSocialItemPrice({
+                platform, audienceCount, packageCode: item.code,
+                performanceMultiplier: performance.multiplier, pricingConfig,
+                tiktokProfile: connection.tiktok_profile,
+              }).monthlyPrice,
+            }))
           : [];
       return {
         platform,

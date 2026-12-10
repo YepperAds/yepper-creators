@@ -1,12 +1,12 @@
+import { backendAuthHeaders } from '@/app/_lib/backend-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 const CREATOR_API = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
 
 export async function GET(req: NextRequest) {
-  const cookieHeader = req.headers.get('cookie') ?? '';
   try {
     const upstream = await fetch(`${CREATOR_API}/api/social/creator-page/overview`, {
-      headers: { Accept: 'application/json', cookie: cookieHeader },
+      headers: { Accept: 'application/json', ...backendAuthHeaders(req) },
       cache: 'no-store',
     });
     const text = await upstream.text();

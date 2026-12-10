@@ -42,6 +42,7 @@ router.put('/mock-accounts/:creatorId/payment-mode', adminAuth, ctrl.setMockAcco
 router.get('/tiktoks',                         adminAuth, ctrl.getTiktokers);
 router.post('/tiktoks/manual',                  adminAuth, ctrl.createManualTiktoker);
 router.delete('/tiktoks/manual/:creatorId',     adminAuth, ctrl.deleteManualTiktoker);
+router.put('/tiktoks/manual/:creatorId/package-prices', adminAuth, ctrl.updateManualTiktokerPrices);
 router.get('/users/:userId',                   adminAuth, ctrl.getUserDetail);
 router.get('/grants',                          adminAuth, ctrl.getGrants);
 router.get('/stats',                           adminAuth, ctrl.getStats);

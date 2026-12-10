@@ -32,7 +32,7 @@ exports.quote = async (req, res) => {
     const creatorIds = [...new Set(normalized.map((selection) => Number(selection.creatorId)))];
     const providers = [...new Set(normalized.map((selection) => selection.platform))];
     const connections = await query(
-      `SELECT creator_id::text AS creator_id, provider, followers_count
+      `SELECT creator_id::text AS creator_id, provider, followers_count, tiktok_profile
        FROM social_connections
        WHERE creator_id = ANY($1::int[]) AND provider = ANY($2::text[])`,
       [creatorIds, providers],
@@ -42,6 +42,11 @@ exports.quote = async (req, res) => {
         `${connection.creator_id}:${connection.provider}`,
         Number(connection.followers_count || 0),
       ]),
+    );
+    const tiktokProfileByCreator = new Map(
+      connections.rows
+        .filter((connection) => connection.provider === 'tiktok')
+        .map((connection) => [connection.creator_id, connection.tiktok_profile || null]),
     );
 
     const items = normalized.map((selection) => {
@@ -54,6 +59,7 @@ exports.quote = async (req, res) => {
       return {
         ...selection,
         audienceCount: audienceByCreatorPlatform.get(key),
+        tiktokProfile: selection.platform === 'tiktok' ? tiktokProfileByCreator.get(selection.creatorId) ?? null : null,
       };
     });
     const pricingConfig = await getActiveCreatorPricingConfig();

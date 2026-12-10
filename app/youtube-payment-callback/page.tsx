@@ -20,15 +20,18 @@ function YoutubePaymentCallbackContent() {
       const isTikTok = searchParams.get('kind') === 'tiktok';
       const isYoutubePackage = searchParams.get('kind') === 'youtube-package';
       const isCreatorQuote = searchParams.get('kind') === 'creator-quote';
+      const isDapy = searchParams.get('kind') === 'dapy';
 
       if (flwStatus === 'cancelled') {
-        if ((isTikTok || isYoutubePackage || isCreatorQuote) && tx_ref) {
+        if ((isTikTok || isYoutubePackage || isCreatorQuote || isDapy) && tx_ref) {
           const token = getToken();
           const cancelUrl = isTikTok
             ? `${BACKEND_URL}/api/social/tiktok/sponsorships/cancel-payment`
             : isYoutubePackage
               ? `${BACKEND_URL}/api/social/youtube/channel-requests/cancel-payment`
-              : `${BACKEND_URL}/api/social/custom-quotes/cancel-payment`;
+              : isDapy
+                ? `${BACKEND_URL}/api/social/dapy/cancel-payment`
+                : `${BACKEND_URL}/api/social/custom-quotes/cancel-payment`;
           await fetch(cancelUrl, {
             method: 'POST',
             credentials: 'include',
@@ -40,7 +43,7 @@ function YoutubePaymentCallbackContent() {
           }).catch(() => {});
         }
         setStatus('failed');
-        setMessage(isCreatorQuote
+        setMessage(isCreatorQuote || isDapy
           ? 'Payment was cancelled. No charge was completed.'
           : isYoutubePackage
             ? 'Payment was cancelled. No charge was completed.'
@@ -63,7 +66,9 @@ function YoutubePaymentCallbackContent() {
             ? `${BACKEND_URL}/api/social/youtube/channel-requests/verify-payment`
             : isCreatorQuote
               ? `${BACKEND_URL}/api/social/custom-quotes/verify-payment`
-              : `${BACKEND_URL}/api/social/youtube/ad-spaces/claim/verify`;
+              : isDapy
+                ? `${BACKEND_URL}/api/social/dapy/verify-payment`
+                : `${BACKEND_URL}/api/social/youtube/ad-spaces/claim/verify`;
         const res = await fetch(verifyUrl, {
           method: 'POST',
           credentials: 'include',
@@ -77,7 +82,7 @@ function YoutubePaymentCallbackContent() {
 
         if (json.success) {
           setStatus('success');
-          setMessage(json.message || (isTikTok ? 'TikTok sponsorship booked successfully!' : isYoutubePackage ? 'YouTube package booked successfully!' : isCreatorQuote ? 'Custom quote payment verified!' : 'Payment successful: ad slot claimed!'));
+          setMessage(json.message || (isTikTok ? 'TikTok sponsorship booked successfully!' : isYoutubePackage ? 'YouTube package booked successfully!' : isCreatorQuote ? 'Custom quote payment verified!' : isDapy ? 'dapY paid. The creator has been notified.' : 'Payment successful: ad slot claimed!'));
           setTimeout(() => router.push('/'), 3000);
         } else {
           setStatus('failed');

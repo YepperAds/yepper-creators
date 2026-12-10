@@ -79,6 +79,18 @@ router.post('/api/social/custom-quotes/cancel-payment', creatorCustomQuotes.canc
 router.get('/api/social/stats',                 controller.getSocialStats);
 router.get('/api/social/tiktok/profile',        controller.getTikTokProfile);
 router.post('/api/social/tiktok/profile',       controller.updateTikTokProfile);
+router.post('/api/social/tiktok/package-prices', controller.updateTikTokPackagePrices);
+
+// dapY: creator-negotiated deals (3% Yepper fee, paid through a shared link).
+const creatorDapy = require('../controllers/creatorDapyController');
+router.get('/api/social/dapy/options', creatorDapy.getOptions);
+router.get('/api/social/dapy', creatorDapy.listDeals);
+router.post('/api/social/dapy', creatorDapy.createDeal);
+router.delete('/api/social/dapy/:id', creatorDapy.cancelDeal);
+router.get('/api/social/dapy/public/:code', creatorDapy.getPublicDeal);
+router.post('/api/social/dapy/public/:code/pay', creatorDapy.initiatePayment);
+router.post('/api/social/dapy/verify-payment', creatorDapy.verifyPayment);
+router.post('/api/social/dapy/cancel-payment', creatorDapy.cancelPayment);
 router.post('/api/social/tiktok/sponsorships/verify-payment', tiktokSponsorship.verifyPayment);
 router.post('/api/social/tiktok/sponsorships/cancel-payment', tiktokSponsorship.cancelPayment);
 router.get('/api/social/tiktok/sponsorships/:creatorId/quote', tiktokSponsorship.getQuote);
@@ -146,6 +158,14 @@ router.post('/api/social/youtube/ad-spaces/claim/verify',     claimPayment.verif
 router.get('/api/social/ad-claims/pending',                   adSpaces.getPendingClaims);
 
 // ─── Social OAuth ─────────────────────────────────────────────────────────────
+// ── Instagram connect: PAUSED (commented out until we resume Instagram) ──────
+// To restore: uncomment these lines (keep them before the generic :provider routes).
+// const instagramConnect = require('../controllers/instagramConnectController');
+// router.get('/api/connect/instagram',          instagramConnect.start);
+// router.get('/api/connect/instagram/callback', instagramConnect.callback);
+// router.get('/api/social/instagram/status',    instagramConnect.status);
+// router.post('/api/social/instagram/refresh',  instagramConnect.refresh);
+// router.post('/api/social/instagram/disconnect', instagramConnect.disconnect);
 router.get('/api/connect/:provider',          controller.socialConnect);
 router.get('/api/connect/:provider/callback', controller.socialConnectCallback);
 

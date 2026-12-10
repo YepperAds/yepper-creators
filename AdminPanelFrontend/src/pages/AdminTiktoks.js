@@ -23,6 +23,95 @@ const inputStyle = {
 
 const labelStyle = { display: 'block', color: '#555', fontSize: 12, fontWeight: 600 };
 
+// TikTok package prices (see backend/creators/utils/tiktokPackagePrices.js).
+// Creators set their own; admins set them for manually added (mock) accounts.
+// The Advertiser-Provided Image Post is priced by Yepper's pricing config.
+const PRICE_PACKAGES = [
+  { code: 'brand_visit_video', label: 'Brand visit' },
+  { code: 'creator_location_video', label: 'Location video' },
+  { code: 'creator_captured_photo', label: 'Photo' },
+  { code: 'story', label: 'Story' },
+];
+const MIN_PRICE = 500;
+const MAX_PRICE = 50000000;
+
+function PriceCell({ creator, onSave }) {
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const prices = creator.packagePrices || {};
+  const editable = creator.isManuallyAdded;
+
+  const start = (code) => {
+    if (!editable) return;
+    setEditing(code);
+    setDraft(String(prices[code] ?? ''));
+    setError('');
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    const value = Number(String(draft).replace(/[,\s]/g, ''));
+    if (!Number.isInteger(value) || value < MIN_PRICE || value > MAX_PRICE) {
+      setError(`Whole number, ${MIN_PRICE.toLocaleString()}–${MAX_PRICE.toLocaleString()}`);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await onSave(creator, { ...prices, [editing]: value });
+      setEditing(null);
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ display: 'grid', gap: 3, minWidth: 210 }}>
+      {PRICE_PACKAGES.map(({ code, label }) => (
+        editing === code ? (
+          <form key={code} onSubmit={save} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: 12, color: '#555', width: 92 }}>{label}</span>
+            <input
+              autoFocus
+              inputMode="numeric"
+              value={draft}
+              onChange={event => setDraft(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Escape') setEditing(null); }}
+              aria-label={`${label} price per month (RWF)`}
+              style={{ width: 86, padding: '3px 6px', border: '1px solid #111', borderRadius: 5, fontSize: 12, textAlign: 'right' }}
+            />
+            <button type="submit" disabled={busy} style={{ padding: '3px 7px', border: '1px solid #111', borderRadius: 5, background: '#111', color: '#fff', fontSize: 11, fontWeight: 700, cursor: busy ? 'wait' : 'pointer' }}>{busy ? '…' : 'Save'}</button>
+            <button type="button" onClick={() => setEditing(null)} style={{ padding: '3px 6px', border: '1px solid #d5d9e0', borderRadius: 5, background: '#fff', fontSize: 11, cursor: 'pointer' }}>✕</button>
+          </form>
+        ) : (
+          <button
+            key={code}
+            type="button"
+            onClick={() => start(code)}
+            disabled={!editable}
+            title={editable ? 'Click to change this price' : 'Set by the creator'}
+            style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '2px 6px', margin: '0 -6px', border: 'none', borderRadius: 5, background: 'transparent', cursor: editable ? 'pointer' : 'default', fontSize: 12, textAlign: 'left' }}
+            onMouseEnter={event => { if (editable) event.currentTarget.style.background = '#f2f4f7'; }}
+            onMouseLeave={event => { event.currentTarget.style.background = 'transparent'; }}
+          >
+            <span style={{ color: '#555' }}>{label}</span>
+            <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+              {prices[code] != null ? Number(prices[code]).toLocaleString() : '—'}
+              {editable && <span style={{ marginLeft: 5, color: '#98a2b3' }}>✎</span>}
+            </span>
+          </button>
+        )
+      ))}
+      <span style={{ fontSize: 11, color: '#98a2b3' }}>Image post: set by Yepper{creator.priceTier ? ` · ${creator.priceTier} tier` : ''}</span>
+      {error && <span role="alert" style={{ fontSize: 11, color: '#c53030' }}>{error}</span>}
+    </div>
+  );
+}
+
 export default function AdminTiktoks() {
   const { adminHeaders } = useAdminAuth();
   const [tiktoks, setTiktoks] = useState([]);
@@ -134,6 +223,17 @@ export default function AdminTiktoks() {
     }
   };
 
+  const savePrices = async (creator, packagePrices) => {
+    const response = await adminFetch(`/tiktoks/manual/${encodeURIComponent(creator._id)}/package-prices`, {
+      method: 'PUT',
+      body: JSON.stringify({ packagePrices }),
+    }, adminHeaders);
+    setTiktoks(current => current.map(item => (
+      item._id === creator._id ? { ...item, ...response.data } : item
+    )));
+    setNotice(`Prices updated for ${creator.channelName || creator.name || 'this TikTok profile'}.`);
+  };
+
   const pages = Math.ceil(total / 20);
 
   return (
@@ -202,16 +302,16 @@ export default function AdminTiktoks() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['Name', 'TikTok profile', 'Followers', 'Listing', 'Payment mode', 'Connected / added', 'Actions'].map(heading => (
+              {['Name', 'TikTok profile', 'Followers', 'Prices / month (RWF)', 'Listing', 'Payment mode', 'Connected / added', 'Actions'].map(heading => (
                 <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
+              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : tiktoks.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No TikTok profiles found</td></tr>
+              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No TikTok profiles found</td></tr>
             ) : tiktoks.map(creator => (
               <tr key={creator._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{creator.name}</td>
@@ -221,6 +321,9 @@ export default function AdminTiktoks() {
                     : `@${creator.channelName || '—'}`}
                 </td>
                 <td style={{ padding: '12px 16px', color: '#666' }}>{Number(creator.followers || 0).toLocaleString()}</td>
+                <td style={{ padding: '10px 16px', verticalAlign: 'top' }}>
+                  <PriceCell creator={creator} onSave={savePrices} />
+                </td>
                 <td style={{ padding: '12px 16px' }}>
                   {creator.isManuallyAdded
                     ? <span style={{ padding: '2px 6px', borderRadius: 999, background: '#edf2ff', color: '#3c5285', fontSize: 10, fontWeight: 700 }}>MANUAL</span>

@@ -22,6 +22,15 @@ const { resolveCreatorShare } = require('../utils/creatorShare');
 const { evaluatePerformance, getCreatorPerformance } = require('../utils/creatorPerformance');
 const { fetchLatestTikTokVideo } = require('./tiktokSponsorshipController');
 const { TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
+const {
+  CREATOR_PRICED_TIKTOK_PACKAGES,
+  resolveTikTokPackagePrices,
+  defaultTikTokPackagePrices,
+  sanitizeTikTokPackagePrices,
+  tiktokDefaultTier,
+  withYepperFee,
+  YEPPER_TIKTOK_FEE_RATE,
+} = require('../utils/tiktokPackagePrices');
 const { AD_SIZES } = require('../utils/adOverlay');
 const {
   shouldBypassProcessingBudget,
@@ -464,6 +473,7 @@ exports.manualConnectSocial = async (req, res) => {
          profile_url=EXCLUDED.profile_url, avatar_url=EXCLUDED.avatar_url`,
       [session, provider, channelName, Number(followers) || 0, profileUrl, avatar ? String(avatar).trim() : null],
     );
+    if (provider === 'tiktok') await seedTikTokPackagePrices(session);
     return res.json({ success: true });
   } catch (err) {
     console.error('[creators] manualConnectSocial error:', err);
@@ -547,17 +557,97 @@ function normalizeTikTokMediaKit(profile) {
   return { postsPerWeek, sponsoredPostsPerMonth, enabledPackages };
 }
 
+// A newly connected TikTok account starts with the pricing-sheet defaults for
+// its follower tier. Never overwrites prices the creator has already set.
+async function seedTikTokPackagePrices(creatorId) {
+  const result = await query(
+    `SELECT followers_count FROM social_connections
+     WHERE creator_id = $1 AND provider = 'tiktok' AND (tiktok_profile -> 'packagePrices') IS NULL`,
+    [creatorId],
+  );
+  if (!result.rowCount) return;
+  await query(
+    `UPDATE social_connections
+     SET tiktok_profile = jsonb_set(COALESCE(tiktok_profile, '{}'::jsonb), '{packagePrices}', $1::jsonb, true)
+     WHERE creator_id = $2 AND provider = 'tiktok' AND (tiktok_profile -> 'packagePrices') IS NULL`,
+    [JSON.stringify(defaultTikTokPackagePrices(result.rows[0].followers_count)), creatorId],
+  );
+}
+
+// What a TikTok account charges per package (1-month price, RWF), for the
+// creator dashboard and the admin panel. Image Post is Yepper-priced, so it's
+// reported separately and isn't editable.
+function tiktokPricingSummary(profile, followers) {
+  const saved = profile?.packagePrices && typeof profile.packagePrices === 'object' ? profile.packagePrices : {};
+  const packagePrices = resolveTikTokPackagePrices(profile, followers);
+  return {
+    // What the creator earns per month (what they typed)…
+    packagePrices,
+    // …and what brands see and pay: + Yepper's 5% fee.
+    advertiserPackagePrices: Object.fromEntries(Object.entries(packagePrices).map(([code, value]) => [code, withYepperFee(value)])),
+    yepperFeeRate: YEPPER_TIKTOK_FEE_RATE,
+    defaultPackagePrices: defaultTikTokPackagePrices(followers),
+    customizedPackages: CREATOR_PRICED_TIKTOK_PACKAGES.filter((code) => Number.isInteger(Number(saved[code])) && saved[code] !== undefined),
+    priceTier: tiktokDefaultTier(followers).name,
+    followers: Number(followers || 0),
+  };
+}
+exports.tiktokPricingSummary = tiktokPricingSummary;
+
+/** Writes validated package prices into a TikTok account's profile. */
+async function saveTikTokPackagePrices(creatorId, input, { mockOnly = false } = {}) {
+  const { prices, error } = sanitizeTikTokPackagePrices(input);
+  if (error) return { status: 400, body: { success: false, message: error } };
+  const result = await query(
+    `UPDATE social_connections sc
+     SET tiktok_profile = jsonb_set(COALESCE(sc.tiktok_profile, '{}'::jsonb), '{packagePrices}', $1::jsonb, true)
+     FROM creators c
+     WHERE c.id = sc.creator_id AND sc.creator_id = $2 AND sc.provider = 'tiktok'
+       ${mockOnly ? 'AND c.is_mock = TRUE' : ''}
+     RETURNING sc.tiktok_profile, sc.followers_count`,
+    [JSON.stringify(prices), creatorId],
+  );
+  if (!result.rowCount) {
+    return { status: 404, body: { success: false, message: mockOnly ? 'Manually added TikTok profile not found' : 'TikTok is not connected' } };
+  }
+  return {
+    status: 200,
+    body: { success: true, data: tiktokPricingSummary(result.rows[0].tiktok_profile, result.rows[0].followers_count) },
+  };
+}
+exports.saveTikTokPackagePrices = saveTikTokPackagePrices;
+
+// POST /api/social/tiktok/package-prices — the signed-in creator sets their own prices.
+exports.updateTikTokPackagePrices = async (req, res) => {
+  const creatorId = getCreatorId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to update your TikTok prices' });
+  try {
+    const { status, body } = await saveTikTokPackagePrices(creatorId, req.body?.packagePrices);
+    return res.status(status).json(body);
+  } catch (err) {
+    console.error('[creators] updateTikTokPackagePrices error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to save TikTok prices' });
+  }
+};
+
 exports.getTikTokProfile = async (req, res) => {
   const creatorId = getCreatorId(req);
   if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view your TikTok profile' });
 
   try {
     const result = await query(
-      `SELECT tiktok_profile FROM social_connections WHERE creator_id = $1 AND provider = 'tiktok' LIMIT 1`,
+      `SELECT tiktok_profile, followers_count FROM social_connections WHERE creator_id = $1 AND provider = 'tiktok' LIMIT 1`,
       [creatorId],
     );
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'TikTok is not connected' });
-    return res.json({ success: true, data: normalizeTikTokMediaKit(result.rows[0].tiktok_profile) || {} });
+    const row = result.rows[0];
+    return res.json({
+      success: true,
+      data: {
+        ...(normalizeTikTokMediaKit(row.tiktok_profile) || {}),
+        ...tiktokPricingSummary(row.tiktok_profile, row.followers_count),
+      },
+    });
   } catch (err) {
     console.error('[creators] getTikTokProfile error:', err);
     return res.status(500).json({ success: false, message: 'Failed to load TikTok profile' });
@@ -584,8 +674,9 @@ exports.updateTikTokProfile = async (req, res) => {
 
   const profile = { postsPerWeek, sponsoredPostsPerMonth, enabledPackages: [...new Set(enabledPackages)] };
   try {
+    // Merge, so saving capacity/packages never wipes the creator's prices.
     const result = await query(
-      `UPDATE social_connections SET tiktok_profile = $1::jsonb
+      `UPDATE social_connections SET tiktok_profile = COALESCE(tiktok_profile, '{}'::jsonb) || $1::jsonb
        WHERE creator_id = $2 AND provider = 'tiktok' RETURNING tiktok_profile`,
       [JSON.stringify(profile), creatorId],
     );
@@ -924,15 +1015,15 @@ exports.getPublicCreators = async (req, res) => {
           performanceMultiplier: performance.multiplier,
           pricingConfig,
         }).monthlyPrice
-        : followers >= 1_000
-          ? calculateSocialItemPrice({
+        : Math.min(...(tiktokProfile?.enabledPackages?.length ? tiktokProfile.enabledPackages : TIKTOK_PACKAGES.map((item) => item.code))
+          .map((code) => calculateSocialItemPrice({
             platform: 'tiktok',
             audienceCount: followers,
-            packageCode: 'creator_location_video',
+            packageCode: code,
             performanceMultiplier: performance.multiplier,
             pricingConfig,
-          }).monthlyPrice
-          : null;
+            tiktokProfile: r.tiktok_profile,
+          }).monthlyPrice));
       return {
         id:          String(r.id),
         profileUsername: r.profile_username || null,
@@ -1664,6 +1755,7 @@ exports.socialConnectCallback = async (req, res) => {
            connected_at=NOW()`,
         [creatorId, 'tiktok', String(username).trim(), followers, profileUrl, avatarUrl, tokenData.access_token || null, tokenData.refresh_token || null, 0, 0, Number(tokenData.expires_in || 0), tiktokUser?.open_id || tiktokUser?.union_id || null],
       );
+      await seedTikTokPackagePrices(creatorId).catch((err) => console.error('[creators] TikTok price seeding failed:', err?.message));
 
       try {
         const videosUrl = new URL('https://open.tiktokapis.com/v2/video/list/');

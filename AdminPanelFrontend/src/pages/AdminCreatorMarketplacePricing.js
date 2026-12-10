@@ -192,7 +192,9 @@ export default function AdminCreatorMarketplacePricing() {
       {['tiktok', 'instagram'].map((platform) => (
         <PricingTable
           key={platform}
-          title={`${platform === 'tiktok' ? 'TikTok' : 'Instagram'} starting rates (RWF / month)`}
+          title={platform === 'tiktok'
+            ? 'TikTok rates (RWF / month): only the Advertiser-provided image post is used. TikTok creators set their other prices themselves'
+            : 'Instagram starting rates (RWF / month)'}
           tiers={config[platform].tiers}
           packages={SHORT_FORM_PACKAGES}
         >

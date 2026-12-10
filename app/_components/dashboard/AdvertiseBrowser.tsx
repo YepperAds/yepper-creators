@@ -17,6 +17,7 @@ import { getToken } from '@/app/(adsense)/utils/token';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 const TIKTOK_CAMPAIGN_PACKAGES = [
+  { code: 'brand_visit_video', label: 'Brand Visit Video' },
   { code: 'creator_location_video', label: 'Creator-Location Video' },
   { code: 'creator_captured_photo', label: 'Creator-Captured Photo' },
   { code: 'advertiser_image_post', label: 'Advertiser-Provided Image Post' },

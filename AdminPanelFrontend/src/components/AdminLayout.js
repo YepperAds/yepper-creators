@@ -2,88 +2,101 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import {
+  BadgeDollarSign,
+  ChevronLeft,
+  Clapperboard,
+  Flame,
+  Gift,
+  Globe2,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Music2,
+  PanelTop,
+  Users,
+  X,
+  Youtube,
+} from 'lucide-react';
 
 const NAV = [
-  { to: '/',        label: 'Dashboard', icon: '▦',  exact: true },
-  { to: '/users',     label: 'Users',     icon: '👤' },
-  { to: '/youtubers', label: 'Youtubers', icon: '▶️' },
-  { to: '/tiktoks',    label: 'TikToks',   icon: '♪' },
-  { to: '/grants',    label: 'Grants',    icon: '🎁' },
-  { to: '/pricing',label: 'Pricing',   icon: '💲' },
-  { to: '/hot-deals', label: 'Hot Deals', icon: '🔥' },
-  { to: '/prospect-websites', label: 'Prospect Sites', icon: '🎯' },
-  { to: '/ad-space-preview', label: 'Ad Space Preview', icon: '🧩' },
-  { to: '/video-studio', label: 'Video Studio', icon: '🎬' },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/users', label: 'Users', icon: Users },
+  { to: '/youtubers', label: 'Youtubers', icon: Youtube },
+  { to: '/tiktoks', label: 'TikToks', icon: Music2 },
+  { to: '/grants', label: 'Grants', icon: Gift },
+  { to: '/pricing', label: 'Pricing', icon: BadgeDollarSign },
+  { to: '/hot-deals', label: 'Hot Deals', icon: Flame },
+  { to: '/prospect-websites', label: 'Prospect Sites', icon: Globe2 },
+  { to: '/ad-space-preview', label: 'Ad Space Preview', icon: PanelTop },
+  { to: '/video-studio', label: 'Video Studio', icon: Clapperboard },
 ];
 
 export default function AdminLayout() {
   const { adminUser, logout } = useAdminAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', background: '#f4f5f7' }}>
-      {/* Sidebar */}
-      <aside style={{
-        width: sidebarOpen ? 240 : 64,
-        background: '#0f0f0f',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'width 0.2s',
-        flexShrink: 0,
-      }}>
-        {/* Logo */}
-        <div style={{ padding: '20px 16px', borderBottom: '1px solid #222', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {sidebarOpen && <span style={{ color: 'var(--admin-text-on-inverse)', fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>Yepper Admin</span>}
-          <button onClick={() => setSidebarOpen(o => !o)} style={{ background: 'none', border: 'none', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', fontSize: 18, padding: 4 }}>
-            {sidebarOpen ? '◀' : '▶'}
+    <div className={`admin-shell${sidebarOpen ? '' : ' admin-shell--collapsed'}`}>
+      <header className="admin-mobile-header">
+        <button type="button" className="admin-icon-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
+          <Menu size={20} />
+        </button>
+        <span className="admin-mobile-title">Yepper Admin</span>
+      </header>
+
+      <button
+        type="button"
+        className={`admin-sidebar-backdrop${mobileOpen ? ' is-open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-label="Close navigation"
+        tabIndex={mobileOpen ? 0 : -1}
+      />
+
+      <aside className={`admin-sidebar${mobileOpen ? ' is-open' : ''}`} aria-label="Admin navigation">
+        <div className="admin-sidebar-header">
+          <span className="admin-brand">Yepper <span>Admin</span></span>
+          <button type="button" className="admin-icon-button admin-sidebar-toggle" onClick={() => setSidebarOpen(o => !o)} aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}>
+            <ChevronLeft size={18} className={sidebarOpen ? '' : 'is-flipped'} />
+          </button>
+          <button type="button" className="admin-icon-button admin-sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
+            <X size={20} />
           </button>
         </div>
 
-        {/* Nav */}
-        <nav style={{ flex: 1, padding: '12px 0' }}>
-          {NAV.map(({ to, label, icon, exact }) => (
+        <nav className="admin-nav">
+          {NAV.map(({ to, label, icon: Icon, exact }) => (
             <NavLink
               key={to}
               to={to}
               end={exact}
-              style={({ isActive }) => ({
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '10px 20px',
-                color: isActive ? 'var(--admin-text-on-inverse)' : 'var(--admin-text-on-inverse-muted)',
-                background: isActive ? '#1a1a1a' : 'transparent',
-                textDecoration: 'none',
-                fontSize: 14,
-                fontWeight: isActive ? 600 : 400,
-                borderLeft: isActive ? '3px solid var(--admin-border)' : '3px solid transparent',
-                transition: 'all 0.15s',
-              })}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) => `admin-nav-link${isActive ? ' is-active' : ''}`}
+              title={sidebarOpen ? undefined : label}
             >
-              <span style={{ fontSize: 16, flexShrink: 0 }}>{icon}</span>
-              {sidebarOpen && <span>{label}</span>}
+              <Icon size={19} strokeWidth={2} />
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>
 
-        {/* User row */}
-        <div style={{ padding: '16px 20px', borderTop: '1px solid #222' }}>
-          {sidebarOpen && <div style={{ color: 'var(--admin-text-on-inverse-muted)', fontSize: 12, marginBottom: 8 }}>Signed in as <strong style={{ color: 'var(--admin-text-on-inverse)' }}>{adminUser}</strong></div>}
-          <button
-            onClick={handleLogout}
-            style={{ background: '#1a1a1a', border: '1px solid #333', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', padding: '8px 14px', borderRadius: 6, fontSize: 13, width: sidebarOpen ? '100%' : 'auto' }}
-          >
-            {sidebarOpen ? 'Sign out' : '⏻'}
+        <div className="admin-user">
+          <div className="admin-user-name">Signed in as <strong>{adminUser}</strong></div>
+          <button type="button" onClick={handleLogout} className="admin-logout">
+            <LogOut size={16} />
+            <span>Sign out</span>
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main style={{ flex: 1, overflow: 'auto', padding: '28px 32px' }}>
-        <Outlet />
+      <main className="admin-main">
+        <div className="admin-page">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

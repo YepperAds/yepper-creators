@@ -33,6 +33,7 @@ const {
   YEPPER_TIKTOK_FEE_RATE,
 } = require('../utils/tiktokPackagePrices');
 const { AD_SIZES } = require('../utils/adOverlay');
+const { getCreatorPackages, getCreatorPackage, updateCreatorPackages } = require('../utils/creatorPackages');
 const {
   shouldBypassProcessingBudget,
 } = require('../utils/processingBudget');
@@ -454,7 +455,7 @@ exports.manualConnectSocial = async (req, res) => {
   const session = getCreatorId(req);
   if (!session) return res.status(401).json({ success: false });
   const { provider } = req.params;
-  if (!['youtube', 'tiktok'].includes(provider)) {
+  if (!['youtube', 'tiktok', 'instagram'].includes(provider)) {
     return res.status(400).json({ success: false, message: 'Unsupported provider' });
   }
   const { username, followers, avatar } = req.body;
@@ -464,7 +465,9 @@ exports.manualConnectSocial = async (req, res) => {
   const channelName = String(username).trim().replace(/^@+/, '');
   const profileUrl = provider === 'tiktok'
     ? `https://www.tiktok.com/@${encodeURIComponent(channelName)}`
-    : `https://www.youtube.com/@${encodeURIComponent(channelName)}`;
+    : provider === 'instagram'
+      ? `https://www.instagram.com/${encodeURIComponent(channelName)}`
+      : `https://www.youtube.com/@${encodeURIComponent(channelName)}`;
   try {
     await query(
       `INSERT INTO social_connections (creator_id, provider, username, followers_count, profile_url, avatar_url, access_token, refresh_token, total_views, total_posts)
@@ -599,21 +602,35 @@ exports.tiktokPricingSummary = tiktokPricingSummary;
 async function saveTikTokPackagePrices(creatorId, input, { mockOnly = false } = {}) {
   const { prices, error } = sanitizeTikTokPackagePrices(input);
   if (error) return { status: 400, body: { success: false, message: error } };
-  const result = await query(
-    `UPDATE social_connections sc
-     SET tiktok_profile = jsonb_set(COALESCE(sc.tiktok_profile, '{}'::jsonb), '{packagePrices}', $1::jsonb, true)
-     FROM creators c
-     WHERE c.id = sc.creator_id AND sc.creator_id = $2 AND sc.provider = 'tiktok'
-       ${mockOnly ? 'AND c.is_mock = TRUE' : ''}
-     RETURNING sc.tiktok_profile, sc.followers_count`,
-    [JSON.stringify(prices), creatorId],
+  const account = await query(
+    `SELECT sc.tiktok_profile, sc.followers_count
+     FROM social_connections sc JOIN creators c ON c.id = sc.creator_id
+     WHERE sc.creator_id = $1 AND sc.provider = 'tiktok'
+       ${mockOnly ? 'AND c.is_mock = TRUE' : ''}`,
+    [creatorId],
   );
-  if (!result.rowCount) {
+  if (!account.rowCount) {
     return { status: 404, body: { success: false, message: mockOnly ? 'Manually added TikTok profile not found' : 'TikTok is not connected' } };
   }
+  await updateCreatorPackages(creatorId, CREATOR_PRICED_TIKTOK_PACKAGES.map((code) => ({
+    platform: 'tiktok',
+    packageCode: code,
+    creatorPrice: prices[code],
+  })));
+  const packages = await getCreatorPackages(creatorId, { includeDisabled: true });
+  const packagePrices = Object.fromEntries(CREATOR_PRICED_TIKTOK_PACKAGES.map((code) => [
+    code,
+    packages.find((item) => item.platform === 'tiktok' && item.code === code)?.creatorPrice,
+  ]));
   return {
     status: 200,
-    body: { success: true, data: tiktokPricingSummary(result.rows[0].tiktok_profile, result.rows[0].followers_count) },
+    body: {
+      success: true,
+      data: tiktokPricingSummary(
+        { ...account.rows[0].tiktok_profile, packagePrices },
+        account.rows[0].followers_count,
+      ),
+    },
   };
 }
 exports.saveTikTokPackagePrices = saveTikTokPackagePrices;
@@ -637,22 +654,28 @@ exports.updateTikTokPackagePrices = async (req, res) => {
 async function saveYoutubeMonthlyPrice(creatorId, input, { mockOnly = false } = {}) {
   const { price, error } = sanitizeYoutubeMonthlyPrice(input);
   if (error) return { status: 400, body: { success: false, message: error } };
-  const result = await query(
-    `UPDATE social_connections sc
-     SET tiktok_profile = jsonb_set(COALESCE(sc.tiktok_profile, '{}'::jsonb), '{monthlyPrice}', to_jsonb($1::int), true)
-     FROM creators c
-     WHERE c.id = sc.creator_id AND sc.creator_id = $2 AND sc.provider = 'youtube'
-       ${mockOnly ? 'AND c.is_mock = TRUE' : ''}
-     RETURNING sc.tiktok_profile, sc.followers_count`,
-    [price, creatorId],
+  const account = await query(
+    `SELECT sc.followers_count, c.is_mock
+     FROM social_connections sc JOIN creators c ON c.id = sc.creator_id
+     WHERE sc.creator_id = $1 AND sc.provider = 'youtube'
+       ${mockOnly ? 'AND c.is_mock = TRUE' : ''}`,
+    [creatorId],
   );
-  if (!result.rowCount) {
+  if (!account.rowCount) {
     return { status: 404, body: { success: false, message: mockOnly ? 'Mock YouTube channel not found' : 'YouTube is not connected' } };
   }
+  await updateCreatorPackages(creatorId, [{ platform: 'youtube', packageCode: 'youtube_video', creatorPrice: price }]);
   const pricingConfig = await getActiveCreatorPricingConfig();
   return {
     status: 200,
-    body: { success: true, data: youtubePricingSummary(result.rows[0].tiktok_profile, result.rows[0].followers_count, pricingConfig) },
+    body: {
+      success: true,
+      data: youtubePricingSummary(
+        { monthlyPrice: price },
+        account.rows[0].followers_count,
+        pricingConfig,
+      ),
+    },
   };
 }
 exports.saveYoutubeMonthlyPrice = saveYoutubeMonthlyPrice;
@@ -667,10 +690,16 @@ exports.getYoutubePricing = async (req, res) => {
       [creatorId],
     );
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'YouTube is not connected' });
+    const packages = await getCreatorPackages(creatorId, { includeDisabled: true });
+    const youtubePackage = packages.find((item) => item.platform === 'youtube' && item.code === 'youtube_video');
     const pricingConfig = await getActiveCreatorPricingConfig();
     return res.json({
       success: true,
-      data: youtubePricingSummary(result.rows[0].tiktok_profile, result.rows[0].followers_count, pricingConfig),
+      data: youtubePricingSummary(
+        { monthlyPrice: youtubePackage?.creatorPrice },
+        result.rows[0].followers_count,
+        pricingConfig,
+      ),
     });
   } catch (err) {
     console.error('[creators] getYoutubePricing error:', err);
@@ -702,11 +731,16 @@ exports.getTikTokProfile = async (req, res) => {
     );
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'TikTok is not connected' });
     const row = result.rows[0];
+    const packages = await getCreatorPackages(creatorId, { includeDisabled: true });
+    const packagePrices = Object.fromEntries(CREATOR_PRICED_TIKTOK_PACKAGES.map((code) => [
+      code,
+      packages.find((item) => item.platform === 'tiktok' && item.code === code)?.creatorPrice,
+    ]));
     return res.json({
       success: true,
       data: {
         ...(normalizeTikTokMediaKit(row.tiktok_profile) || {}),
-        ...tiktokPricingSummary(row.tiktok_profile, row.followers_count),
+        ...tiktokPricingSummary({ ...row.tiktok_profile, packagePrices }, row.followers_count),
       },
     });
   } catch (err) {
@@ -742,6 +776,14 @@ exports.updateTikTokProfile = async (req, res) => {
       [JSON.stringify(profile), creatorId],
     );
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'TikTok is not connected' });
+    await updateCreatorPackages(
+      creatorId,
+      TIKTOK_PACKAGES.map((item) => ({
+        platform: 'tiktok',
+        packageCode: item.code,
+        enabled: profile.enabledPackages.includes(item.code),
+      })),
+    );
     return res.json({ success: true, data: result.rows[0].tiktok_profile });
   } catch (err) {
     console.error('[creators] updateTikTokProfile error:', err);
@@ -860,8 +902,10 @@ exports.createAdCampaign = async (req, res) => {
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
+    const youtubePackage = await getCreatorPackage(creatorId, 'youtube', 'youtube_video');
     const channelCampaignPricing = getYoutubeChannelCampaignPricing(
-      subscribers, packageMonths, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile,
+      subscribers, packageMonths, pricingConfig, performance.multiplier,
+      youtubePackage ? { monthlyPrice: youtubePackage.creatorPrice } : null, subsRes.rows[0]?.tiktok_profile,
     );
     if (!channelCampaignPricing) {
       return res.status(400).json({ success: false, message: 'Invalid YouTube package' });

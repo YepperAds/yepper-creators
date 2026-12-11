@@ -351,6 +351,7 @@ async function initCreatorsDatabase() {
   await require('../../migrations/20261206_creator_custom_quotes').up();
   await require('../../migrations/20261207_creator_public_pages').up();
   await require('../../migrations/20261208_creator_visitor_analytics').up();
+  await require('../../migrations/20261211_creator_profiles_invites_packages').up();
   console.log('[creators] Database schema initialised.');
 }
 

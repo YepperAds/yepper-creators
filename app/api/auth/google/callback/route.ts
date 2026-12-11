@@ -81,8 +81,7 @@ export async function GET(req: NextRequest) {
   // step, the dashboard shows both website and YouTube features to everyone.
   const state = req.nextUrl.searchParams.get('state');
   const from  = state && state.startsWith('/') && !state.startsWith('//') ? state : null;
-  const redirectUrl = new URL(isNewAccount ? '/' : from || '/', origin);
-  if (isNewAccount) redirectUrl.searchParams.set('whatsappSetup', '1');
+  const redirectUrl = new URL(from || (isNewAccount ? '/?whatsappSetup=1' : '/'), origin);
   const res = NextResponse.redirect(redirectUrl);
 
   const cookieOpts = {

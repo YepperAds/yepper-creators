@@ -177,7 +177,7 @@ export default function Header() {
             aria-label="Open account menu"
             aria-expanded={menuOpen}
             aria-controls="account-menu"
-            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-glass-strong ring-2 ring-transparent transition-shadow hover:ring-coral focus-visible:outline-none focus-visible:ring-coral"
+            className="yp-avatar flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-glass-strong ring-2 ring-transparent transition-shadow hover:ring-coral focus-visible:outline-none focus-visible:ring-coral"
           >
             {avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -194,7 +194,7 @@ export default function Header() {
           >
             {stage?.user?.name && (
               <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
-                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-glass-strong">
+                <span className="yp-avatar flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-glass-strong">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <UserIcon className="h-4 w-4 text-subtle" />}
                 </span>

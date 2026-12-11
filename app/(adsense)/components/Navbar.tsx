@@ -80,7 +80,7 @@ const Navbar = () => {
                       className="h-8 w-8 rounded-full object-cover border-2 border-border"
                     />
                   ) : (
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center">
                       <User size={16} className="text-main" />
                     </div>
                   )}
@@ -115,7 +115,7 @@ const Navbar = () => {
                           className="h-14 w-14 rounded-full object-cover border-3 border-border shadow-md"
                         />
                       ) : (
-                        <div className="h-14 w-14 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-md">
+                        <div className="h-14 w-14 rounded-full bg-blue-500 flex items-center justify-center shadow-md">
                           <User size={28} className="text-main" />
                         </div>
                       )}

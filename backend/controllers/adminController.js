@@ -11,6 +11,8 @@ const sendEmailNotification = require('./emailService');
 const { getCampaignProcessingBudget } = require('../creators/utils/processingBudgetService');
 const { TIKTOK_PACKAGES } = require('../creators/utils/socialCampaignPricing');
 const { defaultTikTokPackagePrices } = require('../creators/utils/tiktokPackagePrices');
+const { youtubePricingSummary } = require('../creators/utils/youtubeCreatorPrice');
+const { getActiveCreatorPricingConfig } = require('../creators/utils/creatorPricingConfig');
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -176,7 +178,7 @@ exports.getYoutubers = async (req, res) => {
               c.video_verification_status, c.is_mock, c.accepts_payments,
               sc.username AS channel_name, sc.profile_url AS channel_url,
               sc.avatar_url AS channel_avatar, sc.followers_count AS subscribers,
-              sc.total_views, sc.total_posts, sc.connected_at
+              sc.total_views, sc.total_posts, sc.connected_at, sc.tiktok_profile
        FROM creators c
        JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = 'youtube'
        ${where}
@@ -185,6 +187,7 @@ exports.getYoutubers = async (req, res) => {
       [...params, offset, lim]
     );
 
+    const pricingConfig = await getActiveCreatorPricingConfig();
     const youtubers = ytRes.rows.map(row => ({
       ...safeUser(row),
       channelName: row.channel_name,
@@ -197,6 +200,7 @@ exports.getYoutubers = async (req, res) => {
       totalViews:  row.total_views,
       totalPosts:  row.total_posts,
       connectedAt: row.connected_at,
+      pricing: youtubePricingSummary(row.tiktok_profile, row.subscribers, pricingConfig),
     }));
 
     res.json({ success: true, youtubers, total, page: parseInt(page), limit: lim });
@@ -378,6 +382,18 @@ exports.updateManualTiktokerPrices = async (req, res) => {
   } catch (err) {
     console.error('updateManualTiktokerPrices error:', err);
     return res.status(500).json({ success: false, message: 'Could not save TikTok prices' });
+  }
+};
+
+// PUT /api/admin/youtubers/mocks/:creatorId/price — { monthlyPrice }
+exports.updateMockYoutuberPrice = async (req, res) => {
+  try {
+    const { saveYoutubeMonthlyPrice } = require('../creators/controllers/creatorController');
+    const { status, body } = await saveYoutubeMonthlyPrice(req.params.creatorId, req.body?.monthlyPrice, { mockOnly: true });
+    return res.status(status).json(body);
+  } catch (err) {
+    console.error('updateMockYoutuberPrice error:', err);
+    return res.status(500).json({ success: false, message: 'Could not save YouTube price' });
   }
 };
 

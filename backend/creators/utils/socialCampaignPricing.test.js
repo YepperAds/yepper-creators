@@ -61,8 +61,12 @@ test('calculates platform-specific prices and commitment discounts once', () => 
   });
 
   assert.equal(youtube.tier, 'Nano');
-  assert.equal(youtube.monthlyPrice, 48_935);
-  assert.equal(youtube.totalPrice, 146_805);
+  // Tier price 51,510 is the creator's default; brands pay +5% (54,086), then -5% for 3 months.
+  assert.equal(youtube.baseMonthlyPrice, 54_086);
+  assert.equal(youtube.monthlyPrice, 51_382);
+  assert.equal(youtube.totalPrice, 154_146);
+  assert.equal(youtube.creatorPriced, true);
+  assert.equal(youtube.creatorEarnings, Math.round(154_146 / 1.05));
 
   const tiktok = calculateSocialItemPrice({
     platform: 'tiktok',
@@ -86,7 +90,7 @@ test('calculates platform-specific prices and commitment discounts once', () => 
   assert.equal(sixMonthTikTok.commitmentDiscountRate, 0.1);
 });
 
-test('matches workbook YouTube monthly rates and contract totals for every tier', () => {
+test('YouTube defaults to the workbook tier rate + 5% for every tier and commitment', () => {
   const tiers = [
     { audienceCount: 0, name: 'Test', monthly: [61_830, 58_739, 55_647] },
     { audienceCount: 1_000, name: 'Nano', monthly: [51_510, 48_935, 46_359] },
@@ -108,8 +112,9 @@ test('matches workbook YouTube monthly rates and contract totals for every tier'
         commitmentMonths,
       });
       assert.equal(priced.tier, tier.name);
-      assert.equal(priced.monthlyPrice, tier.monthly[index]);
-      assert.equal(priced.totalPrice, tier.monthly[index] * commitmentMonths);
+      const expected = Math.round(Math.round(tier.monthly[0] * 1.05) * (1 - [0, 0.05, 0.1][index]));
+      assert.equal(priced.monthlyPrice, expected);
+      assert.equal(priced.totalPrice, expected * commitmentMonths);
     }
   }
 });
@@ -136,15 +141,15 @@ test('applies the bundle discount to each selected platform and removes it when 
   ];
   const combined = calculateSocialCampaignPrice(selections);
   assert.equal(combined.bundled, true);
-  assert.equal(combined.platforms.youtube.total, 46_359);
+  assert.equal(combined.platforms.youtube.total, 48_677);
   assert.equal(combined.platforms.tiktok.total, 4_725);
-  assert.equal(combined.crossPlatformDiscount, 5_676);
-  assert.equal(combined.total, 51_084);
+  assert.equal(combined.crossPlatformDiscount, 5_934);
+  assert.equal(combined.total, 53_402);
   assert.equal(combined.creatorEarnings + combined.yepperRevenue, combined.total);
 
   const youtubeOnly = calculateSocialCampaignPrice(selections.slice(0, 1));
   assert.equal(youtubeOnly.bundled, false);
-  assert.equal(youtubeOnly.total, 51_510);
+  assert.equal(youtubeOnly.total, 54_086);
 });
 
 test('cross-platform discount is limited to the same creator and is reported as a separate amount', () => {
@@ -154,7 +159,7 @@ test('cross-platform discount is limited to the same creator and is reported as 
   ];
   const priced = calculateSocialCampaignPrice(selections);
   assert.equal(priced.bundled, false);
-  assert.equal(priced.total, 56_760);
+  assert.equal(priced.total, 59_336);
   assert.equal(priced.crossPlatformDiscount, 0);
 
   const customConfig = {
@@ -174,8 +179,10 @@ test('cross-platform discount is limited to the same creator and is reported as 
     packageCode: 'youtube_video',
     pricingConfig: customConfig,
   });
-  assert.equal(changed.monthlyPrice, 100_000);
-  assert.equal(changed.creatorEarnings, 80_000);
+  // The config's tier price is the creator's default; they keep all of it
+  // (creatorShare doesn't apply to creator-priced YouTube), brands pay +5%.
+  assert.equal(changed.monthlyPrice, 105_000);
+  assert.equal(changed.creatorEarnings, 100_000);
 });
 
 test('applies TikTok performance multipliers and requires enough eligible videos', () => {
@@ -193,7 +200,7 @@ test('applies TikTok performance multipliers and requires enough eligible videos
   }).multiplier, 1.35);
 });
 
-test('applies performance multipliers to YouTube rates but keeps Test tier fixed', () => {
+test('YouTube prices are creator-set, so performance multipliers no longer scale them', () => {
   const pricingConfig = require('./creatorPricingConfig').DEFAULT_CREATOR_PRICING;
   const boostedYoutube = calculateSocialItemPrice({
     platform: 'youtube',
@@ -202,8 +209,8 @@ test('applies performance multipliers to YouTube rates but keeps Test tier fixed
     performanceMultiplier: 1.2,
     pricingConfig,
   });
-  assert.equal(boostedYoutube.monthlyPrice, 61_812);
-  assert.equal(boostedYoutube.performanceMultiplier, 1.2);
+  assert.equal(boostedYoutube.monthlyPrice, 54_086);
+  assert.equal(boostedYoutube.performanceMultiplier, 1);
 
   const testTier = calculateSocialItemPrice({
     platform: 'youtube',
@@ -212,8 +219,18 @@ test('applies performance multipliers to YouTube rates but keeps Test tier fixed
     performanceMultiplier: 1.5,
     pricingConfig,
   });
-  assert.equal(testTier.monthlyPrice, 61_830);
+  assert.equal(testTier.monthlyPrice, 64_922);
   assert.equal(testTier.performanceMultiplier, 1);
+
+  const ownPrice = calculateSocialItemPrice({
+    platform: 'youtube',
+    audienceCount: 1_000,
+    packageCode: 'youtube_video',
+    youtubeProfile: { monthlyPrice: 200_000 },
+  });
+  assert.equal(ownPrice.monthlyPrice, 210_000);
+  assert.equal(ownPrice.creatorEarnings, 200_000);
+  assert.equal(ownPrice.yepperRevenue, 10_000);
 });
 
 test('performance evaluation ignores paid-boosted and out-of-window videos and requires two reviews to change level', () => {

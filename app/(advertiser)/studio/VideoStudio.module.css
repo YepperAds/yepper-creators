@@ -155,7 +155,7 @@
   padding: 16px 19px;
   border: 1px solid #ead8af;
   border-radius: 14px;
-  background: linear-gradient(110deg, var(--surface-2), var(--surface-3));
+  background: var(--surface-2);
 }
 
 .bannerIcon,
@@ -330,7 +330,7 @@
   padding: 18px 20px;
   border: 1px solid #e6ece8;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f8faf8, var(--surface-2));
+  background: #f8faf8;
 }
 
 .noPlanState strong {
@@ -382,9 +382,7 @@
 }
 
 .trialCard {
-  background:
-    radial-gradient(ellipse at 100% 0, #e9f4ed 0, transparent 50%),
-    var(--surface-2);
+  background: var(--surface-2);
 }
 
 .trialIcon {
@@ -428,7 +426,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #218663, #77b894);
+  background: #218663;
   transition: width .3s ease;
 }
 
@@ -469,7 +467,7 @@
 
 .featuredPlan {
   border-color: #c9a259;
-  background: linear-gradient(145deg, var(--surface-2), var(--surface-3));
+  background: var(--surface-2);
   box-shadow: 0 7px 25px #a5792513;
 }
 
@@ -887,7 +885,7 @@
   min-height: 222px;
   border: 1px solid #e7ece8;
   border-radius: 16px;
-  background: linear-gradient(100deg, #f1f4f1 25%, #f9faf9 40%, #f1f4f1 60%);
+  background: #f1f4f1;
   background-size: 200% 100%;
   animation: shimmer 1.4s ease infinite;
 }

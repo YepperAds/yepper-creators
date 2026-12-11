@@ -133,10 +133,10 @@ function VideoPlacementPreview({ creativeImage, channelName, videoTitle, provide
           <img src="/youtube-ad-preview/creator.png" alt="Illustrated mock creator video" className="absolute inset-0 h-full w-full object-contain opacity-90" />
         </>
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1b1018] via-[#111] to-[#092126]">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#1b1018]">
           <div className="relative h-[88%] aspect-[9/16] overflow-hidden rounded-2xl border border-border bg-inverse">
             <div className="absolute inset-0 flex items-center justify-center text-4xl font-bold text-on-inverse">♪</div>
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pb-3 pt-10">
+            <div className="absolute inset-x-0 bottom-0 bg-black/45 px-3 pb-3 pt-10">
               <p className="truncate text-[10px] font-bold text-on-inverse">{channelName}</p>
               <p className="mt-1 line-clamp-2 text-[9px] text-on-inverse">{videoTitle}</p>
             </div>
@@ -788,7 +788,7 @@ export default function DemoExperience() {
                   <article key={campaign.id} className="overflow-hidden rounded-2xl border border-border bg-surface-2">
                     <div className="relative aspect-video bg-inverse">
                       {campaign.provider === 'tiktok' ? (
-                        <div className="flex h-full flex-col items-center justify-center bg-gradient-to-br from-[#1b1018] via-[#111] to-[#092126]">
+                        <div className="flex h-full flex-col items-center justify-center bg-[#1b1018]">
                           <span className="text-2xl font-bold text-on-inverse">♪</span>
                           <span className="mt-2 text-[10px] font-bold uppercase tracking-wider text-on-inverse">TikTok campaign</span>
                         </div>
@@ -840,7 +840,7 @@ export default function DemoExperience() {
                   <div className="mt-5 flex h-28 items-end gap-2">
                     {[36, 52, 44, 71, 58, 84, 100].map((height, index) => (
                       <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                        <div className="w-full max-w-10 rounded-t bg-gradient-to-t from-coral to-orange-300" style={{ height: `${height}%` }} />
+                        <div className="w-full max-w-10 rounded-t bg-coral" style={{ height: `${height}%` }} />
                         <span className="text-[9px] text-on-inverse">{['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}</span>
                       </div>
                     ))}

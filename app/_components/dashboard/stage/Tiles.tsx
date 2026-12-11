@@ -68,7 +68,7 @@ function CreatorArt({ creator, name, className = '', preferAvatar = false }: { c
 
 /** Portrait media-kit card for a creator. */
 export function CreatorTile({ creator }: { creator: PublicCreator }) {
-  const { name, hover, leave, open, book, stage } = useCreatorActions(creator);
+  const { name, color, hover, leave, open, book, stage } = useCreatorActions(creator);
   const isTikTok = creator.provider === 'tiktok';
   const selected = stage.selected?.id === creator.id && stage.selected?.provider === creator.provider;
 
@@ -84,16 +84,16 @@ export function CreatorTile({ creator }: { creator: PublicCreator }) {
       onBlur={leave}
       aria-label={`${name}, ${formatCompact(creatorAudience(creator))} ${isTikTok ? 'followers' : 'subscribers'}`}
       aria-pressed={selected}
+      style={{ ['--tile' as string]: color }}
       className={`group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-2xl text-left shadow-[0_10px_30px_rgba(0,0,0,0.25)] ring-1 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${selected ? 'ring-2 ring-coral' : 'ring-hairline'}`}
     >
       <CreatorArt creator={creator} name={name} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
-      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
 
       <span className="absolute inset-x-3 top-3 flex items-start">
         <PlatformBadge tiktok={isTikTok} />
       </span>
 
-      <span className="absolute inset-x-0 bottom-0 p-3.5 text-[#fff]">
+      <span className="absolute inset-x-0 bottom-0 border-t-4 border-transparent bg-[#0c0c11]/88 p-3.5 text-[#fff] transition-colors duration-300 group-hover:border-(--tile)">
         <span className="flex items-center gap-2">
           {creator.avatar && creator.videos?.[0]?.thumbnail && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -149,7 +149,7 @@ export function TrendingRow({ creator, rank }: { creator: PublicCreator; rank: n
       >
         {String(rank).padStart(2, '0')}
       </span>
-      <CreatorArt creator={creator} name={name} preferAvatar className="h-12 w-12 shrink-0 rounded-full text-lg ring-2 ring-hairline @[24rem]:h-14 @[24rem]:w-14 @[24rem]:text-xl" />
+      <CreatorArt creator={creator} name={name} preferAvatar className="yp-avatar h-12 w-12 shrink-0 rounded-full text-lg ring-2 ring-hairline @[24rem]:h-14 @[24rem]:w-14 @[24rem]:text-xl" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-bold text-main">{name}</span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-subtle">
@@ -176,7 +176,6 @@ export function Spotlight({ creator }: { creator: PublicCreator }) {
   const { name, color, hover, leave, open, book } = useCreatorActions(creator);
   const isTikTok = creator.provider === 'tiktok';
   const profile = creatorProfileHref(creator);
-  const backdrop = creator.videos?.[0]?.thumbnail || creator.avatar;
   const median = creator.performance?.evaluable ? creator.performance.medianViews : null;
 
   return (
@@ -186,15 +185,10 @@ export function Spotlight({ creator }: { creator: PublicCreator }) {
       className="relative isolate overflow-hidden rounded-3xl ring-1 ring-hairline"
       style={{ backgroundColor: `color-mix(in srgb, ${color} 55%, #0c0c11)` }}
     >
-      {backdrop && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={backdrop} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-40 blur-3xl" />
-      )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
 
       <div className="flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:p-7 lg:gap-10 lg:p-9">
         <button type="button" onClick={open} aria-label={`Preview ${name}`} className="mx-auto w-44 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral sm:mx-0 sm:w-52 lg:w-60">
-          <CreatorArt creator={creator} name={name} className="aspect-[4/5] w-full -rotate-2 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.5)] ring-4 ring-[#fff]/15 transition-transform duration-500 hover:rotate-0" />
+          <CreatorArt creator={creator} name={name} className="aspect-[4/5] w-full shadow-[0_16px_40px_rgba(0,0,0,0.45)]" />
         </button>
         <div className="min-w-0 text-[#fff]">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff]/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] backdrop-blur">
@@ -213,7 +207,7 @@ export function Spotlight({ creator }: { creator: PublicCreator }) {
             <button
               type="button"
               onClick={book}
-              className="flex h-12 items-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_30px_rgba(232,71,43,0.45)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98]"
+              className="flex h-12 items-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98]"
             >
               <MegaphoneIcon className="h-5 w-5" />
               Book a campaign
@@ -260,9 +254,8 @@ export function WebsiteTile({ website }: { website: PublicWebsite }) {
       onMouseLeave={() => stage.setTint(null)}
       aria-label={`${website.websiteName}, see ad spaces`}
       className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-2xl text-left shadow-[0_10px_30px_rgba(0,0,0,0.25)] ring-1 ring-hairline transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-      style={{ backgroundImage: `linear-gradient(160deg, ${color}, color-mix(in srgb, ${color} 30%, #08080c))` }}
+      style={{ backgroundColor: color, ['--tile' as string]: color }}
     >
-      <span aria-hidden="true" className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.5)_1px,transparent_1px)] [background-size:14px_14px]" />
       <span className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-xs font-semibold text-[#fff] backdrop-blur-md">
           <GlobeAltIcon className="h-3.5 w-3.5" /> Website
@@ -279,7 +272,7 @@ export function WebsiteTile({ website }: { website: PublicWebsite }) {
           )}
         </span>
       </span>
-      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3.5 pt-10 text-[#fff]">
+      <span className="absolute inset-x-0 bottom-0 bg-[#0c0c11]/88 p-3.5 text-[#fff]">
         <span className="block truncate text-[15px] font-bold">{website.websiteName}</span>
         <span className="mt-1 block truncate text-[13px] text-[#fff]/75">{categories.length ? categories.slice(0, 2).join(' · ') : domain}</span>
       </span>

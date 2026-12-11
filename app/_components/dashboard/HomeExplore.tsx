@@ -115,7 +115,7 @@ export default function HomeExplore({
         )}
 
         {/* Filters */}
-        <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-x-5 gap-y-3 bg-panel-solid/95 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-hairline bg-panel-solid px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
           <div role="tablist" aria-label="Platform" className="yp-scroll-row flex max-w-full gap-1 overflow-x-auto rounded-full bg-glass p-1 ring-1 ring-hairline">
             {TABS.map((item) => (
               <button
@@ -229,8 +229,6 @@ function CampaignDesk({ greeting, creators, websiteCount, dealCount, onPick, onB
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-glass p-6 ring-1 ring-hairline sm:p-8 lg:p-10">
-      <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-coral/25 blur-3xl" />
-      <div aria-hidden="true" className="absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-blue/20 blur-3xl" />
 
       <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
@@ -319,9 +317,8 @@ function JoinBanner({ onJoin }: { onJoin: () => void }) {
   return (
     <section
       className="relative overflow-hidden rounded-3xl px-6 py-9 sm:px-10"
-      style={{ backgroundImage: 'linear-gradient(120deg, #E8472B 0%, #A83676 55%, #2B7FD8 100%)' }}
+      style={{ backgroundColor: '#E8472B' }}
     >
-      <div aria-hidden="true" className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-[#fff]/15 blur-3xl" />
       <div className="relative flex flex-col gap-6 text-[#fff] md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl">
           <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#fff]/80">For creators & media</p>

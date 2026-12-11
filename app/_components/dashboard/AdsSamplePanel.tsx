@@ -18,7 +18,7 @@ const SAMPLE_ADS: { src: string; business: string }[] = [
 
 export default function AdsSamplePanel() {
   return (
-    <div className="@container rounded-3xl border border-(--color-coral)/15 bg-gradient-to-b from-(--color-coral)/[0.06] to-surface-2 p-4 sm:p-6">
+    <div className="@container rounded-3xl border border-(--color-coral)/15 bg-surface-2 p-4 sm:p-6">
       <div className="flex items-center gap-2 mb-4">
         <p className="text-xs font-bold uppercase tracking-wide text-(--color-coral-text)">Sample Ads</p>
       </div>
@@ -37,7 +37,7 @@ export default function AdsSamplePanel() {
                 className="object-cover"
                 draggable={false}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-black/25" />
               <span className="absolute top-2.5 left-2.5 rounded-full bg-inverse backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-on-inverse">
                 Ad
               </span>

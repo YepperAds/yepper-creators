@@ -159,7 +159,7 @@ function AccountChooser({ open, onClose }: { open: boolean; onClose: () => void 
             transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
             className="relative w-full max-w-md overflow-hidden rounded-3xl bg-panel-solid text-main shadow-2xl ring-1 ring-hairline"
           >
-            <div className="relative px-6 pb-5 pt-8 sm:px-8" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, var(--yp-accent) 45%, transparent), transparent 75%)' }}>
+            <div className="relative px-6 pb-5 pt-8 sm:px-8" style={{ backgroundColor: 'var(--yp-surface)', borderTop: '6px solid var(--yp-accent)' }}>
               <button type="button" onClick={onClose} aria-label="Close dialog" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-[#fff] transition-colors hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
                 <XMarkIcon className="h-4 w-4" />
               </button>

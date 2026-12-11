@@ -179,7 +179,7 @@ function Bubble({ href, label, src, seed, round = false }: { href: string; label
       scroll={false}
       aria-label={label}
       title={label}
-      className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden ring-2 ring-transparent transition-shadow hover:ring-coral ${round ? 'rounded-full' : 'rounded-xl'}`}
+      className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden ring-2 ring-transparent transition-shadow hover:ring-coral ${round ? 'yp-avatar rounded-full' : 'rounded-xl'}`}
       style={{ backgroundColor: color, color: ink }}
     >
       {src && !broken ? (

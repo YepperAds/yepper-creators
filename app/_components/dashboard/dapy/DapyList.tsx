@@ -50,7 +50,6 @@ export default function DapyList({ onCreate }: { onCreate: () => void }) {
   return (
     <div className="space-y-4">
       <section className="relative overflow-hidden rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-coral/20 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <DapyWordmark className="text-3xl" />

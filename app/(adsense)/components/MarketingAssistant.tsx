@@ -22,32 +22,32 @@ const MarketingAssistant = ({  user, isAuthenticated  }: any) => {
     const DESIGN_THEMES = {
     branding: {
       name: 'Brand Identity',
-      gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      accentGradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      gradient: '#667eea',
+      accentGradient: '#f093fb',
       // icon: '🎨'
     },
     growth: {
       name: 'Growth Strategy',
-      gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-      accentGradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      gradient: '#4facfe',
+      accentGradient: '#43e97b',
       // icon: '📈'
     },
     content: {
       name: 'Content Creation',
-      gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-      accentGradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+      gradient: '#fa709a',
+      accentGradient: '#30cfd0',
       // icon: '✍️'
     },
     social: {
       name: 'Social Media',
-      gradient: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
-      accentGradient: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+      gradient: '#a8edea',
+      accentGradient: '#ff9a9e',
       // icon: '📱'
     },
     analytics: {
       name: 'Data & Analytics',
-      gradient: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
-      accentGradient: 'linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%)',
+      gradient: '#ffecd2',
+      accentGradient: '#ff6e7f',
       // icon: '📊'
     }
   };

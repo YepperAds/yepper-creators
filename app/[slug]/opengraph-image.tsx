@@ -37,7 +37,7 @@ export default async function OpenGraphImage({
     (
       <div style={{ display: 'flex', position: 'relative', width: '100%', height: '100%', overflow: 'hidden', backgroundColor: '#17171A', color: '#FFFFFF' }}>
         {cover && <img src={cover} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
-        <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, background: 'linear-gradient(90deg, rgba(11,11,12,0.92), rgba(11,11,12,0.34))' }} />
+        <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, background: 'rgba(11,11,12,0.72)' }} />
         <div style={{ display: 'flex', position: 'relative', alignItems: 'center', gap: 30, width: '100%', padding: 64 }}>
           {avatar
             ? <img src={avatar} style={{ width: 132, height: 132, borderRadius: 9999, border: '6px solid #FFFFFF', objectFit: 'cover' }} />

@@ -5,9 +5,10 @@ import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse } from '@/app/_types/auth';
 import ConnectAccountsPage from '@/app/(advertiser)/connect-accounts/page';
 import CreatorPublicPageSettings from '@/app/(advertiser)/profile/CreatorPublicPageSettings';
-import TikTokPackagePricing from './TikTokPackagePricing';
+import CreatorPricing from './CreatorPricing';
 import DapyList from './dapy/DapyList';
 import { useOptionalStage } from './stage/StageProvider';
+import BrandedQrCode from '@/app/_components/shared/BrandedQrCode';
 
 type ActiveTab = 'Overview' | 'Visitors' | 'Requests' | 'Campaigns' | 'Earnings' | 'dapY' | 'My page' | 'Accounts' | 'Settings';
 type ShareSource = 'bio' | 'caption' | 'story' | 'whatsapp';
@@ -458,7 +459,7 @@ export default function CreatorSocialControlRoom() {
             Refresh
           </button>
         </section>
-        <TikTokPackagePricing onConnect={() => setActiveTab('Accounts')} />
+        <CreatorPricing onConnect={() => setActiveTab('Accounts')} />
         {error && (
           <div className={CARD_CLASS} role="alert">
             <p className="text-sm text-main">{error}</p>
@@ -902,12 +903,15 @@ export default function CreatorSocialControlRoom() {
           {publicLink && (
             <div className={CARD_CLASS}>
               <h2 className="font-semibold text-main">QR code</h2>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(publicLink.toString())}`}
-                alt="QR code for your creator page"
-                className="mx-auto mt-3 h-44 w-44 rounded-lg bg-white p-2"
-              />
+              <div className="mx-auto mt-3 w-fit rounded-lg bg-white p-2">
+                <BrandedQrCode
+                  value={publicLink.toString()}
+                  centerImage={stage?.user?.avatar}
+                  centerLabel={stage?.user?.name || handle}
+                  size={176}
+                  title="QR code for your creator page"
+                />
+              </div>
             </div>
           )}
         </section>
@@ -915,7 +919,7 @@ export default function CreatorSocialControlRoom() {
           <h2 className="font-semibold text-main">Live page preview</h2>
           <p className="mt-1 text-sm text-subtle">Saving in the editor below updates the public page. Open the public page to confirm its full layout.</p>
         </section>
-        <TikTokPackagePricing onConnect={() => setActiveTab('Accounts')} />
+        <CreatorPricing onConnect={() => setActiveTab('Accounts')} />
         <div className="rounded-xl border border-border bg-surface-2 p-4 sm:p-5">
           <CreatorPublicPageSettings />
         </div>

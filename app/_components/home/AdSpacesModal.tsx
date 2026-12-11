@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircleIcon, PhotoIcon, XMarkIcon, ChevronLeftIcon } from "@/app/_components/shared/flaticon-icons";
 import { ArrowRightIcon } from "@/app/_components/shared/flaticon-icons";
 import type { PublicCreator } from '@/app/_lib/public-home';
+import { brandColor } from '@/app/_lib/brand-color';
 import { getToken } from '@/app/(adsense)/utils/token';
 
 // The claim upload includes an image file and can land close to the Next.js
@@ -491,7 +492,7 @@ export default function AdSpacesModal({
   const isTikTok = creator.provider === 'tiktok';
   const displayName = isTikTok && creator.username ? `@${creator.username.replace(/^@+/, '')}` : creator.channelName || creator.name;
   const audience = isTikTok ? creator.followers ?? creator.subscribers ?? 0 : creator.subscribers ?? 0;
-  const accent = drawerAccent(displayName);
+  const { color: accent, ink: accentInk } = brandColor(displayName);
   const oneMonthPlan = channelPackagePricing?.plans.find((plan) => plan.commitmentMonths === 1)
     ?? pricingRows.find((row) => row.commitmentMonths === 1)
     ?? null;
@@ -527,45 +528,49 @@ export default function AdSpacesModal({
         }}
       />
 
-      <section className="yp-drawer-in relative mt-auto flex h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-panel-solid shadow-[0_0_80px_rgba(0,0,0,0.6)] ring-1 ring-hairline sm:mt-0 sm:h-full sm:max-w-[540px] sm:rounded-none sm:rounded-l-3xl">
-        {/* Header */}
-        <header className="relative shrink-0 overflow-hidden px-5 pb-5 pt-5 sm:px-7 sm:pt-6" style={{ backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${accent} 45%, transparent), transparent 85%)` }}>
-          <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-glass-strong sm:hidden" />
-          <div className="flex items-start gap-3">
+      <section className="yp-drawer-in relative mt-auto flex rounded-t-lg sm:rounded-none sm:rounded-l-lg h-[94dvh] w-full flex-col overflow-hidden border-l border-hairline bg-panel-solid shadow-[0_0_60px_rgba(0,0,0,0.5)] sm:mt-0 sm:h-full sm:max-w-[540px]">
+        {/* Header: a solid band in the creator's signature color */}
+        <header className="relative shrink-0 px-5 pb-5 pt-5 sm:px-7 sm:pt-6" style={{ backgroundColor: accent, color: accentInk }}>
+          <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-black/20 sm:hidden" />
+          <div className="flex items-center gap-3">
             {!isTikTok && step === 'configure' && (
-              <button onClick={() => setStep('preview')} aria-label="Back" className="-ml-1 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/25 text-[#fff] transition-colors hover:bg-black/40">
+              <button onClick={() => setStep('preview')} aria-label="Back" className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35">
                 <ChevronLeftIcon className="h-5 w-5" />
               </button>
             )}
-            <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl ring-2 ring-[#fff]/20" style={{ backgroundColor: accent }}>
+            <span className="yp-avatar relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-black/20 ring-2 ring-black/15">
               {creator.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={creator.avatar} alt="" className="h-full w-full object-cover" />
               ) : (
-                <span className="flex h-full w-full items-center justify-center text-xl font-bold text-[#fff]">{displayName.replace(/^@+/, '').charAt(0).toUpperCase() || 'Y'}</span>
+                <span className="flex h-full w-full items-center justify-center text-xl font-bold">{displayName.replace(/^@+/, '').charAt(0).toUpperCase() || 'Y'}</span>
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">{isTikTok ? 'Book a TikTok post' : 'Book a YouTube placement'}</p>
-              <h2 className="mt-1 truncate font-(--font-display) text-2xl font-bold text-main">{displayName}</h2>
-              <p className="mt-0.5 text-sm text-subtle">{audience.toLocaleString()} {isTikTok ? 'followers' : 'subscribers'}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-75">{isTikTok ? 'Book a TikTok post' : 'Book a YouTube placement'}</p>
+              <h2 className="mt-0.5 truncate font-(--font-display) text-2xl font-bold">{displayName}</h2>
+              <p className="text-sm opacity-80">{audience.toLocaleString()} {isTikTok ? 'followers' : 'subscribers'}</p>
             </div>
-            <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/25 text-[#fff] transition-colors hover:bg-black/40">
+            <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35">
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>
-
-          {!isTikTok && (
-            <ol className="mt-5 grid grid-cols-2 gap-2" aria-label="Booking steps">
-              {(['preview', 'configure'] as const).map((value, index) => (
-                <li key={value} className="flex flex-col gap-1.5">
-                  <span className={`h-1 rounded-full ${step === value || (value === 'preview' && step === 'configure') ? 'bg-coral' : 'bg-glass-strong'}`} />
-                  <span className={`text-xs font-semibold ${step === value ? 'text-main' : 'text-subtle'}`}>{index + 1}. {value === 'preview' ? 'How it works' : 'Set up your ad'}</span>
-                </li>
-              ))}
-            </ol>
-          )}
         </header>
+
+        {!isTikTok && (
+          <ol className="grid shrink-0 grid-cols-2 border-b border-hairline" aria-label="Booking steps">
+            {(['preview', 'configure'] as const).map((value, index) => {
+              const current = step === value;
+              const done = value === 'preview' && step === 'configure';
+              return (
+                <li key={value} className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold sm:px-7 ${current ? 'bg-glass text-main' : 'text-subtle'}`} aria-current={current ? 'step' : undefined}>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${current || done ? 'bg-coral text-on-inverse' : 'bg-glass-strong text-subtle'}`}>{done ? '✓' : index + 1}</span>
+                  {value === 'preview' ? 'How it works' : 'Set up your ad'}
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         {/* Body */}
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-8 pt-2 sm:px-7">
@@ -901,12 +906,6 @@ export default function AdSpacesModal({
 
 const DRAWER_INPUT = 'mt-1.5 w-full rounded-xl bg-glass px-3.5 py-3 text-[15px] font-normal text-main outline-none ring-1 ring-hairline transition-shadow placeholder:text-subtle focus:ring-2 focus:ring-coral';
 
-const DRAWER_ACCENTS = ['#E8472B', '#C69CF4', '#509BF5', '#1E9E74', '#E8B33C', '#E25D9A', '#4C5FD5', '#1A8FA3'];
-function drawerAccent(seed: string) {
-  let hash = 0;
-  for (let index = 0; index < seed.length; index += 1) hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
-  return DRAWER_ACCENTS[hash % DRAWER_ACCENTS.length];
-}
 
 function DrawerSection({ step, title, hint, children }: { step: number; title: string; hint?: string; children: React.ReactNode }) {
   return (

@@ -88,6 +88,7 @@ exports.getPublicProfile = async (req, res) => {
           monthlyPrice: calculateSocialItemPrice({
             platform, audienceCount, packageCode: 'youtube_video',
             performanceMultiplier: performance.multiplier, pricingConfig,
+            youtubeProfile: connection.tiktok_profile,
           }).monthlyPrice,
         }]
         : platform === 'tiktok'

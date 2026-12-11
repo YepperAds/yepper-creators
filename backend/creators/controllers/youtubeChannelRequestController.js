@@ -27,7 +27,7 @@ exports.createInterest = async (req, res) => {
 
   try {
     const channelRes = await query(
-      `SELECT c.id, c.accepts_payments, sc.username AS name, sc.followers_count AS subscribers
+      `SELECT c.id, c.accepts_payments, sc.username AS name, sc.followers_count AS subscribers, sc.tiktok_profile AS profile
        FROM creators c
        JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = 'youtube'
        WHERE c.is_mock = TRUE
@@ -48,6 +48,7 @@ exports.createInterest = async (req, res) => {
       channel.accepts_payments ? packageMonths : 1,
       pricingConfig,
       performance.multiplier,
+      channel.profile,
     );
     if (!pricing) {
       return res.status(400).json({ success: false, message: 'Select a valid YouTube commitment' });

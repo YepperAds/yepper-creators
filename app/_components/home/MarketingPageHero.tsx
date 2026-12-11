@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRightIcon } from '@/app/_components/shared/flaticon-icons';
 
 export default function MarketingPageHero({
   eyebrow,
@@ -6,40 +7,46 @@ export default function MarketingPageHero({
   body,
   primaryLabel = 'Get started',
   primaryHref = '/login',
+  secondaryLabel = 'Explore listings',
+  secondaryHref = '/#explore',
+  aside,
 }: {
   eyebrow: string;
-  title: string;
+  title: React.ReactNode;
   body: string;
   primaryLabel?: string;
   primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  /** Optional visual shown to the right on large screens. */
+  aside?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-[#E4E2DC] bg-white py-16 sm:py-24">
-      <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
-        {/* Subtle category / reading breadcrumb - Aetherfield style */}
-        <p className="text-[12px] font-medium tracking-wide text-[#7A7A80]">
-          {eyebrow}
-        </p>
-
-        {/* Large, confident editorial headline */}
-        <h1 className="mt-4 font-(--font-display) text-4xl font-bold leading-[1.06] tracking-[-0.035em] text-[#0E0E0F] sm:text-6xl lg:text-[4.2rem]">
-          {title}
-        </h1>
-
-        {/* Subtitle */}
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#5A5A60] sm:text-lg sm:leading-8">
-          {body}
-        </p>
-
-        {/* Black pill action buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href={primaryHref} className="mkt-cta-black">
-            • {primaryLabel}
-          </Link>
-          <Link href="/#explore" className="mkt-cta-ghost">
-            • Explore the marketplace
-          </Link>
+    <section className="mkt-dots-dark overflow-hidden text-[#fff]">
+      <div className={`mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:px-10 ${aside ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
+        <div className={aside ? '' : 'mx-auto max-w-4xl text-center'}>
+          <p className={`mkt-pop inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#ffffff99] ${aside ? '' : 'justify-center'}`}>
+            <span className="h-2 w-2 rounded-full bg-[#E8472B]" />
+            {eyebrow}
+          </p>
+          <h1 className="mkt-pop mt-5 font-(--font-display) text-[clamp(2.6rem,6.4vw,5rem)] font-bold leading-[1] tracking-[-0.045em] [animation-delay:80ms]">
+            {title}
+          </h1>
+          <p className={`mkt-pop mt-6 max-w-2xl text-[17px] leading-8 text-[#ffffffb3] [animation-delay:160ms] sm:text-lg ${aside ? '' : 'mx-auto'}`}>
+            {body}
+          </p>
+          <div className={`mkt-pop mt-9 flex flex-col gap-3 [animation-delay:240ms] sm:flex-row ${aside ? '' : 'justify-center'}`}>
+            <Link href={primaryHref} className="mkt-btn mkt-btn-coral">
+              {primaryLabel} <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+            {secondaryLabel && (
+              <Link href={secondaryHref} className="mkt-btn mkt-btn-line-dark">
+                {secondaryLabel}
+              </Link>
+            )}
+          </div>
         </div>
+        {aside && <div className="mkt-pop relative [animation-delay:200ms]">{aside}</div>}
       </div>
     </section>
   );

@@ -24,7 +24,7 @@ const PrerollContainer = () => {
   return (
     <div className="min-h-screen bg-inverse text-on-inverse flex items-center justify-center p-6">
       <div
-        className="max-w-6xl w-full rounded-3xl overflow-hidden border border-on-inverse/10 backdrop-blur-md bg-gradient-to-b from-blue-900/30 to-blue-900/10 transition-all duration-500"
+        className="max-w-6xl w-full rounded-3xl overflow-hidden border border-on-inverse/10 backdrop-blur-md bg-blue-900/30 transition-all duration-500"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Image Section */}
@@ -35,7 +35,7 @@ const PrerollContainer = () => {
               className="w-full h-full object-cover opacity-80"
             />
             {/* Blue glow effect */}
-            <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-blue-500/30 to-transparent"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-blue-500/15"></div>
           </div>
 
           {/* Content Section */}
@@ -48,7 +48,7 @@ const PrerollContainer = () => {
               </div>
 
               <h1 className="text-4xl font-bold mb-6 tracking-tight">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-600">
+                <span className="bg-clip-text text-transparent bg-blue-400">
                   Pre-roll
                 </span>
               </h1>

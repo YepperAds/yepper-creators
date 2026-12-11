@@ -1,43 +1,95 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRightIcon } from "@/app/_components/shared/flaticon-icons";
+import { ArrowRightIcon, EnvelopeIcon } from '@/app/_components/shared/flaticon-icons';
 import MarketingPageLayout from '@/app/_components/home/MarketingPageLayout';
 import MarketingPageHero from '@/app/_components/home/MarketingPageHero';
 import Reveal from '@/app/_components/shared/Reveal';
 
 export const metadata: Metadata = {
   title: 'FAQ & Support — Yepper',
-  description: 'Answers about using Yepper as an advertiser, website publisher, or creator.',
+  description: 'Answers about using Yepper as a brand, website owner or creator.',
 };
 
-const QUESTIONS = [
+const GROUPS = [
   {
-    q: 'What is Yepper?',
-    a: 'Yepper is a direct marketplace where advertisers discover independent websites and creator channels, and media owners make their advertising inventory easy to buy without middleman agencies.',
+    id: 'general',
+    title: 'Getting started',
+    questions: [
+      {
+        q: 'What is Yepper?',
+        a: 'Yepper is a direct marketplace where brands discover independent websites, YouTube channels and TikTok creators, and media owners make their advertising easy to buy, without a middleman agency.',
+      },
+      {
+        q: 'Which channels can I advertise on?',
+        a: 'Independent websites, YouTube channels and TikTok creators. Each listing shows its available formats, audience and price up front.',
+      },
+      {
+        q: 'Can I browse before creating an account?',
+        a: 'Yes. You can explore every public listing without signing in. You only create an account when you decide to book a placement or list your own media.',
+      },
+      {
+        q: 'Does it cost anything to join?',
+        a: 'No. Creating an account is free for brands, creators and website owners. Yepper only earns a fee when a campaign is booked.',
+      },
+    ],
   },
   {
-    q: 'Which media channels can I explore?',
-    a: 'Yepper listings include independent websites, YouTube channels, and TikTok creators. Each listing shows available placements, metrics, and pricing upfront.',
+    id: 'brands',
+    title: 'For brands',
+    questions: [
+      {
+        q: 'How do I book a campaign?',
+        a: 'Open a listing, choose the package or ad slot you want and pay at checkout. The creator or website owner is notified as soon as the payment goes through.',
+      },
+      {
+        q: 'What are Hot Deals?',
+        a: 'Hot Deals are ready-made bundles that combine website placements and creator channels into one offer, priced and ready to run.',
+      },
+      {
+        q: 'Do YouTube plans get cheaper for longer bookings?',
+        a: 'Yes. YouTube sponsorships come in 1, 3 and 6-month plans, and the longer plans have a lower price per month.',
+      },
+    ],
   },
   {
-    q: 'Can I browse before creating an account?',
-    a: 'Yes. You can explore all public listings without signing in. You only create an account when you decide to book a placement or list your media.',
+    id: 'creators',
+    title: 'For creators and website owners',
+    questions: [
+      {
+        q: 'How do creators connect their channels?',
+        a: 'Creators connect their YouTube or TikTok account through a simple verification step. Once connected, the channel and its packages become visible to brands.',
+      },
+      {
+        q: 'Who sets the price?',
+        a: 'You do. Yepper suggests a starting price for your audience size, and you can change it whenever you like from your dashboard.',
+      },
+      {
+        q: 'How do I add my website?',
+        a: 'Create a website listing, select its business categories and choose the slots where you offer ad placements. Yepper’s tag confirms you own the domain and tracks impressions.',
+      },
+      {
+        q: 'What is a dapY?',
+        a: 'A dapY is a deal you agreed with a client yourself. You pick the packages and price, Yepper creates a payment link for your client, and Yepper keeps 3% of the total.',
+      },
+    ],
   },
   {
-    q: 'How do I add my website as a publisher?',
-    a: 'Create a website listing, select its business categories, and specify the pages and slots where you offer ad placements. Yepper’s tag integration confirms domain ownership and tracks impressions.',
-  },
-  {
-    q: 'How do creators connect their channels?',
-    a: 'Creators connect their YouTube or TikTok account via our simple verification step. Once connected, your channel and sponsorship tiers become visible to advertisers.',
-  },
-  {
-    q: 'How does publisher pricing work?',
-    a: 'Publishers keep 100% of their listed price. Yepper adds a transparent platform fee on the buyer’s side rather than shaving revenue from your earnings.',
-  },
-  {
-    q: 'How can I contact support?',
-    a: 'Reach our team directly at support@yepper.cc. We reply within one business day.',
+    id: 'payments',
+    title: 'Fees and payments',
+    questions: [
+      {
+        q: 'What does Yepper charge?',
+        a: 'Creators and website owners keep 100% of the price they set on the marketplace. Brands pay that price plus Yepper’s fee (5% on creator packages), always shown before checkout. For dapY deals, Yepper keeps 3%.',
+      },
+      {
+        q: 'How can I pay?',
+        a: 'Payments are made online at checkout, by card or mobile money.',
+      },
+      {
+        q: 'How can I contact support?',
+        a: 'Email our team at support@yepper.cc. We reply within one business day.',
+      },
+    ],
   },
 ];
 
@@ -45,51 +97,68 @@ export default function FaqPage() {
   return (
     <MarketingPageLayout>
       <MarketingPageHero
-        eyebrow="FAQ & support"
-        title="Clear answers before you get started."
-        body="Learn how listings, accounts, and campaign flows work on Yepper. If you need help with a specific account or campaign, our support team is here to help."
+        eyebrow="FAQ and support"
+        title={<>Answers, <span className="text-[#E8472B]">before you ask.</span></>}
+        body="How listings, accounts, fees and campaigns work on Yepper. If you need help with a specific account or campaign, our team is one email away."
         primaryLabel="Browse questions"
         primaryHref="/faq#questions"
+        secondaryLabel="Email support"
+        secondaryHref="mailto:support@yepper.cc"
       />
-      <section id="questions" className="scroll-mt-24 border-b border-[#E4E2DC] bg-white py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:px-10">
-          <Reveal>
-            <div className="max-w-sm">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1090C8]">Common questions</p>
-              <h2 className="mt-2 font-(--font-display) text-3xl font-bold tracking-tight text-[#0E0E0F] sm:text-4xl">
-                What you need to know.
-              </h2>
-              <p className="mt-4 text-sm leading-6 text-[#5A5A60]">
-                Questions about a payment, a website integration, or a creator campaign? Contact our team directly.
-              </p>
-              <a href="mailto:support@yepper.cc" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#1090C8] hover:underline">
+
+      <section id="questions" className="scroll-mt-20 bg-[#FAFAF8] py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[260px_1fr] lg:gap-16 lg:px-10">
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <nav aria-label="FAQ topics" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1">
+              {GROUPS.map((g) => (
+                <a
+                  key={g.id}
+                  href={`#${g.id}`}
+                  className="shrink-0 rounded-full border border-[#E4E2DC] bg-[#fff] px-4 py-2 text-[14px] font-semibold text-[#3A3A3F] transition hover:border-[#0B0B0C] lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-3 lg:hover:bg-[#fff]"
+                >
+                  {g.title}
+                </a>
+              ))}
+            </nav>
+            <div className="mt-8 hidden rounded-xl bg-[#0B0B0C] p-6 text-[#fff] lg:block">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E8472B]"><EnvelopeIcon className="h-5 w-5" /></span>
+              <p className="mt-4 text-[16px] font-bold">Still stuck?</p>
+              <p className="mt-1 text-[14px] leading-6 text-[#ffffffb3]">We reply within one business day.</p>
+              <a href="mailto:support@yepper.cc" className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold hover:underline">
                 support@yepper.cc <ArrowRightIcon className="h-4 w-4" />
               </a>
             </div>
-          </Reveal>
-          <Reveal>
-            <div className="divide-y divide-[#E4E2DC] border-y border-[#E4E2DC]">
-              {QUESTIONS.map((item) => (
-                <details key={item.q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-[15px] font-bold text-[#0E0E0F] marker:hidden [&::-webkit-details-marker]:hidden">
-                    {item.q}
-                    <span aria-hidden="true" className="text-xl font-light text-[#1090C8] transition-transform duration-200 group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="max-w-2xl pt-3 pr-8 text-sm leading-6 text-[#5A5A60]">{item.a}</p>
-                </details>
-              ))}
+          </aside>
+
+          <div className="space-y-14">
+            {GROUPS.map((group) => (
+              <Reveal key={group.id}>
+                <div id={group.id} className="scroll-mt-24">
+                  <h2 className="font-(--font-display) text-3xl font-bold tracking-[-0.025em]">{group.title}</h2>
+                  <div className="mt-6 divide-y divide-[#E4E2DC] border-y border-[#E4E2DC]">
+                    {group.questions.map((item) => (
+                      <details key={item.q} className="group py-6">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left text-[18px] font-bold text-[#0B0B0C] marker:hidden [&::-webkit-details-marker]:hidden">
+                          {item.q}
+                          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D9D5CC] text-xl font-light transition duration-200 group-open:rotate-45 group-open:border-[#E8472B] group-open:bg-[#E8472B] group-open:text-[#fff]">
+                            +
+                          </span>
+                        </summary>
+                        <p className="max-w-2xl pr-12 pt-3 text-[16px] leading-7 text-[#5A5A60]">{item.a}</p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+
+            <div className="flex flex-col gap-3 rounded-xl border border-[#E4E2DC] bg-[#fff] p-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[15px] text-[#5A5A60]">For legal and data-use details, see our policies.</p>
+              <div className="flex gap-6 text-[15px] font-bold">
+                <Link href="/privacy" className="hover:text-[#E8472B]">Privacy Policy</Link>
+                <Link href="/terms" className="hover:text-[#E8472B]">Terms of Service</Link>
+              </div>
             </div>
-          </Reveal>
-        </div>
-      </section>
-      <section className="mkt-warm-noise py-12">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <p className="text-sm text-[#5A5A60]">For legal and data-use details, see our existing policies.</p>
-          <div className="flex gap-6 text-sm font-semibold text-[#0E0E0F]">
-            <Link href="/privacy" className="hover:text-[#1090C8]">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-[#1090C8]">Terms of Service</Link>
           </div>
         </div>
       </section>

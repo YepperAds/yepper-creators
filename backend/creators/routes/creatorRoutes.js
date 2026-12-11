@@ -80,6 +80,8 @@ router.get('/api/social/stats',                 controller.getSocialStats);
 router.get('/api/social/tiktok/profile',        controller.getTikTokProfile);
 router.post('/api/social/tiktok/profile',       controller.updateTikTokProfile);
 router.post('/api/social/tiktok/package-prices', controller.updateTikTokPackagePrices);
+router.get('/api/social/youtube/pricing',       controller.getYoutubePricing);
+router.post('/api/social/youtube/pricing',      controller.updateYoutubePricing);
 
 // dapY: creator-negotiated deals (3% Yepper fee, paid through a shared link).
 const creatorDapy = require('../controllers/creatorDapyController');

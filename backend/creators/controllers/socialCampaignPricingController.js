@@ -43,10 +43,11 @@ exports.quote = async (req, res) => {
         Number(connection.followers_count || 0),
       ]),
     );
-    const tiktokProfileByCreator = new Map(
-      connections.rows
-        .filter((connection) => connection.provider === 'tiktok')
-        .map((connection) => [connection.creator_id, connection.tiktok_profile || null]),
+    const profileByCreatorPlatform = new Map(
+      connections.rows.map((connection) => [
+        `${connection.creator_id}:${connection.provider}`,
+        connection.tiktok_profile || null,
+      ]),
     );
 
     const items = normalized.map((selection) => {
@@ -59,7 +60,8 @@ exports.quote = async (req, res) => {
       return {
         ...selection,
         audienceCount: audienceByCreatorPlatform.get(key),
-        tiktokProfile: selection.platform === 'tiktok' ? tiktokProfileByCreator.get(selection.creatorId) ?? null : null,
+        tiktokProfile: selection.platform === 'tiktok' ? profileByCreatorPlatform.get(key) ?? null : null,
+        youtubeProfile: selection.platform === 'youtube' ? profileByCreatorPlatform.get(key) ?? null : null,
       };
     });
     const pricingConfig = await getActiveCreatorPricingConfig();

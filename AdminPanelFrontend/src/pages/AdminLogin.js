@@ -164,17 +164,13 @@ const styles = {
   grid: {
     position: 'fixed',
     inset: 0,
-    backgroundImage:
-      `linear-gradient(${GREEN}0.04) 1px,transparent 1px),` +
-      `linear-gradient(90deg,${GREEN}0.04) 1px,transparent 1px)`,
-    backgroundSize: '36px 36px',
+    // Flat design: grid texture removed.
     pointerEvents: 'none',
   },
   scanlines: {
     position: 'fixed',
     inset: 0,
-    backgroundImage:
-      'repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 4px)',
+    // Flat design: scanline texture removed.
     pointerEvents: 'none',
   },
   card: {
@@ -221,7 +217,7 @@ const styles = {
   },
   divider: {
     height: 1,
-    background: `linear-gradient(90deg,${GREEN}0.2),transparent)`,
+    background: `${GREEN}0.2)`,
     marginBottom: 24,
   },
   label: {

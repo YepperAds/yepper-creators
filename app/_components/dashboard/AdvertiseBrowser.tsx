@@ -489,7 +489,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
         creators={creators.length > 0 ? creators : MOCK_CREATORS}
       />
 
-      <header className="rounded-2xl border border-border bg-gradient-to-br from-[#191919] to-[#111] p-5 sm:p-7">
+      <header className="rounded-2xl border border-border bg-[#191919] p-5 sm:p-7">
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-coral-text">Advertise on Yepper</p>
           <h3 className="mt-2 text-2xl font-bold tracking-tight text-on-inverse font-(--font-display) sm:text-3xl">Choose where your ad appears</h3>

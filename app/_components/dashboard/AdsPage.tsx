@@ -155,7 +155,7 @@ function AdTile({ item, onOpen }: { item: AdCardItem; onOpen: () => void }) {
             {item.kind !== 'website' ? <FilmIcon className="h-10 w-10 text-muted" /> : <GlobeAltIcon className="h-10 w-10 text-muted" />}
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-black/42" />
 
         <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-inverse px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-on-inverse backdrop-blur-sm">
           {item.kind !== 'website' ? <FilmIcon className="h-3 w-3" /> : <GlobeAltIcon className="h-3 w-3" />}
@@ -261,7 +261,7 @@ function AdDetailModal({ item, onClose }: { item: AdCardItem; onClose: () => voi
                   {item.kind === 'youtube' ? <FilmIcon className="w-12 h-12 text-muted" /> : <GlobeAltIcon className="w-12 h-12 text-muted" />}
                 </div>
               )}
-              {!youtubePlayerUrl && <div className="absolute inset-0 bg-gradient-to-t from-surface-2 via-transparent to-transparent" />}
+              {!youtubePlayerUrl && <div className="absolute inset-0 " />}
             </div>
 
             <div className="p-6 sm:p-8 space-y-6">

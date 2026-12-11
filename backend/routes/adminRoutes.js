@@ -38,6 +38,7 @@ router.get('/users',                           adminAuth, ctrl.getUsers);
 router.get('/youtubers',                       adminAuth, ctrl.getYoutubers);
 router.post('/youtubers/mocks',                adminAuth, ctrl.createMockYoutuber);
 router.delete('/youtubers/mocks/:creatorId',   adminAuth, ctrl.deleteMockYoutuber);
+router.put('/youtubers/mocks/:creatorId/price', adminAuth, ctrl.updateMockYoutuberPrice);
 router.put('/mock-accounts/:creatorId/payment-mode', adminAuth, ctrl.setMockAccountPaymentMode);
 router.get('/tiktoks',                         adminAuth, ctrl.getTiktokers);
 router.post('/tiktoks/manual',                  adminAuth, ctrl.createManualTiktoker);

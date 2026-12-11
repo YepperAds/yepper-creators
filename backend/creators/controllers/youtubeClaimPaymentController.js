@@ -60,13 +60,13 @@ exports.initiateClaimPayment = async (req, res) => {
     );
 
     const subsRes = await query(
-      `SELECT followers_count FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
+      `SELECT followers_count, tiktok_profile FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
-    const priced = getYoutubeChannelCampaignPricing(subscribers, 1, pricingConfig, performance.multiplier);
+    const priced = getYoutubeChannelCampaignPricing(subscribers, 1, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile);
     if (!priced) return res.status(400).json({ success: false, message: 'Invalid YouTube commitment' });
     const { tier, totalCost } = priced;
 

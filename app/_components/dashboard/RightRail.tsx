@@ -101,7 +101,7 @@ function CollapsedRail() {
           onClick={() => setCollapsed(false)}
           aria-label={`Show brief for ${name}`}
           title={name}
-          className="relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-coral transition-transform hover:scale-105"
+          className="yp-avatar relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-coral transition-transform hover:scale-105"
           style={{ backgroundColor: brandColor(name).color }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -114,7 +114,7 @@ function CollapsedRail() {
           aria-label={`Your ads: ${adsCount} running`}
           title={`${adsCount} ads running`}
           className="relative flex h-11 w-11 items-center justify-center rounded-full text-[#fff]"
-          style={{ backgroundImage: 'linear-gradient(135deg,#E8472B,#8E2A8F)' }}
+          style={{ backgroundColor: '#E8472B' }}
         >
           <MegaphoneIcon className="h-5 w-5" />
           {adsCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-main px-1 text-[11px] font-bold text-background">{adsCount}</span>}
@@ -137,7 +137,7 @@ function CreatorPreview({ creator }: { creator: PublicCreator }) {
 
   return (
     <div className="flex flex-col">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-panel-solid/80 px-5 py-3.5 backdrop-blur-xl">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-hairline bg-panel-solid px-5 py-3.5 backdrop-blur-xl">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">Creator brief</p>
         <span className="flex items-center gap-1">
         <CollapseButton />
@@ -273,12 +273,12 @@ function YourYepper() {
       </div>
 
       <Link href="/?panel=ads" scroll={false} className="group overflow-hidden rounded-2xl bg-glass ring-1 ring-hairline transition-colors hover:bg-glass-strong">
-        <div className="relative grid h-40 grid-cols-3 gap-0.5 overflow-hidden" style={{ backgroundImage: 'linear-gradient(135deg,#E8472B,#8E2A8F)' }}>
+        <div className="relative grid h-40 grid-cols-3 gap-0.5 overflow-hidden" style={{ backgroundColor: '#E8472B' }}>
           {ads.filter((ad) => ad.image).slice(0, 6).map((ad) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={ad.id} src={ad.image!} alt="" className="h-full w-full object-cover" />
           ))}
-          <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+          <span className="absolute inset-0 bg-black/35" />
           <span className="absolute bottom-3 left-4 text-[#fff]">
             <span className="block font-(--font-display) text-3xl font-bold tabular-nums">{loading ? '—' : ads.length}</span>
             <span className="text-sm font-semibold">{ads.length === 1 ? 'ad running' : 'ads running'}</span>
@@ -291,7 +291,7 @@ function YourYepper() {
       </Link>
 
       {pageUrl ? (
-        <section className="rounded-2xl p-4 ring-1 ring-hairline" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, var(--yp-blue) 30%, transparent), transparent)' }}>
+        <section className="rounded-2xl p-4 ring-1 ring-hairline" style={{ backgroundColor: 'color-mix(in srgb, var(--yp-blue) 18%, var(--yp-panel-solid))' }}>
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">Your creator page</p>
           <p className="mt-1 break-all text-[15px] font-bold text-main">{pageUrl.replace(/^https?:\/\//, '')}</p>
           <p className="mt-1 text-sm text-subtle">Put it in your bio. Brands can book you straight from it.</p>

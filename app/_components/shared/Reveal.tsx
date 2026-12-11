@@ -19,7 +19,9 @@ export default function Reveal({ children, className = '' }: { children: React.R
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      // threshold 0 + a bottom margin: a fraction-based threshold can never be
+      // reached by a block taller than the viewport, which left it invisible.
+      { threshold: 0, rootMargin: '0px 0px -12% 0px' },
     );
     observer.observe(el);
     return () => observer.disconnect();

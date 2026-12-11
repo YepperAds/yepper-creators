@@ -46,8 +46,8 @@ export default function TrafficGrantBanner({  websiteId  }: any) {
   return (
     <div style={{
       background: isPending
-        ? 'linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%)'
-        : 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)',
+        ? '#0f0f0f'
+        : '#064e3b',
       borderRadius: 12,
       padding: '18px 22px',
       marginBottom: 24,

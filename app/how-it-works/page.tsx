@@ -1,87 +1,89 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRightIcon, BuildingStorefrontIcon, MegaphoneIcon } from "@/app/_components/shared/flaticon-icons";
+import {
+  ArrowRightIcon,
+  BellIcon,
+  CreditCardIcon,
+  MagnifyingGlassIcon,
+  ShieldCheckIcon,
+} from '@/app/_components/shared/flaticon-icons';
 import MarketingPageLayout from '@/app/_components/home/MarketingPageLayout';
 import MarketingPageHero from '@/app/_components/home/MarketingPageHero';
+import HowItWorksTabs from '@/app/_components/home/HowItWorksTabs';
+import { Eyebrow, SectionTitle } from '@/app/_components/home/MarketingType';
+import { FinalCta } from '@/app/_components/home/LandingSections';
 import Reveal from '@/app/_components/shared/Reveal';
 
 export const metadata: Metadata = {
   title: 'How Yepper Works',
-  description: 'See how advertisers discover media placements and how publishers and creators list their audiences on Yepper.',
+  description: 'See how brands discover and book media on Yepper, and how creators and website owners list their audiences and get paid.',
 };
 
-const BUYER_STEPS = [
-  ['Discover', 'Browse website, YouTube, and TikTok listings by category and audience.'],
-  ['Compare', 'Review available ad formats, listing details, and terms before proceeding.'],
-  ['Continue', 'Sign in to follow the booking or request steps for that specific listing.'],
+const PROMISES = [
+  { icon: MagnifyingGlassIcon, title: 'Look before you sign up', body: 'Listings, formats and prices are public. You only need an account to book or to list your media.' },
+  { icon: CreditCardIcon, title: 'Pay when you book', body: 'Payment happens online at checkout, by card or mobile money. There is nothing to pay to join.' },
+  { icon: BellIcon, title: 'Both sides stay informed', body: 'When a campaign is booked, the creator or website owner is notified with what they need.' },
+  { icon: ShieldCheckIcon, title: 'Fees shown up front', body: 'Yepper’s fee is always visible before anyone pays. No hidden commission later.' },
 ];
-
-const OWNER_STEPS = [
-  ['Create your listing', 'Add your website or connect a supported creator channel.'],
-  ['Describe your media', 'Choose categories and complete the audience and placement details.'],
-  ['Manage activity', 'Review requests and campaigns directly from your Yepper account.'],
-];
-
-function Journey({ title, description, steps, icon: Icon }: { title: string; description: string; steps: string[][]; icon: typeof MegaphoneIcon }) {
-  return (
-    <article className="rounded-2xl border border-[#E4E2DC] bg-white p-7 sm:p-9 shadow-xs">
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF4FB] text-[#1090C8]">
-        <Icon className="h-6 w-6" />
-      </span>
-      <h2 className="mt-5 font-(--font-display) text-2xl font-bold text-[#0E0E0F]">{title}</h2>
-      <p className="mt-2 text-sm leading-6 text-[#5A5A60]">{description}</p>
-      <div className="mt-8 space-y-4">
-        {steps.map(([label, body], index) => (
-          <div key={label} className="flex gap-4 border-t border-[#E4E2DC] pt-4">
-            <span className="text-xs font-bold text-[#1090C8] tabular-nums">00{index + 1}</span>
-            <div>
-              <h3 className="text-sm font-bold text-[#0E0E0F]">{label}</h3>
-              <p className="mt-1 text-xs leading-5 text-[#5A5A60]">{body}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </article>
-  );
-}
 
 export default function HowItWorksPage() {
   return (
     <MarketingPageLayout>
       <MarketingPageHero
         eyebrow="How it works"
-        title="A marketplace built around clear next steps."
-        body="Yepper gives advertisers and independent media owners one place to discover each other, understand the available placements, and move into the right campaign flow."
-        primaryLabel="Explore listings"
-        primaryHref="/#explore"
+        title={<>Simple for brands. <span className="text-[#E8472B]">Fair for creators.</span></>}
+        body="Yepper puts brands and independent media in one place, so finding an audience, agreeing on a price and getting paid all happen without anyone in the middle."
+        primaryLabel="Get started free"
+        secondaryLabel="Explore listings"
       />
-      <section className="border-b border-[#E4E2DC] bg-[#FAFAF8] py-16 sm:py-24">
+
+      <section className="bg-[#F3EFE7] py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <Reveal>
-            <div className="mb-12 max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1090C8]">Two sides, one exchange</p>
-              <h2 className="mt-2 font-(--font-display) text-3xl font-bold tracking-tight text-[#0E0E0F] sm:text-4xl">
-                Start where you are.
-              </h2>
+            <div className="mb-10 max-w-3xl">
+              <Eyebrow>Pick your side</Eyebrow>
+              <SectionTitle>Four steps, whichever side you’re on.</SectionTitle>
             </div>
-            <div className="grid gap-8 lg:grid-cols-2">
-              <Journey title="Advertisers" description="Find a media placement that suits the audience and campaign you have in mind." steps={BUYER_STEPS} icon={MegaphoneIcon} />
-              <Journey title="Publishers & creators" description="Make your website or creator channel visible to brands looking for independent media." steps={OWNER_STEPS} icon={BuildingStorefrontIcon} />
+            <HowItWorksTabs />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-[#0B0B0C] py-20 text-[#fff] sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <Reveal>
+            <div className="max-w-3xl">
+              <Eyebrow tone="dark">What you can count on</Eyebrow>
+              <SectionTitle tone="dark">No surprises along the way.</SectionTitle>
+            </div>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {PROMISES.map(({ icon: Icon, title, body }) => (
+                <article key={title} className="rounded-xl border border-[#ffffff1a] bg-[#141417] p-7">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#E8472B] text-[#fff]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-6 text-[19px] font-bold">{title}</h3>
+                  <p className="mt-2 text-[15px] leading-6 text-[#ffffffb3]">{body}</p>
+                </article>
+              ))}
             </div>
           </Reveal>
         </div>
       </section>
-      <section className="mkt-warm-noise py-16 sm:py-20">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+
+      <section className="bg-[#FAFAF8] py-16 sm:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
           <div>
-            <h2 className="font-(--font-display) text-2xl font-bold text-[#0E0E0F]">Need a little more detail?</h2>
-            <p className="mt-1 text-sm text-[#5A5A60]">Find answers about accounts, listings, and campaign flows.</p>
+            <h2 className="font-(--font-display) text-3xl font-bold tracking-[-0.02em]">Still have questions?</h2>
+            <p className="mt-2 text-[16px] text-[#5A5A60]">Find answers about accounts, listings, payments and campaigns.</p>
           </div>
-          <Link href="/faq" className="mkt-cta-black shrink-0">
-            • Visit the FAQ <ArrowRightIcon className="h-4 w-4" />
+          <Link href="/faq" className="mkt-btn mkt-btn-ink shrink-0">
+            Visit the FAQ <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </section>
+
+      <FinalCta />
     </MarketingPageLayout>
   );
 }

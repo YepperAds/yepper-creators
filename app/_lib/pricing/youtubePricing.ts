@@ -38,6 +38,9 @@ export function getYoutubePricingForCommitment(
   const tier = YOUTUBE_MONTHLY_PRICES.find((item) => subscribers >= item.minSubscribers)
     ?? YOUTUBE_MONTHLY_PRICES[YOUTUBE_MONTHLY_PRICES.length - 1];
   const discount = commitmentMonths === 1 ? 0 : commitmentMonths === 3 ? 0.05 : 0.10;
-  const monthlyPrice = Math.round(tier.monthlyPrice * (1 - discount));
+  // Fallback estimate only (the server sends the real, creator-set price):
+  // the tier price is the creator's default, and brands pay it + Yepper's 5%.
+  const brandMonthly = Math.round(tier.monthlyPrice * 1.05);
+  const monthlyPrice = Math.round(brandMonthly * (1 - discount));
   return { monthlyPrice, totalPrice: monthlyPrice * commitmentMonths };
 }

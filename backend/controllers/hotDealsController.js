@@ -301,7 +301,7 @@ async function resolveYoutubeSystemPrice(creatorId, commitmentMonths) {
     throw httpError(400, 'YouTube commitment must be 1, 3, or 6 months');
   }
   const subsRes = await query(
-    `SELECT followers_count FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
+    `SELECT followers_count, tiktok_profile FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
     [creatorId],
   );
   if (!subsRes.rowCount) throw httpError(404, 'YouTube channel not found');
@@ -311,6 +311,7 @@ async function resolveYoutubeSystemPrice(creatorId, commitmentMonths) {
     audienceCount: subscribers,
     packageCode: 'youtube_video',
     commitmentMonths: Number(commitmentMonths),
+    youtubeProfile: subsRes.rows[0]?.tiktok_profile,
   });
   return {
     systemPrice: priced.totalPrice,

@@ -11,6 +11,7 @@ import type { PublicCreatorPageData, PublicCreatorPlatform } from '@/app/_lib/cr
 import { getToken } from '@/app/(adsense)/utils/token';
 import { getCreatorVisitorId } from '@/app/_lib/creator-visitor';
 import { brandColor } from '@/app/_lib/brand-color';
+import BrandedQrCode from '@/app/_components/shared/BrandedQrCode';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 const PAGE_INPUT_CLASS = 'mt-1.5 min-h-11 w-full rounded-md bg-surface-3 px-3 py-2.5 text-[15px] font-normal text-main outline-none ring-main/70 transition-shadow placeholder:text-subtle focus:ring-2';
@@ -507,7 +508,6 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     [activePlatform],
   );
   const activeProfilePlatform = quotePlatform || activePlatform || creator.platforms[0] || null;
-  const coverImage = creator.coverImage || activePlatform?.videos.find((video) => video.thumbnail)?.thumbnail || creator.avatar;
   const addOns = Object.entries(creator.addOns ?? {}).filter(([, value]) => value.enabled);
   const audienceDetails = creator.audienceDetails;
   const selectedPlatformCount = new Set(selectedPackages.map((selection) => selection.platform)).size;
@@ -568,26 +568,16 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
           {/* Hero: a link-in-bio style profile card, centered on phones */}
           <section className="relative -mt-16 overflow-hidden px-4 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-28" style={{ backgroundColor: brand.color }}>
-            {coverImage ? (
-              <Image
-                src={coverImage}
-                alt=""
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 1440px) 100vw, 1440px"
-                className={creator.coverImage ? 'object-cover' : 'scale-125 object-cover opacity-70 blur-2xl'}
-              />
-            ) : (
-              <div className="absolute inset-0" style={{ backgroundImage: `radial-gradient(circle at 80% 10%, color-mix(in srgb, ${brand.color} 60%, #fff), ${brand.color} 45%, color-mix(in srgb, ${brand.color} 45%, #000))` }} />
+            {creator.coverImage && (
+              <Image src={creator.coverImage} alt="" fill priority unoptimized sizes="(max-width: 1440px) 100vw, 1440px" className="object-cover" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-black/75" />
-            <div aria-hidden="true" className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:18px_18px]" />
+            {/* Flat, even dim so the white text reads on any photo or color. */}
+            <div className={`absolute inset-0 ${creator.coverImage ? 'bg-black/50' : 'bg-black/25'}`} />
 
             <div className="relative grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
               <div className="flex flex-col items-center text-center text-white sm:flex-row sm:items-end sm:gap-7 sm:text-left">
-                <div className="rounded-full p-1 shadow-[0_16px_48px_rgba(0,0,0,0.5)]" style={{ backgroundImage: 'linear-gradient(135deg, #FF6A4D, #A83676, #3B8BEB)' }}>
-                  <div className="relative h-32 w-32 overflow-hidden rounded-full bg-surface-3 ring-4 ring-black/40 sm:h-40 sm:w-40 lg:h-44 lg:w-44">
+                <div className="yp-avatar rounded-full p-1 shadow-[0_16px_48px_rgba(0,0,0,0.5)]" style={{ backgroundColor: '#E8472B' }}>
+                  <div className="yp-avatar relative h-32 w-32 overflow-hidden rounded-full bg-surface-3 ring-4 ring-black/40 sm:h-40 sm:w-40 lg:h-44 lg:w-44">
                     {creator.avatar ? (
                       <Image src={creator.avatar} alt={`${creator.name} profile`} fill priority unoptimized sizes="176px" className="object-cover" />
                     ) : (
@@ -640,9 +630,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
             </div>
           </section>
 
-          {/* Body: the creator's color fades into the panel behind the action bar */}
           <div className="relative px-4 pb-10 sm:px-8">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72" style={{ backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${brand.color} 38%, transparent), transparent)` }} />
 
             {(isPageOwner || creator.creatorPreferences?.pauseBookings || shareMessage) && (
               <div className="relative space-y-2 pt-5">
@@ -743,7 +731,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                           >
                             <span className={`relative block overflow-hidden rounded-2xl bg-surface-3 ring-1 ring-hairline ${activePlatform?.platform === 'youtube' ? 'aspect-video' : 'aspect-[4/5]'}`}>
                               {video.thumbnail && <Image src={video.thumbnail} alt="" fill unoptimized sizes="(max-width: 640px) 100vw, 360px" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
-                              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                              <span className="absolute inset-0 bg-black/35" />
                               <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-white/90 text-neutral-950 opacity-0 shadow-xl transition-all group-hover:scale-100 group-hover:opacity-100"><PlayGlyph /></span>
                               {isValidStat(video.views) && (
                                 <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
@@ -869,7 +857,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                   <div className="mt-5 overflow-hidden rounded-3xl bg-glass ring-1 ring-hairline">
                     <div className="relative h-56 sm:h-72" style={{ backgroundColor: brand.color }}>
                       {aboutImage && <Image src={aboutImage} alt="" fill unoptimized sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                      <div className="absolute inset-0 bg-black/35" />
                       <div className="absolute bottom-4 left-5 right-5 text-white">
                         <p className="flex items-center gap-2 font-(--font-display) text-2xl font-bold">{creator.name} {creator.platforms.length > 0 && <VerifiedMark />}</p>
                         {totalAudience > 0 && <p className="mt-1 text-[15px] text-white/85">{formatPrice(totalAudience)} people across {creator.platforms.length} platform{creator.platforms.length === 1 ? '' : 's'}</p>}
@@ -965,8 +953,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
             </div>
 
             {/* Creator-acquisition footer */}
-            <section className="relative mt-14 overflow-hidden rounded-xl px-6 py-8 sm:px-10" style={{ backgroundImage: 'linear-gradient(120deg, #E8472B 0%, #A83676 55%, #2B7FD8 100%)' }}>
-              <div aria-hidden="true" className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+            <section className="relative mt-14 overflow-hidden rounded-xl px-6 py-8 sm:px-10" style={{ backgroundColor: '#E8472B' }}>
               <div className="relative flex flex-col gap-5 text-white sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-(--font-display) text-2xl font-bold sm:text-3xl">Have an audience? Get your own page.</p>
@@ -993,7 +980,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
           if (event.target === event.currentTarget) setShareOpen(false);
         }}>
           <section role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" className="w-full max-w-sm overflow-hidden rounded-2xl bg-panel shadow-2xl">
-            <div className="px-5 pb-4 pt-5" style={{ backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${brand.color} 55%, transparent), transparent)` }}>
+            <div className="px-5 pb-4 pt-5" style={{ backgroundColor: `color-mix(in srgb, ${brand.color} 28%, var(--yp-panel-solid))` }}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 id="share-dialog-title" className="font-(--font-display) text-2xl font-bold">Share this page</h2>
@@ -1004,8 +991,13 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
             </div>
             <div className="px-5 pb-5">
               <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl.toString())}`} alt={`QR code for ${creator.name}'s Yepper page`} loading="lazy" className="h-44 w-44" />
+                <BrandedQrCode
+                  value={shareUrl.toString()}
+                  centerImage={creator.avatar}
+                  centerLabel={creator.name}
+                  size={208}
+                  title={`QR code for ${creator.name}'s Yepper page`}
+                />
                 <p className="text-sm font-medium text-neutral-600">Scan to open the page</p>
               </div>
               <button type="button" onClick={() => void shareProfile()} className="mt-4 h-12 w-full rounded-full bg-coral px-4 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02]">Copy link</button>

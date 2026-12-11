@@ -480,7 +480,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
                 <div style={{
                   width: '100%',
                   height: '100%',
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  background: '#667eea',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -981,7 +981,7 @@ const AdCustomizationModal = ({ categoryId, onClose, onSave }: any) => {
               </div>
 
               {/* Preview Area */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 border border-border p-8 overflow-auto min-h-[400px]">
+              <div className="bg-gray-50 border border-border p-8 overflow-auto min-h-[400px]">
                 {generateAdPreview()}
               </div>
             </div>

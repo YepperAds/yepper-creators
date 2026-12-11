@@ -10,10 +10,10 @@ const AdsCard = ({ filteredAds, searchQuery, compact = false }: any) => {
   const imageHeight = compact ? 'h-4' : 'h-6';
 
   const gradients = [
-    'from-coral to-coral-dark',
-    'from-blue to-blue-dark',
-    'from-success/80 to-success',
-    'from-warning/80 to-warning',
+    'bg-coral',
+    'bg-blue',
+    'bg-success/80',
+    'bg-warning/80',
   ];
 
   return (
@@ -52,7 +52,7 @@ const AdsCard = ({ filteredAds, searchQuery, compact = false }: any) => {
                         }}
                       >
                         <div className="relative bg-surface-1 rounded-lg overflow-hidden shadow-lg border border-border/50 group-hover:shadow-xl transition-all duration-500 w-full h-full">
-                          <div className={`${compact ? 'h-1.5' : 'h-2'} bg-gradient-to-r ${gradients[index]}`} />
+                          <div className={`${compact ? 'h-1.5' : 'h-2'} ${gradients[index]}`} />
                           <div className={`${compact ? 'p-1' : 'p-1.5'} h-full flex flex-col`}>
                             <div className={`w-full ${imageHeight} overflow-hidden rounded-sm bg-surface-3 mb-1`}>
                               {ad.videoUrl ? (

@@ -274,15 +274,15 @@ exports.getAdSpaces = async (req, res) => {
     });
 
     const subsRes = await query(
-      `SELECT followers_count FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
+      `SELECT followers_count, tiktok_profile FROM social_connections WHERE creator_id = $1 AND provider = 'youtube' LIMIT 1`,
       [creatorId],
     );
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
-    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers, pricingConfig, performance.multiplier);
+    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile);
     const channelPackagePricing = {
-      ...getYoutubeChannelPackagePricing(subscribers, pricingConfig, performance.multiplier),
+      ...getYoutubeChannelPackagePricing(subscribers, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile),
       deliverable_description: pricingConfig.youtube.deliverable_description,
     };
     const postingEstimate = await getPostingEstimate(creatorId);

@@ -55,7 +55,7 @@ export default function VideoStudioReview() {
   return (
     <main style={{
       alignItems: 'center',
-      background: 'radial-gradient(circle at 15% 10%, rgba(185, 145, 75, 0.16), transparent 34%), #071a1a',
+      background: '#071a1a',
       boxSizing: 'border-box',
       color: '#edf4ef',
       display: 'flex',
@@ -67,7 +67,7 @@ export default function VideoStudioReview() {
       <form
         onSubmit={submitDecision}
         style={{
-          background: 'linear-gradient(145deg, rgba(20, 45, 41, 0.98), rgba(11, 29, 29, 0.98))',
+          background: 'rgba(20, 45, 41, 0.98)',
           border: '1px solid rgba(220, 230, 219, 0.15)',
           borderRadius: 22,
           boxShadow: '0 26px 80px rgba(0, 0, 0, 0.34)',

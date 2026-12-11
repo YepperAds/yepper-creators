@@ -18,7 +18,7 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
           <div className="relative cursor-pointer group">
             <div className={`relative bg-surface-1 border-2 border-border p-4 ${height} flex flex-col`}>
               
-              <div className="relative flex-1 overflow-hidden bg-gradient-to-br from-green-50 via-white to-teal-50 border border-border">
+              <div className="relative flex-1 overflow-hidden bg-green-50 border border-border">
                 
                 <div className={`absolute top-0 left-0 right-0 ${compact ? 'h-4' : 'h-6'} bg-blue-300 border-b border-border flex items-center px-2`}>
                   <div className="flex space-x-1.5">
@@ -40,10 +40,10 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
                     const pos = positions[index];
                     
                     const gradients = [
-                      'from-green-500 to-emerald-500',
-                      'from-teal-500 to-cyan-500', 
-                      'from-emerald-500 to-green-600',
-                      'from-cyan-500 to-teal-600'
+                      'bg-green-500',
+                      'bg-teal-500', 
+                      'bg-emerald-500',
+                      'bg-cyan-500'
                     ];
 
                     return (
@@ -59,12 +59,12 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
                       >
                         <div className={`relative bg-surface-1 rounded-lg overflow-hidden shadow-lg border border-border group-hover:shadow-xl transition-all duration-500`}>
                           
-                          <div className={`${compact ? 'h-1.5' : 'h-2'} bg-gradient-to-r ${gradients[index]} flex items-center px-1`}>
+                          <div className={`${compact ? 'h-1.5' : 'h-2'} ${gradients[index]} flex items-center px-1`}>
                             <div className={`${compact ? 'w-0.5 h-0.5' : 'w-1 h-1'} bg-surface-1/60 rounded-full`}></div>
                           </div>
                           
                           <div className={`${compact ? 'p-1.5' : 'p-2'} h-full flex flex-col bg-surface-1`}>
-                            <div className={`w-full ${imageHeight} overflow-hidden rounded-sm bg-gradient-to-br from-slate-100 to-slate-200 relative ${compact ? 'mb-1' : 'mb-2'}`}>
+                            <div className={`w-full ${imageHeight} overflow-hidden rounded-sm bg-slate-100 relative ${compact ? 'mb-1' : 'mb-2'}`}>
                               {website.imageUrl ? (
                                 <img 
                                   src={website.imageUrl} 
@@ -75,7 +75,7 @@ const WebsiteCard = ({ filteredWebsites, searchQuery, compact = false }: any) =>
                                 <>
                                 </>
                               )}
-                              <div className={`absolute top-1 right-1 ${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-gradient-to-r ${gradients[index]} rounded-full animate-pulse`}></div>
+                              <div className={`absolute top-1 right-1 ${compact ? 'w-1.5 h-1.5' : 'w-2 h-2'} ${gradients[index]} rounded-full animate-pulse`}></div>
                             </div>
                             
                             <div className="flex-1 flex flex-col justify-center">

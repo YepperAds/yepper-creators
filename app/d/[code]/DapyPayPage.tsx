@@ -60,7 +60,7 @@ export default function DapyPayPage({ deal }: { deal: PublicDapy }) {
         </Link>
 
         <section className="overflow-hidden rounded-3xl bg-panel-solid shadow-2xl ring-1 ring-hairline">
-          <header className="px-6 pb-5 pt-6 text-center" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, var(--yp-accent) 35%, transparent), transparent 85%)' }}>
+          <header className="px-6 pb-5 pt-6 text-center" style={{ backgroundColor: 'var(--yp-surface)', borderTop: '6px solid var(--yp-accent)' }}>
             <span className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-glass-strong text-2xl font-bold ring-4 ring-panel-solid">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {deal.creator.avatar ? <img src={deal.creator.avatar} alt="" className="h-full w-full object-cover" /> : initial}

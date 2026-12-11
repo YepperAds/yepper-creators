@@ -26,7 +26,7 @@ const AUDIENCES = [
 export default function SystemInfoPanel() {
   return (
     <Reveal>
-      <section className="overflow-hidden rounded-[2rem] border border-[color:var(--mkt-border)] bg-[#FBFAF8]">
+      <section className="overflow-hidden rounded-lg border border-[color:var(--mkt-border)] bg-[#FBFAF8]">
         <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
           <div className="p-6 sm:p-10 lg:p-12">
             <span className="text-xs font-bold uppercase tracking-[0.16em] text-coral">One marketplace. Both sides.</span>

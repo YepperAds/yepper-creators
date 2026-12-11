@@ -131,15 +131,15 @@ export default function InstagramConnectCard({ creatorId }: { creatorId: string 
     setBusy(null);
   };
 
-  const gradient = 'linear-gradient(135deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)';
+  const gradient = '#DD2A7B'; // Instagram brand pink, solid (flat design)
 
   return (
     <section className="overflow-hidden rounded-3xl bg-glass ring-1 ring-hairline">
-      <div className="h-1.5" style={{ backgroundImage: gradient }} />
+      <div className="h-1.5" style={{ backgroundColor: gradient }} />
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl text-[#fff]" style={{ backgroundImage: gradient }}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl text-[#fff]" style={{ backgroundColor: gradient }}>
               <InstagramGlyph />
             </span>
             <div>
@@ -155,7 +155,7 @@ export default function InstagramConnectCard({ creatorId }: { creatorId: string 
         {status && !status.connected && (
           <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-hairline p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-subtle">Connect your Instagram professional account to show your audience and recent posts to brands.</p>
-            <button type="button" disabled={busy === 'connect'} onClick={() => void connect()} className="flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-bold text-[#fff] transition-transform hover:scale-[1.03] disabled:opacity-60" style={{ backgroundImage: gradient }}>
+            <button type="button" disabled={busy === 'connect'} onClick={() => void connect()} className="flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-bold text-[#fff] transition-transform hover:scale-[1.03] disabled:opacity-60" style={{ backgroundColor: gradient }}>
               <PlusIcon className="h-4 w-4" strokeWidth={2.5} /> {busy === 'connect' ? 'Waiting for Instagram…' : 'Connect Instagram'}
             </button>
           </div>
@@ -173,7 +173,7 @@ export default function InstagramConnectCard({ creatorId }: { creatorId: string 
             )}
 
             <div className="flex flex-wrap items-center gap-4">
-              <span className="rounded-full p-[3px]" style={{ backgroundImage: gradient }}>
+              <span className="rounded-full p-[3px]" style={{ backgroundColor: gradient }}>
                 <span className="block h-16 w-16 overflow-hidden rounded-full bg-panel-solid ring-2 ring-panel-solid">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {status.avatar ? <img src={status.avatar} alt="" className="h-full w-full object-cover" /> : null}

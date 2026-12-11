@@ -4,6 +4,81 @@ import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminFetch } from '../utils/adminApi';
 
+const MIN_PRICE = 500;
+const MAX_PRICE = 50000000;
+const rwf = (value) => `RWF ${Number(value || 0).toLocaleString()}`;
+
+// Monthly price for a YouTube channel. Creators set their own; admins can
+// change it on mock channels. Brands see it + Yepper's 5%.
+function YoutubePriceCell({ creator, onSave }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pricing = creator.pricing || {};
+  const editable = creator.isMock;
+
+  const save = async (event) => {
+    event.preventDefault();
+    const raw = String(draft).replace(/[,\s]/g, '');
+    const value = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isInteger(value) || value < MIN_PRICE || value > MAX_PRICE) {
+      setError(`Whole number, ${MIN_PRICE.toLocaleString()}–${MAX_PRICE.toLocaleString()}`);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await onSave(creator, value);
+      setEditing(false);
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <form onSubmit={save} style={{ display: 'grid', gap: 3 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <input
+            autoFocus
+            inputMode="numeric"
+            value={draft}
+            onChange={event => setDraft(event.target.value.replace(/\D/g, ''))}
+            onKeyDown={event => { if (event.key === 'Escape') setEditing(false); }}
+            aria-label="Monthly price (RWF)"
+            style={{ width: 96, padding: '3px 6px', border: '1px solid #111', borderRadius: 5, fontSize: 12, textAlign: 'right' }}
+          />
+          <button type="submit" disabled={busy} style={{ padding: '3px 7px', border: '1px solid #111', borderRadius: 5, background: '#111', color: '#fff', fontSize: 11, fontWeight: 700, cursor: busy ? 'wait' : 'pointer' }}>{busy ? '…' : 'Save'}</button>
+          <button type="button" onClick={() => setEditing(false)} style={{ padding: '3px 6px', border: '1px solid #d5d9e0', borderRadius: 5, background: '#fff', fontSize: 11, cursor: 'pointer' }}>✕</button>
+        </div>
+        {draft && /^\d+$/.test(draft) && <span style={{ fontSize: 11, color: '#667' }}>Brands see {rwf(Math.round(Number(draft) * 1.05))}</span>}
+        {error && <span style={{ fontSize: 11, color: '#b42318' }}>{error}</span>}
+      </form>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => { if (!editable) return; setDraft(String(pricing.monthlyPrice ?? '')); setError(''); setEditing(true); }}
+      disabled={!editable}
+      title={editable ? 'Click to change this price' : 'Set by the creator'}
+      style={{ display: 'grid', gap: 1, padding: '2px 6px', margin: '0 -6px', border: 'none', borderRadius: 5, background: 'transparent', cursor: editable ? 'pointer' : 'default', textAlign: 'left' }}
+      onMouseEnter={event => { if (editable) event.currentTarget.style.background = '#f2f4f7'; }}
+      onMouseLeave={event => { event.currentTarget.style.background = 'transparent'; }}
+    >
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#111' }}>{pricing.monthlyPrice ? rwf(pricing.monthlyPrice) : '—'}</span>
+      <span style={{ fontSize: 11, color: '#778' }}>
+        {pricing.advertiserMonthlyPrice ? `Brands see ${rwf(pricing.advertiserMonthlyPrice)}` : ''}
+        {pricing.customized === false ? ' · tier default' : ''}
+      </span>
+    </button>
+  );
+}
+
 export default function AdminYoutubers() {
   const { adminHeaders } = useAdminAuth();
   const [youtubers, setYoutubers] = useState([]);
@@ -114,6 +189,17 @@ export default function AdminYoutubers() {
     } finally {
       setMockDeleting(current => ({ ...current, [creator._id]: false }));
     }
+  };
+
+  const saveMockPrice = async (creator, monthlyPrice) => {
+    const response = await adminFetch(`/youtubers/mocks/${encodeURIComponent(creator._id)}/price`, {
+      method: 'PUT',
+      body: JSON.stringify({ monthlyPrice }),
+    }, adminHeaders);
+    setYoutubers(current => current.map(item => (
+      item._id === creator._id ? { ...item, pricing: response.data } : item
+    )));
+    setNotice(`Price updated for ${creator.channelName || creator.name || 'this channel'}.`);
   };
 
   const togglePaymentMode = async (creator) => {
@@ -330,16 +416,16 @@ export default function AdminYoutubers() {
                   aria-label="Select all visible YouTube channels"
                 />
               </th>
-              {['Name','Email','Channel','Subscribers','Total Views','Connected','Long-video verification','Actions'].map(h => (
+              {['Name','Email','Channel','Subscribers','Monthly price','Total Views','Connected','Long-video verification','Actions'].map(h => (
                 <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
+              <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : youtubers.length === 0 ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No youtubers found</td></tr>
+              <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No youtubers found</td></tr>
             ) : youtubers.map(u => (
               <tr key={u._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px' }}>
@@ -362,6 +448,7 @@ export default function AdminYoutubers() {
                   {u.isMock && <span style={{ marginLeft: 7, padding: '2px 6px', borderRadius: 999, background: '#fff4d6', color: '#8a5a00', fontSize: 10, fontWeight: 700 }}>MOCK</span>}
                 </td>
                 <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{u.subscribers ?? 0}</td>
+                <td style={{ padding: '12px 16px' }}><YoutubePriceCell creator={u} onSave={saveMockPrice} /></td>
                 <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)' }}>{u.totalViews ?? 0}</td>
                 <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
                   {u.connectedAt ? new Date(u.connectedAt).toLocaleDateString() : '—'}

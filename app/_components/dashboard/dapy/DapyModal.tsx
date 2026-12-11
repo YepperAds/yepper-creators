@@ -76,7 +76,7 @@ export default function DapyModal({ open, onClose }: { open: boolean; onClose: (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Create a dapY">
       <button type="button" aria-label="Close" onClick={close} className="yp-fade-in absolute inset-0 cursor-default bg-black/65 backdrop-blur-sm" />
       <section className="yp-drawer-in relative flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-panel-solid text-main shadow-2xl ring-1 ring-hairline sm:rounded-3xl">
-        <header className="shrink-0 px-6 pb-4 pt-6" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, var(--yp-accent) 35%, transparent), transparent 80%)' }}>
+        <header className="shrink-0 px-6 pb-4 pt-6" style={{ backgroundColor: 'var(--yp-surface)', borderTop: '6px solid var(--yp-accent)' }}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <DapyWordmark className="text-3xl" />
@@ -91,7 +91,7 @@ export default function DapyModal({ open, onClose }: { open: boolean; onClose: (
         </header>
 
         {created ? (
-          <div className="space-y-5 overflow-y-auto px-6 pb-6">
+          <div className="space-y-5 overflow-y-auto px-6 pb-6 pt-5">
             <div className="rounded-2xl bg-glass p-4 ring-1 ring-hairline">
               <p className="text-[15px] font-bold">{created.name}</p>
               <ul className="mt-2 space-y-1 text-sm text-subtle">
@@ -115,7 +115,7 @@ export default function DapyModal({ open, onClose }: { open: boolean; onClose: (
           </div>
         ) : (
           <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-4">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-4 pt-5">
               <label className="block text-sm font-semibold">
                 Name this dapY
                 <input

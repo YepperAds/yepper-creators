@@ -25,14 +25,15 @@
    old yp-mesh, just as one deliberate gradient instead of six competing
    blobs. ── */
 .yp-brand-gradient {
-  background-image: linear-gradient(135deg, #E8472B 0%, #C66A52 45%, #2B7FD8 100%);
+  /* Flat design: one solid brand color, no gradient. */
+  background-color: #E8472B;
 }
 
 /* Dot grid: small decorative texture behind the hero's photo stack,
    purely presentational (aria-hidden wherever it's used). ── */
 .yp-dot-grid {
-  background-image: radial-gradient(var(--mkt-border) 1.5px, transparent 1.5px);
-  background-size: 16px 16px;
+  /* Flat design: decorative texture removed. */
+  background-image: none;
 }
 
 /* Horizontal scroll row: Hot Deals and the website listings on the
@@ -99,24 +100,18 @@
 /* Yepper aurora: the app frame's signature backdrop. Two soft brand glows
    (coral top-left, blue bottom-right) behind the glass panels, instead of a
    flat black void. */
+/* App frame: one solid color (flat design, no glows). */
 @utility yp-aurora {
   background-color: var(--yp-frame);
-  background-image:
-    radial-gradient(60rem 40rem at -10% -15%, var(--yp-aurora-a), transparent 60%),
-    radial-gradient(50rem 36rem at 110% 115%, var(--yp-aurora-b), transparent 60%);
 }
+/* Panels: solid surface with a hairline edge. */
 @utility yp-glass-panel {
-  background-color: var(--yp-panel);
+  background-color: var(--yp-panel-solid);
   border: 1px solid var(--yp-hairline);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  backdrop-filter: blur(24px) saturate(140%);
 }
-/* Display headline with the coral-to-blue brand sweep. */
+/* Accent headline: solid brand coral. */
 @utility yp-gradient-text {
-  background-image: linear-gradient(100deg, #FF6A4D 0%, #E8472B 35%, #A83676 65%, #3B8BEB 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--yp-accent);
 }
 
 /* Booking drawer entrance: slides in from the right on desktop, up from the
@@ -242,13 +237,7 @@ select:disabled {
      dark, since the peak itself was nearly as dark as mid-gray text. These
      ceilings keep every blob's peak luminance high enough that --subtle/
      --muted text (and the brand logo) stay legible at any point on the mesh. */
-  background-image:
-    radial-gradient(at 15% 0%,  rgba(16,144,200,0.55) 0px, transparent 60%),
-    radial-gradient(at 80% 5%,  rgba(16,144,200,0.45) 0px, transparent 55%),
-    radial-gradient(at 60% 35%, rgba(150,90,170,0.30) 0px, transparent 60%),
-    radial-gradient(at 25% 55%, rgba(232,71,43,0.40) 0px, transparent 60%),
-    radial-gradient(at 85% 65%, rgba(232,71,43,0.48) 0px, transparent 55%),
-    radial-gradient(at 50% 95%, rgba(232,71,43,0.55) 0px, transparent 55%);
+  background-image: none;
   background-attachment: fixed;
   background-color: var(--color-surface-1);
 }
@@ -296,7 +285,7 @@ select:disabled {
 .category-art {
   position: relative;
   background: var(--clay-bg);
-  border-radius: 26px;
+  border-radius: 8px;
   box-shadow:
     8px 8px 18px var(--clay-shadow-dark),
     -6px -6px 16px var(--clay-shadow-light);
@@ -326,7 +315,7 @@ select:disabled {
    The scrim darkens just enough for the label to stay readable over any
    photo, in either theme. ─────────────────────────────────────────────── */
 .category-photo-card {
-  border-radius: 26px;
+  border-radius: 8px;
   border: 1px solid var(--yp-highlight-35);
   box-shadow:
     8px 8px 18px var(--clay-shadow-dark),
@@ -349,7 +338,8 @@ select:disabled {
     0 0 0 3px var(--color-coral);
 }
 .category-photo-scrim {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.18) 55%, rgba(0, 0, 0, 0) 78%);
+  /* Flat, even dim so text on photos stays readable. */
+  background: rgba(0, 0, 0, 0.42);
 }
 
 /* Hot deal spotlight card (HotDealsSection.tsx): every color here is a
@@ -433,13 +423,6 @@ select:disabled {
    background instead of being the bottom half of the tile edge-to-edge. */
 .yp-promo-stripes {
   background-color: #e8472b;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--yp-highlight-14) 0px,
-    var(--yp-highlight-14) 14px,
-    transparent 14px,
-    transparent 28px
-  );
 }
 
 /* Slow independent drift for the cartoon cloud shapes on the website
@@ -475,7 +458,7 @@ select:disabled {
 
 /* Soft gradient hero: sky blue -> white -> cream, exactly like the Aetherfield vibe */
 .mkt-hero-gradient {
-  background: linear-gradient(160deg, #C8DFF0 0%, #DFF0F8 15%, #EEF5F9 35%, #F8F8F5 60%, #F5F0E8 100%);
+  background: #EEF5F9;
 }
 
 /* Cream/warm texture section */
@@ -545,7 +528,7 @@ select:disabled {
 .mkt-card {
   background: #FFFFFF;
   border: 1px solid #E4E2DC;
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 28px;
 }
 
@@ -553,4 +536,121 @@ select:disabled {
 .mkt-warm-noise {
   background-color: #F0ECE3;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+
+/* ── Corner radius: small and consistent, Spotify-style (2026-12-11) ─────
+   Cards, panels, modals and inputs get small corners (4–8px); buttons, chips
+   and the search bar stay pills (rounded-full); avatars stay circles. The
+   Tailwind radius scale is capped below so even rounded-3xl stays subtle.
+   Frosted-glass blur stays off (flat design). */
+*, *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ── Marketing site v2 (2026-12-11) ──────────────────────────────────────
+   Flat, solid brand colours (no gradients), big display type and gentle
+   motion. Every animation is switched off for prefers-reduced-motion. */
+@keyframes mkt-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.mkt-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mkt-marquee 48s linear infinite;
+}
+.mkt-marquee:hover .mkt-marquee-track { animation-play-state: paused; }
+
+@keyframes mkt-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.mkt-float      { animation: mkt-float 6s ease-in-out infinite; }
+.mkt-float-slow { animation: mkt-float 8s ease-in-out infinite; animation-delay: -3s; }
+
+@keyframes mkt-pop {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mkt-pop { animation: mkt-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes mkt-ping {
+  0%   { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.mkt-ping { animation: mkt-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@keyframes mkt-fade-swap {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mkt-swap { animation: mkt-fade-swap 0.45s ease both; }
+
+/* Dot texture for dark sections (single colour, not a gradient). */
+.mkt-dots-dark {
+  background-color: #0B0B0C;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Primary / secondary pill buttons for the marketing site. */
+.mkt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.mkt-btn:hover  { transform: translateY(-1px); }
+.mkt-btn:active { transform: translateY(0) scale(0.98); }
+.mkt-btn-coral  { background: #E8472B; color: #fff; }
+.mkt-btn-coral:hover { background: #D13A1F; }
+.mkt-btn-ink    { background: #0B0B0C; color: #fff; }
+.mkt-btn-ink:hover { background: #26262A; }
+.mkt-btn-paper  { background: #fff; color: #0B0B0C; }
+.mkt-btn-paper:hover { background: #EDEBE6; }
+.mkt-btn-line-dark { border: 1.5px solid rgba(255, 255, 255, 0.28); color: #fff; }
+.mkt-btn-line-dark:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
+.mkt-btn-line   { border: 1.5px solid #CFCBC2; color: #0B0B0C; }
+.mkt-btn-line:hover { border-color: #0B0B0C; }
+
+/* Coral underline swash under a highlighted headline word (flat stroke). */
+.mkt-mark {
+  position: relative;
+  white-space: nowrap;
+}
+.mkt-mark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 0.1em;
+  background: #E8472B;
+  border-radius: 9999px;
+  transform-origin: left;
+  animation: mkt-underline 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes mkt-underline {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes mkt-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkt-marquee-track, .mkt-float, .mkt-float-slow, .mkt-pop, .mkt-ping,
+  .mkt-swap, .mkt-mark::after { animation: none !important; }
 }

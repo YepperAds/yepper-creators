@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { youtubeChannelAPI } from '@/app/_lib/adsense-api';
 import type { PublicCreator } from '@/app/_lib/public-home';
+import { brandColor } from '@/app/_lib/brand-color';
 
 const CHANNEL_PACKAGES = [
   { code: 'month_1', name: '1 month', months: 1 },
@@ -96,6 +97,7 @@ export default function YoutubeChannelPackagePicker({
     }
   };
 
+  const headerColor = brandColor(channel.channelName);
   const oneMonthPrice = pricing?.plans.find((item) => item.commitmentMonths === 1)?.monthlyPrice;
   const selectedOption = CHANNEL_PACKAGES.find((option) => option.code === packageCode) ?? null;
   const selectedPlan = selectedOption ? pricing?.plans.find((item) => item.commitmentMonths === selectedOption.months) ?? null : null;
@@ -103,22 +105,22 @@ export default function YoutubeChannelPackagePicker({
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Book ${channel.channelName}`}>
       <button type="button" aria-label="Close booking" onClick={onClose} className="yp-fade-in absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm" />
-      <section className="yp-drawer-in relative mt-auto flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-panel-solid text-main shadow-[0_0_80px_rgba(0,0,0,0.6)] ring-1 ring-hairline sm:mt-0 sm:h-full sm:max-w-[520px] sm:rounded-none sm:rounded-l-3xl">
-        <header className="shrink-0 px-5 pb-5 pt-5 sm:px-7 sm:pt-6" style={{ backgroundImage: 'linear-gradient(160deg, color-mix(in srgb, #E8472B 40%, transparent), transparent 85%)' }}>
-          <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-glass-strong sm:hidden" />
+      <section className="yp-drawer-in relative mt-auto flex rounded-t-lg sm:rounded-none sm:rounded-l-lg h-[92dvh] w-full flex-col overflow-hidden border-l border-hairline bg-panel-solid text-main shadow-[0_0_60px_rgba(0,0,0,0.5)] sm:mt-0 sm:h-full sm:max-w-[520px]">
+        <header className="shrink-0 px-5 pb-5 pt-5 sm:px-7 sm:pt-6" style={{ backgroundColor: headerColor.color, color: headerColor.ink }}>
+          <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-black/20 sm:hidden" />
           <div className="flex items-start gap-3">
-            <span className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-glass-strong ring-2 ring-[#fff]/20">
+            <span className="yp-avatar h-14 w-14 shrink-0 overflow-hidden rounded-full bg-black/20 ring-2 ring-black/15">
               {channel.avatar && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={channel.avatar} alt="" className="h-full w-full object-cover" />
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">Book a YouTube placement</p>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-75">Book a YouTube placement</p>
               <h2 className="mt-1 truncate font-(--font-display) text-2xl font-bold">{channel.channelName}</h2>
-              <p className="mt-0.5 text-sm text-subtle">{channel.subscribers.toLocaleString('en-US')} subscribers{pricing?.tier ? ` · ${pricing.tier} tier` : ''}</p>
+              <p className="mt-0.5 text-sm opacity-80">{channel.subscribers.toLocaleString('en-US')} subscribers{pricing?.tier ? ` · ${pricing.tier} tier` : ''}</p>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/25 text-xl text-[#fff] transition-colors hover:bg-black/40">×</button>
+            <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/20 text-xl transition-colors hover:bg-black/35">×</button>
           </div>
         </header>
 

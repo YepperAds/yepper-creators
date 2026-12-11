@@ -4,7 +4,7 @@ import MarketingFooter from './MarketingFooter';
 
 export default function MarketingPageLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#0E0E0F]">
+    <div className="min-h-screen bg-[#FAFAF8] text-[#0B0B0C]">
       <HomeHeader />
       <main>{children}</main>
       <MarketingFooter />

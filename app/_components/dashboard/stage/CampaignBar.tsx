@@ -49,9 +49,9 @@ function TrayContent({ creator }: { creator: PublicCreator }) {
     <div
       role="region"
       aria-label="Campaign tray"
-      className="pointer-events-auto flex w-full max-w-[620px] items-center gap-3 rounded-full bg-panel-solid/90 p-2 pr-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)] ring-1 ring-hairline backdrop-blur-xl"
+      className="pointer-events-auto flex w-full max-w-[620px] items-center gap-3 border border-hairline bg-panel-solid p-2 pr-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
     >
-      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full" style={{ backgroundColor: color }}>
+      <span className="yp-avatar relative h-12 w-12 shrink-0 overflow-hidden rounded-full" style={{ backgroundColor: color }}>
         {art && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={art} alt="" onError={() => setBroken(true)} className="h-full w-full object-cover" />

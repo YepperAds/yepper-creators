@@ -16,13 +16,13 @@ function CreatorTile({ creator, previewOnly = false }: { creator: PublicCreator;
   const icon = isTikTok ? '/socials-icon/tiktok-icon.png' : '/socials-icon/youtube-icon.png';
 
   return (
-    <button disabled={previewOnly} onClick={() => startCreatorBooking(creator)} className="group w-[290px] shrink-0 overflow-hidden rounded-[1.35rem] border border-[color:var(--mkt-border)] bg-white text-left shadow-[0_5px_20px_rgba(17,24,39,0.045)] transition duration-200 hover:-translate-y-1 hover:border-black/15 hover:shadow-[0_16px_40px_rgba(17,24,39,0.12)] disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:border-[color:var(--mkt-border)] disabled:hover:shadow-[0_5px_20px_rgba(17,24,39,0.045)] sm:w-[320px]">
+    <button disabled={previewOnly} onClick={() => startCreatorBooking(creator)} className="group w-[290px] shrink-0 overflow-hidden rounded-lg border border-[color:var(--mkt-border)] bg-white text-left shadow-[0_5px_20px_rgba(17,24,39,0.045)] transition duration-200 hover:-translate-y-1 hover:border-black/15 hover:shadow-[0_16px_40px_rgba(17,24,39,0.12)] disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:border-[color:var(--mkt-border)] disabled:hover:shadow-[0_5px_20px_rgba(17,24,39,0.045)] sm:w-[320px]">
       <div className="relative aspect-video overflow-hidden bg-[#151518]">
         {video?.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={video.thumbnail} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-        ) : <div className="h-full w-full bg-gradient-to-br from-[#17171a] via-[#35353b] to-[#111113]" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
+        ) : <div className="h-full w-full bg-[#17171a]" />}
+        <div className="absolute inset-0 bg-black/38" />
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-inverse px-2.5 py-1 text-[10px] font-bold text-on-inverse backdrop-blur-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon} alt="" className="h-3.5 w-3.5 object-contain" /> {platform}

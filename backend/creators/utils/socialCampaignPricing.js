@@ -3,6 +3,7 @@
 const { DEFAULT_CREATOR_PRICING } = require('./creatorPricingConfig');
 const { resolveCreatorShare } = require('./creatorShare');
 const { isCreatorPricedPackage, resolveTikTokPackagePrices, withYepperFee, YEPPER_TIKTOK_FEE_RATE } = require('./tiktokPackagePrices');
+const { resolveYoutubeMonthlyPrice } = require('./youtubeCreatorPrice');
 const CREATOR_SHARE = DEFAULT_CREATOR_PRICING.creatorShare;
 const BUNDLE_DISCOUNT = DEFAULT_CREATOR_PRICING.crossPlatformDiscount;
 const COMMITMENT_DISCOUNTS = Object.freeze(DEFAULT_CREATOR_PRICING.commitmentDiscounts);
@@ -111,6 +112,9 @@ function calculateSocialItemPrice({
   // TikTok account profile (social_connections.tiktok_profile): carries the
   // creator's own package prices. Optional; spreadsheet defaults otherwise.
   tiktokProfile = null,
+  // YouTube channel profile (the YouTube row's profile JSON): carries the
+  // creator's own monthly price. Optional; the tier price otherwise.
+  youtubeProfile = null,
 }) {
   if (!['youtube', 'tiktok', 'instagram'].includes(platform)) throw new TypeError('Platform must be youtube, tiktok, or instagram');
   if (!Object.prototype.hasOwnProperty.call(pricingConfig.commitmentDiscounts, commitmentMonths)) {
@@ -136,7 +140,10 @@ function calculateSocialItemPrice({
   let appliedMultiplier = performanceMultiplier;
   if (platform === 'youtube') {
     if (packageCode !== 'youtube_video') throw new TypeError('Invalid YouTube package');
-    baseMonthlyPrice = Math.round(tier.monthlyPrice * (tier.name === 'Test' ? 1 : performanceMultiplier));
+    // Creator-set monthly price (tier price until they set one), not scaled
+    // by performance. Brands pay it + Yepper's 5%; the creator earns it.
+    baseMonthlyPrice = withYepperFee(resolveYoutubeMonthlyPrice(youtubeProfile, audienceCount, pricingConfig));
+    appliedMultiplier = 1;
   } else if (platform === 'tiktok' && isCreatorPricedPackage(packageCode)) {
     // The creator chose this number, so it isn't scaled by performance.
     // Brands pay it plus Yepper's 5% fee; the creator earns their own price.
@@ -155,7 +162,7 @@ function calculateSocialItemPrice({
   const commitmentDiscountAmount = listSubtotal - (commitmentMonthlyPrice * commitmentMonths);
   const totalPrice = monthlyPrice * commitmentMonths;
   const bundleDiscountAmount = (commitmentMonthlyPrice * commitmentMonths) - totalPrice;
-  const creatorPriced = platform === 'tiktok' && isCreatorPricedPackage(packageCode);
+  const creatorPriced = platform === 'youtube' || (platform === 'tiktok' && isCreatorPricedPackage(packageCode));
   // Creator-priced packages: everything except Yepper's 5% goes to the creator.
   const creatorShare = creatorPriced
     ? 1 / (1 + YEPPER_TIKTOK_FEE_RATE)

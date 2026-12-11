@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminFetch } from '../utils/adminApi';
 import GrantModal from '../components/GrantModal';
+import ProfileModal from '../components/ProfileModal';
 
 const BADGE = {
   pending:   { bg: '#fffbeb', color: '#92400e', label: 'Grant pending' },
@@ -18,6 +19,8 @@ export default function AdminUsers() {
   const [search,  setSearch]  = useState('');
   const [page,    setPage]    = useState(1);
   const [grantTarget, setGrantTarget] = useState(null); // {user, website}
+  const [profileTarget, setProfileTarget] = useState(null);
+  const [copyMessage, setCopyMessage] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -43,6 +46,28 @@ export default function AdminUsers() {
 
   const pages = Math.ceil(total / 20);
 
+  const copyText = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyMessage(`${label} copied`);
+    } catch {
+      setCopyMessage(text);
+    }
+  };
+
+  const saveProfile = async (user, payload) => {
+    const data = await adminFetch(`/users/${user._id}/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }, adminHeaders);
+    await load();
+    if (data.data?.invite?.url) {
+      setCopyMessage('Profile created. Invite link copied.');
+      await navigator.clipboard.writeText(data.data.invite.url).catch(() => {});
+    }
+  };
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
@@ -67,16 +92,16 @@ export default function AdminUsers() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['Name','Email','Websites','Status','Verified','Joined','Actions'].map(h => (
+              {['Name','Email','Websites','Status','Verified','Joined','Profile','Invite link','Actions'].map(h => (
                 <th key={h} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No users found</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No users found</td></tr>
             ) : users.map(u => {
               const badge = u.grantStatus ? BADGE[u.grantStatus] : null;
               return (
@@ -101,6 +126,30 @@ export default function AdminUsers() {
                     {new Date(u.createdAt).toLocaleDateString()}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
+                    {u.profile?.enabled ? (
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <a href={u.profile.publicUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 600 }}>
+                          Public page
+                        </a>
+                        <button type="button" onClick={() => copyText(u.profile.publicUrl, 'Public page link')} style={smallAction}>Copy</button>
+                        <button type="button" onClick={() => setProfileTarget(u)} style={smallAction}>Edit</button>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => setProfileTarget(u)} style={{ ...smallAction, background: 'var(--admin-accent)', color: '#fff', borderColor: 'var(--admin-accent)' }}>
+                        Create profile
+                      </button>
+                    )}
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>
+                    {u.profile?.source === 'manual' && u.profile?.inviteUrl ? (
+                      <button type="button" onClick={() => copyText(u.profile.inviteUrl, 'Invite link')} style={smallAction}>Copy invite</button>
+                    ) : u.profile?.source === 'manual' ? (
+                      <span style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>Used</span>
+                    ) : (
+                      <span style={{ color: 'var(--admin-text-secondary)', fontSize: 12 }}>—</span>
+                    )}
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <Link to={`/users/${u._id}`}
                         style={{ fontSize: 12, color: '#555', border: '1px solid #e2e8f0', padding: '4px 10px', borderRadius: 6, textDecoration: 'none' }}>
@@ -116,6 +165,7 @@ export default function AdminUsers() {
                         🎁 Grant
                       </button>
                     </div>
+
                   </td>
                 </tr>
               );
@@ -133,6 +183,16 @@ export default function AdminUsers() {
         )}
       </div>
 
+      {copyMessage && <p role="status" style={{ marginTop: 12, color: 'var(--admin-text-secondary)', fontSize: 13 }}>{copyMessage}</p>}
+
+      {profileTarget && (
+        <ProfileModal
+          user={profileTarget}
+          onClose={() => setProfileTarget(null)}
+          onSaved={(payload) => saveProfile(profileTarget, payload)}
+        />
+      )}
+
       {/* Grant modal */}
       {grantTarget && (
         <GrantModal
@@ -147,3 +207,4 @@ export default function AdminUsers() {
 
 const inputStyle = { display: 'block', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '9px 14px', fontSize: 14, fontFamily: 'inherit', outline: 'none', width: '100%', boxSizing: 'border-box' };
 const pageBtn = { background: '#f4f5f7', border: '1px solid #e2e8f0', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontSize: 13 };
+const smallAction = { fontSize: 12, color: 'var(--admin-text-primary)', border: '1px solid var(--admin-border)', padding: '4px 8px', borderRadius: 6, background: 'var(--admin-surface)', cursor: 'pointer', whiteSpace: 'nowrap' };

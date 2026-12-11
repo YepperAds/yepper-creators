@@ -158,12 +158,16 @@ exports.createRequest = async (req, res) => {
 
   try {
     const creator = await query(
-      `SELECT c.id, c.public_page_settings FROM creators c
-       JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = $2
-       WHERE c.id = $1 LIMIT 1`,
-      [creatorId, platform],
+      `SELECT c.id, c.public_page_settings, c.profile_enabled, c.profile_source, c.profile_claimed_at
+       FROM creators c
+       WHERE c.id = $1 AND c.profile_enabled = TRUE
+       LIMIT 1`,
+      [creatorId],
     );
-    if (!creator.rowCount) return res.status(404).json({ success: false, message: 'Creator does not have that connected platform' });
+    if (!creator.rowCount) return res.status(404).json({ success: false, message: 'Creator profile not found' });
+    if (creator.rows[0].profile_source === 'manual' && !creator.rows[0].profile_claimed_at) {
+      return res.status(409).json({ success: false, message: 'This creator must claim their profile before requests are available' });
+    }
     const creatorSettings = typeof creator.rows[0].public_page_settings === 'string'
       ? JSON.parse(creator.rows[0].public_page_settings)
       : creator.rows[0].public_page_settings || {};

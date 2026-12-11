@@ -1,7 +1,6 @@
 'use strict';
 
 const { query } = require('../../config/db');
-const { calculateSocialItemPrice, TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
@@ -11,13 +10,14 @@ const {
   normalizePublicPageSettings,
   validatePublicPageSettings,
 } = require('../utils/creatorPublicPageSettings');
+const { getCreatorPackages } = require('../utils/creatorPackages');
 
 async function findCreator(slug) {
   const { rows } = await query(
     `SELECT id, username, full_name, avatar, what_they_do, public_page_bio, is_mock, accepts_payments,
-            public_page_settings
+            public_page_settings, profile_enabled, profile_source, profile_claimed_at
      FROM creators
-     WHERE LOWER(username) = LOWER($1) OR id::text = $1
+     WHERE profile_enabled = TRUE AND (LOWER(username) = LOWER($1) OR id::text = $1)
      ORDER BY CASE WHEN LOWER(username) = LOWER($1) THEN 0 ELSE 1 END
      LIMIT 1`,
     [String(slug || '').trim()],
@@ -29,7 +29,7 @@ exports.getPublicProfile = async (req, res) => {
   try {
     const creator = await findCreator(req.params.slug);
     if (!creator) return res.status(404).json({ success: false, message: 'Creator page not found' });
-    const [connections, summary, campaigns, pricingConfig] = await Promise.all([
+    const [connections, summary, campaigns, pricingConfig, creatorPackages, savedPackagePlatforms] = await Promise.all([
       query(
         `SELECT provider, username, followers_count, profile_url, avatar_url,
                 COALESCE(total_views, 0) AS total_views, COALESCE(total_posts, 0) AS total_posts,
@@ -58,8 +58,15 @@ exports.getPublicProfile = async (req, res) => {
         [creator.id],
       ),
       getActiveCreatorPricingConfig(),
+      getCreatorPackages(creator.id, { includeDisabled: false }),
+      query(
+        `SELECT DISTINCT platform FROM creator_packages WHERE creator_id = $1 AND enabled = TRUE`,
+        [creator.id],
+      ),
     ]);
 
+    const platformSet = new Set(connections.rows.map((connection) => connection.provider));
+    const packagePlatforms = new Set(savedPackagePlatforms.rows.map((row) => row.platform));
     const platforms = await Promise.all(connections.rows.map(async (connection) => {
       const platform = connection.provider;
       const audienceCount = Math.max(0, Number(connection.followers_count || 0));
@@ -81,31 +88,14 @@ exports.getPublicProfile = async (req, res) => {
       const items = videos.rows.sort((a, b) => (
         new Date(b.published_at || 0).getTime() - new Date(a.published_at || 0).getTime()
       ));
-      const packages = platform === 'youtube'
-        ? [{
-          code: 'youtube_video',
-          name: 'YouTube creator campaign',
-          monthlyPrice: calculateSocialItemPrice({
-            platform, audienceCount, packageCode: 'youtube_video',
-            performanceMultiplier: performance.multiplier, pricingConfig,
-          }).monthlyPrice,
-        }]
-        : platform === 'tiktok'
-          // Only the packages the creator offers, at the prices they set.
-          ? TIKTOK_PACKAGES
-            .filter((item) => !Array.isArray(connection.tiktok_profile?.enabledPackages)
-              || connection.tiktok_profile.enabledPackages.includes(item.code))
-            .map((item) => ({
-              code: item.code,
-              name: item.name,
-              description: item.description,
-              monthlyPrice: calculateSocialItemPrice({
-                platform, audienceCount, packageCode: item.code,
-                performanceMultiplier: performance.multiplier, pricingConfig,
-                tiktokProfile: connection.tiktok_profile,
-              }).monthlyPrice,
-            }))
-          : [];
+      const packages = creatorPackages
+        .filter((item) => item.platform === platform)
+        .map((item) => ({
+          code: item.code,
+          name: item.name,
+          description: item.description,
+          monthlyPrice: item.monthlyPrice,
+        }));
       return {
         platform,
         username: String(connection.username || '').replace(/^@+/, ''),
@@ -134,7 +124,39 @@ exports.getPublicProfile = async (req, res) => {
         })),
         tiktokProfile: platform === 'tiktok' ? connection.tiktok_profile || null : null,
       };
-    }));
+    }).concat(
+      [...packagePlatforms]
+        .filter((platform) => !platformSet.has(platform))
+        .map(async (platform) => {
+          const audienceCount = 0;
+          const performance = await getCreatorPerformance(creator.id, platform, audienceCount, pricingConfig);
+          return {
+            platform,
+            username: '',
+            profileUrl: null,
+            avatar: null,
+            audienceCount,
+            totalViews: 0,
+            totalPosts: 0,
+            performance: {
+              level: performance.level,
+              multiplier: performance.multiplier,
+              medianViews: performance.medianViews,
+              medianViewsToAudience: performance.medianViewsToFollowers,
+              eligibleVideoCount: performance.eligibleVideoCount,
+              evaluable: performance.evaluable,
+            },
+            packages: creatorPackages.filter((item) => item.platform === platform).map((item) => ({
+              code: item.code,
+              name: item.name,
+              description: item.description,
+              monthlyPrice: item.monthlyPrice,
+            })),
+            videos: [],
+            tiktokProfile: null,
+          };
+        }),
+    ));
 
     return res.json({
       success: true,
@@ -144,6 +166,8 @@ exports.getPublicProfile = async (req, res) => {
         name: creator.full_name || creator.username || 'Yepper creator',
         username: creator.username || null,
         acceptsPayments: !creator.is_mock || Boolean(creator.accepts_payments),
+        profileSource: creator.profile_source || 'account',
+        bookingEnabled: creator.profile_source !== 'manual' || Boolean(creator.profile_claimed_at),
         avatar: creator.avatar || platforms.find((item) => item.avatar)?.avatar || null,
         bio: creator.public_page_bio || creator.what_they_do || null,
         ...normalizePublicPageSettings(creator.public_page_settings || DEFAULT_PUBLIC_PAGE_SETTINGS),

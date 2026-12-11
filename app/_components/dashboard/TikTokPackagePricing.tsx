@@ -2,15 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  CameraIcon,
   CheckIcon,
   LockClosedIcon,
-  MapPinIcon,
   PencilIcon,
   PhotoIcon,
-  Sparkles,
   TikTok,
-  VideoCameraIcon,
   XMarkIcon,
 } from '@/app/_components/shared/flaticon-icons';
 import { digitsOnly, formatDigits } from '@/app/_lib/dapy';
@@ -23,11 +19,11 @@ import { digitsOnly, formatDigits } from '@/app/_lib/dapy';
 type IconType = React.ComponentType<{ className?: string }>;
 
 export const TIKTOK_PRICE_PACKAGES = [
-  { code: 'brand_visit_video', name: 'Brand Visit Video', description: 'You visit the brand and film a video there.', icon: MapPinIcon, accent: '#E8472B' },
-  { code: 'creator_location_video', name: 'Creator-Location Video', description: 'You promote the product from your usual filming spot.', icon: VideoCameraIcon, accent: '#8E6BE8' },
-  { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'You take an original photo for the brand.', icon: CameraIcon, accent: '#1A8FA3' },
-  { code: 'story', name: 'Story', description: 'A TikTok story placement for 24 hours.', icon: Sparkles, accent: '#E8B33C' },
-] as const satisfies ReadonlyArray<{ code: string; name: string; description: string; icon: IconType; accent: string }>;
+  { code: 'brand_visit_video', name: 'Brand Visit Video', description: 'You visit the brand and film a video there.' },
+  { code: 'creator_location_video', name: 'Creator-Location Video', description: 'You promote the product from your usual filming spot.' },
+  { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'You take an original photo for the brand.' },
+  { code: 'story', name: 'Story', description: 'A TikTok story placement for 24 hours.' },
+] as const satisfies ReadonlyArray<{ code: string; name: string; description: string }>;
 
 export type TikTokPriceCode = (typeof TIKTOK_PRICE_PACKAGES)[number]['code'];
 export type TikTokPrices = Record<TikTokPriceCode, number>;
@@ -50,6 +46,7 @@ export interface TikTokPricingSummary {
 const formatRwf = (value: number) => `RWF ${Math.round(value).toLocaleString('en-US')}`;
 const DEFAULT_FEE_RATE = 0.05;
 const withFee = (value: number, rate: number) => Math.round(value * (1 + rate));
+const formatFeeRate = (rate: number) => `${Number((rate * 100).toFixed(2))}%`;
 
 /**
  * The signed-in creator's TikTok prices. Shows a connect prompt when TikTok
@@ -98,9 +95,6 @@ export default function TikTokPackagePricing({ onConnect }: { onConnect?: () => 
           </span>
           <div className="min-w-0">
             <h2 className="font-(--font-display) text-xl font-bold text-main sm:text-2xl">Your TikTok prices</h2>
-            <p className="mt-1 max-w-xl text-sm text-subtle">
-              Set what you want to earn per month for each package. Brands see your price plus Yepper&apos;s 5% fee. 3- and 6-month bookings get 5% and 10% off automatically.
-            </p>
           </div>
         </div>
         {summary && (
@@ -121,7 +115,7 @@ export default function TikTokPackagePricing({ onConnect }: { onConnect?: () => 
           <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-hairline p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[15px] font-bold text-main">Connect TikTok to start selling packages</p>
-              <p className="mt-1 text-sm text-subtle">You&apos;ll get suggested prices for your follower size, and you can change any of them.</p>
+              <p className="mt-1 text-sm text-subtle">You&apos;ll get default prices for your follower size, and you can change any of them.</p>
             </div>
             {onConnect && (
               <button type="button" onClick={onConnect} className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-coral px-5 text-sm font-bold text-on-inverse transition-transform hover:scale-[1.03]">
@@ -140,12 +134,9 @@ export default function TikTokPackagePricing({ onConnect }: { onConnect?: () => 
                 key={item.code}
                 name={item.name}
                 description={item.description}
-                icon={item.icon}
-                accent={item.accent}
                 price={summary.packagePrices[item.code]}
                 feeRate={summary.yepperFeeRate ?? DEFAULT_FEE_RATE}
                 defaultPrice={summary.defaultPackagePrices[item.code]}
-                customized={summary.customizedPackages.includes(item.code) && summary.packagePrices[item.code] !== summary.defaultPackagePrices[item.code]}
                 onSave={(value) => save({ ...summary.packagePrices, [item.code]: value })}
               />
             ))}
@@ -164,22 +155,18 @@ export default function TikTokPackagePricing({ onConnect }: { onConnect?: () => 
   );
 }
 
-function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defaultPrice, customized, onSave }: {
+function PriceTile({ name, description, price, feeRate, defaultPrice, onSave }: {
   name: string;
   description: string;
-  icon: IconType;
-  accent: string;
   price: number;
   feeRate: number;
   defaultPrice: number;
-  customized: boolean;
   onSave: (value: number) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(price));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const startEditing = () => {
@@ -200,8 +187,6 @@ function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defa
     try {
       await onSave(value);
       setEditing(false);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1800);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save your price');
     } finally {
@@ -213,19 +198,6 @@ function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defa
     <article
       className={`relative flex flex-col overflow-hidden rounded-2xl p-4 transition-all ${editing ? 'bg-glass-strong ring-2 ring-coral' : 'bg-glass ring-1 ring-hairline hover:-translate-y-0.5 hover:bg-glass-strong'}`}
     >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: accent }} />
-      <div className="flex items-start justify-between gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `color-mix(in srgb, ${accent} 22%, transparent)`, color: accent }}>
-          <Icon className="h-4 w-4" />
-        </span>
-        {saved ? (
-          <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold text-success">Saved ✓</span>
-        ) : customized ? (
-          <span className="rounded-full bg-coral/15 px-2.5 py-1 text-[11px] font-bold text-coral-text">Your price</span>
-        ) : (
-          <span className="rounded-full bg-glass-strong px-2.5 py-1 text-[11px] font-bold text-subtle">Suggested</span>
-        )}
-      </div>
       <h3 className="mt-3 text-[15px] font-bold text-main">{name}</h3>
       <p className="mt-0.5 flex-1 text-sm text-subtle">{description}</p>
 
@@ -242,13 +214,13 @@ function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defa
               onChange={(event) => setDraft(formatDigits(event.target.value))}
               onKeyDown={(event) => { if (event.key === 'Escape') setEditing(false); }}
               aria-label={`${name} price per month`}
-              className="min-w-0 flex-1 bg-transparent text-right text-lg font-bold tabular-nums text-main outline-none"
+              className="min-w-0 flex-1 bg-transparent text-right text-base font-bold tabular-nums text-main outline-none"
             />
             <span className="text-xs text-subtle">/mo</span>
           </label>
           <p className="mt-2 rounded-lg bg-coral/10 px-3 py-2 text-xs text-main" aria-live="polite">
             {Number(digitsOnly(draft)) > 0
-              ? <>Brands will see <strong className="tabular-nums">{formatRwf(withFee(Number(digitsOnly(draft)), feeRate))}</strong> · you earn <strong className="tabular-nums">{formatRwf(Number(digitsOnly(draft)))}</strong></>
+              ? <>Yepper added {formatFeeRate(feeRate)} · <strong className="tabular-nums">{formatRwf(withFee(Number(digitsOnly(draft)), feeRate))}</strong></>
               : 'Enter the amount you want to earn'}
           </p>
           <div className="mt-2 flex gap-2">
@@ -260,10 +232,10 @@ function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defa
             </button>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-subtle">Suggested: {formatRwf(defaultPrice)}</span>
+            <span className="text-subtle">Default: {formatRwf(defaultPrice)}</span>
             {price !== defaultPrice && (
               <button type="button" disabled={busy} onClick={() => void commit(defaultPrice)} className="font-semibold text-coral-text hover:underline">
-                Use suggested
+                Reset to default
               </button>
             )}
           </div>
@@ -276,9 +248,8 @@ function PriceTile({ name, description, icon: Icon, accent, price, feeRate, defa
           className="group mt-4 flex items-end justify-between gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
         >
           <span>
-            <span className="block text-xs font-semibold text-subtle">Brands see</span>
-            <span className="block font-(--font-display) text-2xl font-bold tabular-nums text-main">{formatRwf(withFee(price, feeRate))}</span>
-            <span className="block text-xs text-subtle">You earn {formatRwf(price)} / month</span>
+            <span className="block text-xs font-semibold text-subtle">Yepper added {formatFeeRate(feeRate)}</span>
+            <span className="block whitespace-nowrap font-(--font-display) text-xl font-bold tabular-nums text-main">{formatRwf(withFee(price, feeRate))}</span>
           </span>
           <span className="flex h-9 items-center gap-1.5 rounded-full bg-glass-strong px-3 text-xs font-bold text-main transition-colors group-hover:bg-coral group-hover:text-on-inverse">
             <PencilIcon className="h-3.5 w-3.5" /> Edit

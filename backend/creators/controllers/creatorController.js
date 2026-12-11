@@ -453,7 +453,7 @@ exports.manualConnectSocial = async (req, res) => {
   const session = getCreatorId(req);
   if (!session) return res.status(401).json({ success: false });
   const { provider } = req.params;
-  if (!['youtube', 'tiktok'].includes(provider)) {
+  if (!['youtube', 'tiktok', 'instagram'].includes(provider)) {
     return res.status(400).json({ success: false, message: 'Unsupported provider' });
   }
   const { username, followers, avatar } = req.body;
@@ -463,7 +463,9 @@ exports.manualConnectSocial = async (req, res) => {
   const channelName = String(username).trim().replace(/^@+/, '');
   const profileUrl = provider === 'tiktok'
     ? `https://www.tiktok.com/@${encodeURIComponent(channelName)}`
-    : `https://www.youtube.com/@${encodeURIComponent(channelName)}`;
+    : provider === 'instagram'
+      ? `https://www.instagram.com/${encodeURIComponent(channelName)}`
+      : `https://www.youtube.com/@${encodeURIComponent(channelName)}`;
   try {
     await query(
       `INSERT INTO social_connections (creator_id, provider, username, followers_count, profile_url, avatar_url, access_token, refresh_token, total_views, total_posts)

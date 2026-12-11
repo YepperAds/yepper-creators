@@ -11,6 +11,7 @@ const sendEmailNotification = require('./emailService');
 const { getCampaignProcessingBudget } = require('../creators/utils/processingBudgetService');
 const { TIKTOK_PACKAGES } = require('../creators/utils/socialCampaignPricing');
 const { defaultTikTokPackagePrices } = require('../creators/utils/tiktokPackagePrices');
+const { createOrGetInvite, inviteUrl } = require('../creators/utils/creatorProfileInvites');
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -103,7 +104,9 @@ exports.getUsers = async (req, res) => {
 
     // Paginated creators (real signed-up users — production auth writes here, not `users`)
     const usersRes = await query(
-      `SELECT id, full_name, username, email, avatar, google_id, created_at, updated_at
+      `SELECT id, full_name, username, email, avatar, google_id, what_they_do,
+              public_page_bio, profile_enabled, profile_source, profile_claimed_at,
+              created_at, updated_at
        FROM creators ${where}
        ORDER BY created_at DESC
        OFFSET $${params.length + 1} LIMIT $${params.length + 2}`,
@@ -128,13 +131,78 @@ exports.getUsers = async (req, res) => {
     const countMap = {};
     for (const r of wcRes.rows) countMap[r.owner_id] = parseInt(r.cnt, 10);
 
+    const [connectionsRes, packagesRes, invitesRes] = await Promise.all([
+      query(
+        `SELECT creator_id, provider, username, profile_url, followers_count, avatar_url
+         FROM social_connections
+         WHERE creator_id = ANY($1::int[]) AND provider IN ('youtube', 'tiktok', 'instagram')`,
+        [users.map((u) => u.id)],
+      ),
+      query(
+        `SELECT creator_id, platform, package_code, creator_price, enabled
+         FROM creator_packages
+         WHERE creator_id = ANY($1::int[])`,
+        [users.map((u) => u.id)],
+      ),
+      query(
+        `SELECT creator_id, invite_nonce, claimed_at
+         FROM creator_profile_invites
+         WHERE creator_id = ANY($1::int[])`,
+        [users.map((u) => u.id)],
+      ),
+    ]);
+    const connectionsByCreator = new Map();
+    for (const row of connectionsRes.rows) {
+      if (!connectionsByCreator.has(String(row.creator_id))) connectionsByCreator.set(String(row.creator_id), {});
+      connectionsByCreator.get(String(row.creator_id))[row.provider] = {
+        username: row.username || '',
+        profileUrl: row.profile_url || '',
+        followersCount: Number(row.followers_count || 0),
+        avatar: row.avatar_url || '',
+      };
+    }
+    const packagesByCreator = new Map();
+    for (const row of packagesRes.rows) {
+      if (!packagesByCreator.has(String(row.creator_id))) packagesByCreator.set(String(row.creator_id), []);
+      packagesByCreator.get(String(row.creator_id)).push({
+        platform: row.platform,
+        code: row.package_code,
+        creatorPrice: Number(row.creator_price),
+        enabled: row.enabled,
+      });
+    }
+    const invitesByCreator = new Map(invitesRes.rows.map((row) => [String(row.creator_id), row]));
+
     // NOTE: traffic_grants.user_id is a FK into the legacy `users` table, so it
     // can't be matched against creators.id here. Grant status is unavailable
     // for creators until that table is migrated.
-    const enriched = users.map(u => ({
-      ...safeUser(u),
-      websiteCount: countMap[String(u.id)] || 0,
-      grantStatus:  null,
+    const enriched = await Promise.all(users.map(async u => {
+      const invite = invitesByCreator.get(String(u.id));
+      const profileEnabled = Boolean(u.profile_enabled);
+      const inviteData = profileEnabled && u.profile_source === 'manual' && invite && !invite.claimed_at
+        ? await createOrGetInvite(u.id)
+        : null;
+      return {
+        ...safeUser(u),
+        websiteCount: countMap[String(u.id)] || 0,
+        grantStatus: null,
+        profile: {
+          enabled: profileEnabled,
+          source: u.profile_source || 'account',
+          claimedAt: u.profile_claimed_at,
+          publicUrl: profileEnabled
+            ? `${FRONTEND_URL.replace(/\/+$/, '')}/creator/${encodeURIComponent(u.username || String(u.id))}`
+            : null,
+          inviteUrl: inviteData?.token ? inviteUrl(inviteData.token) : null,
+          name: u.full_name || u.username || '',
+          username: u.username || '',
+          bio: u.public_page_bio || '',
+          whatTheyDo: u.what_they_do || '',
+          avatar: u.avatar || '',
+          platforms: connectionsByCreator.get(String(u.id)) || {},
+          packages: packagesByCreator.get(String(u.id)) || [],
+        },
+      };
     }));
 
     res.json({ success: true, users: enriched, total, page: parseInt(page), limit: lim });

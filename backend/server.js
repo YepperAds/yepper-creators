@@ -325,6 +325,14 @@ async function startServer() {
     console.warn('⚠️  Migration 20261210_creator_dapy_deals skipped:', err.message?.split('\n')[0]);
   }
 
+  try {
+    const { up: createCreatorProfiles } = require('./migrations/20261211_creator_profiles_invites_packages');
+    await createCreatorProfiles();
+    console.log('✓ creator profiles, invites, and packages ready');
+  } catch (err) {
+    console.warn('⚠️  Migration 20261211_creator_profiles_invites_packages skipped:', err.message?.split('\n')[0]);
+  }
+
   // Ad post stats are fetched live from YouTube on every getAdPosts call — no cron needed.
 
   function bindPort(port) {

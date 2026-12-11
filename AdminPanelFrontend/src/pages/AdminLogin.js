@@ -43,14 +43,14 @@ export default function AdminLogin() {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="admin-login-page">
       {/* Subtle grid overlay */}
       <div style={styles.grid} />
 
       {/* Scanline overlay */}
       <div style={styles.scanlines} />
 
-      <div style={styles.card}>
+      <div style={styles.card} className="admin-login-card">
         {/* Top status bar */}
         <div style={styles.statusBar}>
           <span style={styles.statusDot} />
@@ -130,8 +130,8 @@ export default function AdminLogin() {
             }}
           >
             {loading
-              ? `> Authenticating${dots}`
-              : '> Initialize Session _'}
+              ? `Authenticating${dots}`
+              : 'Initialize Session'}
           </button>
         </form>
 

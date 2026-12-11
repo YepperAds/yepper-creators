@@ -13,6 +13,7 @@ const youtubeChannelRequest = require('../creators/controllers/youtubeChannelReq
 const tiktokSponsorship = require('../creators/controllers/tiktokSponsorshipController');
 const { adminLoginLimiter } = require('../middleware/rateLimiters');
 const { imageUpload } = require('../creators/controllers/adSpaceController');
+const creatorProfileAdmin = require('../creators/controllers/creatorProfileAdminController');
 
 // ── Public: credential verification — this is the login endpoint ─────────────
 // Accepts { ref, token } in body and validates against ADMIN_NAME / ADMIN_SECRET
@@ -44,6 +45,7 @@ router.post('/tiktoks/manual',                  adminAuth, ctrl.createManualTikt
 router.delete('/tiktoks/manual/:creatorId',     adminAuth, ctrl.deleteManualTiktoker);
 router.put('/tiktoks/manual/:creatorId/package-prices', adminAuth, ctrl.updateManualTiktokerPrices);
 router.get('/users/:userId',                   adminAuth, ctrl.getUserDetail);
+router.put('/users/:userId/profile',           adminAuth, creatorProfileAdmin.upsertProfile);
 router.get('/grants',                          adminAuth, ctrl.getGrants);
 router.get('/stats',                           adminAuth, ctrl.getStats);
 router.post('/reset-database',                 adminAuth, ctrl.resetDatabase);

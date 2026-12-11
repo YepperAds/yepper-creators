@@ -940,7 +940,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                   <section id="custom-quote-request" className="scroll-mt-20 rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-6">
                     <SectionHeading title="Request a quote" description="The creator replies with a price. You won’t pay until you accept it." small />
                     <form onSubmit={submitQuote} className="mt-4 space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div>
                         <Field label="Platform">
                           <select value={activeProfilePlatform.platform} onChange={(event) => {
                             const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
@@ -948,11 +948,6 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                             if (platform) setActivePlatform(platform);
                           }} className={`${PAGE_INPUT_CLASS} capitalize`}>
                             {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platformLabel(platform.platform)}</option>)}
-                          </select>
-                        </Field>
-                        <Field label="Service">
-                          <select value={serviceType} onChange={(event) => setServiceType(event.target.value)} className={PAGE_INPUT_CLASS}>
-                            {SERVICE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                           </select>
                         </Field>
                       </div>

@@ -5,7 +5,7 @@ import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse } from '@/app/_types/auth';
 import ConnectAccountsPage from '@/app/(advertiser)/connect-accounts/page';
 import CreatorPublicPageSettings from '@/app/(advertiser)/profile/CreatorPublicPageSettings';
-import CreatorPackagePricing from './CreatorPackagePricing';
+import CreatorPricing from './CreatorPricing';
 import DapyList from './dapy/DapyList';
 import { useOptionalStage } from './stage/StageProvider';
 import BrandedQrCode from '@/app/_components/shared/BrandedQrCode';
@@ -459,7 +459,7 @@ export default function CreatorSocialControlRoom() {
             Refresh
           </button>
         </section>
-        <CreatorPackagePricing />
+        <CreatorPricing onConnect={() => setActiveTab('Accounts')} />
         {error && (
           <div className={CARD_CLASS} role="alert">
             <p className="text-sm text-main">{error}</p>
@@ -919,7 +919,7 @@ export default function CreatorSocialControlRoom() {
           <h2 className="font-semibold text-main">Live page preview</h2>
           <p className="mt-1 text-sm text-subtle">Saving in the editor below updates the public page. Open the public page to confirm its full layout.</p>
         </section>
-        <CreatorPackagePricing />
+        <CreatorPricing onConnect={() => setActiveTab('Accounts')} />
         <div className="rounded-xl border border-border bg-surface-2 p-4 sm:p-5">
           <CreatorPublicPageSettings />
         </div>

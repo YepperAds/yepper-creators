@@ -54,9 +54,8 @@ export default function HomeHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className={`rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                isActive(link.href) ? 'bg-[#ffffff14] text-[#fff]' : 'text-[#ffffffb3] hover:text-[#fff]'
-              }`}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              className="mkt-nav-link"
             >
               {link.label}
             </Link>
@@ -78,7 +77,7 @@ export default function HomeHeader() {
             onClick={() => setMobileOpen((o) => !o)}
             aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ffffff2e] text-[#fff] lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-[12px_12px_12px_3px] border border-[#ffffff2e] text-[#fff] lg:hidden"
           >
             {mobileOpen ? <XMarkIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>

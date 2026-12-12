@@ -8,6 +8,7 @@ import {
   YouTube,
 } from '@/app/_components/shared/flaticon-icons';
 import type { PublicWebsite, PublicCreator } from '@/app/_lib/public-home';
+import BubbleTabs from './BubbleTabs';
 
 const PAGE_SIZE = 10;
 
@@ -88,7 +89,7 @@ function MediaTile({
   const wordReach = /[a-z]{3}/i.test(reach); // "Starter" vs "1.6M"
 
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg" style={{ background: image ? '#18181B' : accent.bg }}>
+    <div className="relative aspect-square overflow-hidden rounded-[20px_20px_20px_6px] transition-[border-radius] duration-500 group-hover:rounded-[20px_20px_6px_20px]" style={{ background: image ? '#18181B' : accent.bg }}>
       {image ? (
         // Profile pictures come from YouTube/TikTok CDNs, so a plain img.
         // eslint-disable-next-line @next/next/no-img-element
@@ -103,7 +104,7 @@ function MediaTile({
       ) : (
         <div className="absolute inset-0 flex items-center justify-center pb-8">
           {logo ? (
-            <span className="flex h-[38%] w-[38%] items-center justify-center rounded-lg bg-[#fff] p-[7%] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-105">
+            <span className="flex h-[38%] w-[38%] items-center justify-center rounded-[14px_14px_14px_4px] bg-[#fff] p-[7%] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-105">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={logo} alt="" loading="lazy" onError={() => setBroken(logo ?? null)} className="h-full w-full object-contain" />
             </span>
@@ -312,24 +313,12 @@ export default function ExploreDirectory({
     <div className="space-y-8">
       {/* ── Filters ─────────────────────────────────────────────── */}
       <div className="flex flex-col gap-4 border-b border-[#E4E2DC] pb-6">
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => { setActiveTab(tab.id); resetPaging(); }}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold transition-colors ${
-                  active ? 'bg-[#0B0B0C] text-[#fff]' : 'border border-[#E4E2DC] bg-[#fff] text-[#3A3A3F] hover:border-[#0B0B0C]'
-                }`}
-              >
-                {tab.label}
-                <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${active ? 'bg-[#ffffff26]' : 'bg-[#F0EDE8] text-[#7A7A80]'}`}>{tab.count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <BubbleTabs
+          label="Platform"
+          value={activeTab}
+          onChange={(id) => { setActiveTab(id); resetPaging(); }}
+          tabs={tabs.map((t) => ({ id: t.id, label: t.label, count: t.count }))}
+        />
 
         {allCategories.length > 0 && (activeTab === 'all' || activeTab === 'websites') && (
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
@@ -339,7 +328,7 @@ export default function ExploreDirectory({
                 key={cat}
                 type="button"
                 onClick={() => { setSelectedCategory(cat); resetPaging(); }}
-                className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+                className={`shrink-0 rounded-[10px_10px_10px_3px] px-3 py-1 text-[12px] font-medium transition-all duration-300 hover:rounded-[10px_10px_3px_10px] ${
                   selectedCategory === cat ? 'bg-[#0B0B0C] text-[#fff]' : 'bg-[#F0EDE8] text-[#5A5A60] hover:bg-[#E4E2DC]'
                 }`}
               >

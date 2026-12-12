@@ -5,27 +5,27 @@
   --yp-radius-panel: 8px;
   --yp-radius-pill: 999px;
 
-  --yp-frame: #08080C;
-  --yp-panel: #14141B;
-  --yp-panel-solid: #14141B;
-  --yp-hairline: rgb(255 255 255 / 7%);
-  --yp-glass: rgb(255 255 255 / 6%);
-  --yp-glass-strong: rgb(255 255 255 / 11%);
+  --yp-frame: #111111;
+  --yp-panel: #111111;
+  --yp-panel-solid: #111111;
+  --yp-hairline: #222222;
+  --yp-glass: #1F1F1F;
+  --yp-glass-strong: #2A2A2A;
   --yp-aurora-a: rgb(232 71 43 / 22%);
   --yp-aurora-b: rgb(43 127 216 / 20%);
-  --yp-bg: #0C0C11;
-  --yp-surface: #1A1A22;
-  --yp-raised: #23232D;
-  --yp-hover: #2D2D39;
-  --yp-divider: rgb(255 255 255 / 8%);
+  --yp-bg: #111111;
+  --yp-surface: #181818;
+  --yp-raised: #1F1F1F;
+  --yp-hover: #242424;
+  --yp-divider: #222222;
 
-  --yp-text-primary: #F4F4F5;
-  --yp-text-secondary: #A1A1AA;
+  --yp-text-primary: #FFFFFF;
+  --yp-text-secondary: #999999;
   --yp-accent: #E8472B;
   --yp-accent-hover: #FF5A3C;
   --yp-accent-text: #FF8A76;
   --yp-blue: #2B7FD8;
-  --yp-text-on-inverse: #F4F4F5;
+  --yp-text-on-inverse: #FFFFFF;
   --yp-inverse-surface: #0B0B0C;
 
   --yp-success: #22C55E;

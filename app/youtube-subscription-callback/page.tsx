@@ -1,5 +1,6 @@
 'use client';
 
+import StatusScreen from '@/app/_components/shared/StatusScreen';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getToken } from '@/app/(adsense)/utils/token';
@@ -49,28 +50,24 @@ function SubscriptionCallbackContent() {
   }, [searchParams]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-(--color-bg) p-4">
-      <section className="w-full max-w-md rounded-2xl border border-(--color-border) bg-(--color-surface-1) p-8 text-center">
-        <h1 className={`mb-3 text-lg font-bold ${state === 'success' ? 'text-emerald-400' : state === 'failed' ? 'text-red-400' : 'text-(--color-white)'}`}>
-          {state === 'verifying' ? 'Verifying subscription…' : state === 'success' ? 'Subscription active' : 'Subscription not active'}
-        </h1>
-        <p className="mb-6 text-sm text-(--color-muted)">{message}</p>
-        {state !== 'verifying' && (
-          <button
-            onClick={() => router.push('/')}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-main"
-          >
-            Back to dashboard
-          </button>
-        )}
-      </section>
-    </main>
+    <StatusScreen
+      kind={state === 'verifying' ? 'loading' : state === 'success' ? 'success' : 'error'}
+      eyebrow="YouTube subscription"
+      title={state === 'verifying' ? 'Checking your subscription…' : state === 'success' ? 'Subscription active.' : 'Subscription not active.'}
+      body={message}
+    >
+      {state !== 'verifying' && (
+        <button type="button" onClick={() => router.push('/')} className="mkt-btn mkt-btn-coral mkt-btn-md">
+          Back to dashboard
+        </button>
+      )}
+    </StatusScreen>
   );
 }
 
 export default function YoutubeSubscriptionCallback() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-(--color-muted)">Verifying subscription…</div>}>
+    <Suspense fallback={<StatusScreen kind="loading" eyebrow="YouTube subscription" title="Checking your subscription…" />}>
       <SubscriptionCallbackContent />
     </Suspense>
   );

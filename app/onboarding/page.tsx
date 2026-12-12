@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse, User, UsernameCheckResponse } from '@/app/_types/auth';
-import CampaignMosaic from '@/app/_components/auth/CampaignMosaic';
+import AuthVisual from '@/app/_components/auth/AuthVisual';
 import { CheckCircleIcon, ExclamationTriangleIcon, XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -167,10 +167,10 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="h-screen overflow-hidden flex bg-inverse">
+    <div className="yp-app h-screen overflow-hidden flex bg-[#111111]">
 
       {/* LEFT: form panel */}
-      <div className="relative flex flex-col w-full lg:w-[65%] h-screen overflow-y-auto">
+      <div className="relative flex flex-col w-full lg:w-1/2 h-screen overflow-y-auto">
 
         {/* Logo */}
         <div className="absolute top-8 left-8 xl:left-12 z-10 w-32">
@@ -325,7 +325,9 @@ export default function OnboardingPage() {
       </div>
 
       {/* RIGHT: scrolling campaign mosaic */}
-      <CampaignMosaic />
+      <aside className="relative hidden h-full flex-1 overflow-y-auto rounded-[56px_0_0_14px] lg:block" aria-label="Yepper ads running on a website and a creator video">
+        <AuthVisual />
+      </aside>
 
     </div>
   );

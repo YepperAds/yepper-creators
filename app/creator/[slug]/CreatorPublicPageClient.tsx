@@ -537,7 +537,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <main className="yp-aurora min-h-screen text-main">
+    <main className="yp-app yp-aurora min-h-screen text-main">
       <div className="mx-auto max-w-[1440px] md:p-2">
         <div className="relative overflow-hidden bg-panel-solid md:rounded-(--yp-radius-panel) md:ring-1 md:ring-hairline">
           {/* Sticky top bar: transparent over the hero, takes the creator's color once you scroll */}

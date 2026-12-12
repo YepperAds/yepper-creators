@@ -66,7 +66,7 @@ export default function PWAInstallButton({
         type="button"
         onClick={install}
         aria-label={label}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white/[0.12] px-4 text-sm font-semibold text-main transition hover:border-border hover:bg-white/[0.18]"
+        className="mkt-btn mkt-btn-line-dark !h-10 !px-4 !text-sm"
       >
         <ArrowDownTrayIcon className="h-4 w-4" />
         <span>{label}</span>

@@ -48,11 +48,12 @@ export default function LegalDoc({
       <HomeHeader />
 
       {/* ── Header block ─────────────────────────────────────── */}
-      <section className="mkt-dots-dark text-[#fff]">
+      <section className="mkt-dots-dark rounded-b-[40px] text-[#fff] sm:rounded-b-[72px]">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#ffffff99]">
-            <span className="h-2 w-2 rounded-full bg-[#E8472B]" />
+          <p className="inline-flex items-center gap-3 text-[15px] font-semibold tracking-[-0.01em] text-[#ffffffcc]">
+            <span aria-hidden="true" className="mkt-tag-num">Y</span>
             {label}
+            <span aria-hidden="true" className="mkt-tag-rule" />
           </p>
           <h1 className="mt-5 max-w-4xl font-(--font-display) text-[clamp(2.4rem,5.5vw,4.25rem)] font-bold leading-[1.02] tracking-[-0.04em]">
             {headline}

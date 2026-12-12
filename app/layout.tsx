@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic';
+import ConnectionStatus from '@/app/_components/shared/ConnectionStatus';
 import type { Metadata, Viewport } from "next";
 import { Inter, Bricolage_Grotesque, Poppins } from "next/font/google";
 import "./globals.css";
@@ -75,6 +76,7 @@ export default function RootLayout({
         <QueryProviders>
           <BackendWarmup />
           <PWARegister />
+          <ConnectionStatus />
           {children}
           <Script src="https://yepper-creators-api.onrender.com/api/p/site/e312fc08-ec44-4022-9ed0-089e33628499" async strategy="afterInteractive" />
         </QueryProviders>

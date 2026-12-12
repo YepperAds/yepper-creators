@@ -425,7 +425,7 @@ export default function DemoExperience() {
   }
 
   return (
-    <main className="min-h-screen bg-background text-on-inverse">
+    <main className="yp-app min-h-screen bg-background text-on-inverse">
       <div className="min-h-screen lg:flex">
         <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface-1 p-4 lg:flex">
           <div className="mb-8 flex items-center gap-3 px-2 pt-2">

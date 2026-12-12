@@ -48,15 +48,15 @@ export default function HomePage({
           <AudienceSplit />
 
           {/* How it works */}
-          <section id="how" className="scroll-mt-20 border-t border-[#E4E2DC] bg-[#F3EFE7] py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-              <Reveal>
+          <section id="how" className="scroll-mt-20 bg-[#FAFAF8] px-3 sm:px-5">
+            <div className="mx-auto max-w-[1400px] rounded-[40px] bg-[#F3EFE7] px-5 py-20 sm:rounded-[18px_72px_72px_72px] sm:px-8 sm:py-24 lg:px-10">
+              <Reveal className="mx-auto max-w-7xl">
                 <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                   <div className="max-w-3xl">
-                    <Eyebrow>How it works</Eyebrow>
+                    <Eyebrow n={2}>How it works</Eyebrow>
                     <SectionTitle>From first search to first payment in four steps.</SectionTitle>
                   </div>
-                  <Link href="/how-it-works" className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#0B0B0C] hover:underline">
+                  <Link href="/how-it-works" className="mkt-btn mkt-btn-line">
                     The full walkthrough <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 </div>
@@ -69,12 +69,12 @@ export default function HomePage({
           <FormatsShowcase />
 
           {hotDeals.length > 0 && (
-            <section className="border-t border-[#E4E2DC] bg-[#fff] py-20 sm:py-28">
+            <section className="bg-[#FAFAF8] py-20 sm:py-28">
               <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <Reveal>
                   <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
                     <div className="max-w-2xl">
-                      <Eyebrow>Hot Deals</Eyebrow>
+                      <Eyebrow n={5}>Hot Deals</Eyebrow>
                       <SectionTitle>Ready-made campaigns, priced and ready to run.</SectionTitle>
                       <p className="mt-5 max-w-xl text-[17px] leading-7 text-[#5A5A60]">
                         Bundles of website placements and creator channels put together by Yepper. Pick one and launch across several channels at once.
@@ -96,12 +96,12 @@ export default function HomePage({
           )}
 
           {/* Live marketplace */}
-          <section id="explore" className="scroll-mt-20 border-t border-[#E4E2DC] bg-[#FAFAF8] py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-              <Reveal>
+          <section id="explore" className="scroll-mt-20 bg-[#FAFAF8] px-3 pb-6 pt-6 sm:px-5">
+            <div className="mx-auto max-w-[1400px] rounded-[40px] bg-[#fff] px-5 py-20 shadow-[inset_0_0_0_1px_#ECE8DF] sm:rounded-[72px_18px_72px_72px] sm:px-8 sm:py-24 lg:px-10">
+              <Reveal className="mx-auto max-w-7xl">
                 <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                   <div className="max-w-3xl">
-                    <Eyebrow>Explore the marketplace</Eyebrow>
+                    <Eyebrow n={6}>Explore the marketplace</Eyebrow>
                     <SectionTitle>Find the audience that fits.</SectionTitle>
                     <p className="mt-5 max-w-xl text-[17px] leading-7 text-[#5A5A60]">
                       {usesSampleWebsites || usesSampleCreators

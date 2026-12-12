@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Google } from '@/app/_components/shared/flaticon-icons';
+import { ArrowRightIcon, Google } from '@/app/_components/shared/flaticon-icons';
 
 export default function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -22,14 +22,15 @@ export default function LoginForm() {
         onClick={handleGoogleLogin}
         disabled={googleLoading}
         style={{ fontFamily: 'var(--font-poppins)' }}
-        className="w-full flex items-center justify-center gap-3 rounded-xl border border-border
-          bg-surface-2 hover:bg-surface-3 text-main text-sm font-medium
-          py-3 px-4 transition-colors disabled:opacity-60"
+        className="mkt-btn mkt-btn-paper w-full disabled:opacity-60"
       >
-        {googleLoading
-          ? <span className="w-4 h-4 border-2 border-border border-t-coral rounded-full animate-spin" />
-          : <Google className="h-4 w-4 shrink-0" />}
-        Continue with Google
+        <span className="flex h-5 w-5 items-center justify-center">
+          {googleLoading
+            ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0B0B0C33] border-t-[#E8472B]" />
+            : <Google className="h-[18px] w-[18px] shrink-0" />}
+        </span>
+        <span className="flex-1 text-left">Continue with Google</span>
+        <ArrowRightIcon className="h-4 w-4" />
       </button>
 
       {/* DEV-ONLY: local testing bypass, delete this block + app/api/auth/dev-login before shipping */}
@@ -37,9 +38,7 @@ export default function LoginForm() {
         <a
           href="/api/auth/dev-login"
           style={{ fontFamily: 'var(--font-poppins)' }}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500/40
-            bg-amber-500/10 hover:bg-amber-500/15 text-amber-400 text-xs font-medium
-            py-3 px-4 transition-colors"
+          className="mkt-btn mkt-btn-line-dark w-full !h-11 !text-[13px] !font-medium"
         >
           Continue as Local Dev (testing only)
         </a>

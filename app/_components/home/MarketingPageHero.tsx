@@ -22,12 +22,13 @@ export default function MarketingPageHero({
   aside?: React.ReactNode;
 }) {
   return (
-    <section className="mkt-dots-dark overflow-hidden text-[#fff]">
+    <section className="mkt-dots-dark overflow-hidden rounded-b-[40px] text-[#fff] sm:rounded-b-[72px]">
       <div className={`mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:px-10 ${aside ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
         <div className={aside ? '' : 'mx-auto max-w-4xl text-center'}>
-          <p className={`mkt-pop inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#ffffff99] ${aside ? '' : 'justify-center'}`}>
-            <span className="h-2 w-2 rounded-full bg-[#E8472B]" />
+          <p className={`mkt-pop inline-flex items-center gap-3 text-[15px] font-semibold tracking-[-0.01em] text-[#ffffffcc] ${aside ? '' : 'justify-center'}`}>
+            <span aria-hidden="true" className="mkt-tag-num">Y</span>
             {eyebrow}
+            <span aria-hidden="true" className="mkt-tag-rule" />
           </p>
           <h1 className="mkt-pop mt-5 font-(--font-display) text-[clamp(2.6rem,6.4vw,5rem)] font-bold leading-[1] tracking-[-0.045em] [animation-delay:80ms]">
             {title}

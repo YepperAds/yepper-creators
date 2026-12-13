@@ -4,6 +4,7 @@ const passport = require('passport');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authmiddleware');
 const { emailLimiter, whatsappTestLimiter } = require('../middleware/rateLimiters');
+const { googleOAuthConfigured } = require('../config/passport');
 
 const router = express.Router();
 
@@ -30,7 +31,12 @@ router.post('/whatsapp-reports/test', authMiddleware, whatsappTestLimiter, authC
 router.get('/me', authMiddleware, authController.getCurrentUser);
 
 // Google OAuth routes
-router.get('/google',
+router.get('/google', (req, res, next) => {
+  if (!googleOAuthConfigured) {
+    return res.status(503).json({ success: false, message: 'Google sign-in is not configured on this server' });
+  }
+  return next();
+},
   passport.authenticate('google', {
     scope: [
       'profile',
@@ -42,7 +48,12 @@ router.get('/google',
   })
 );
 
-router.get('/google/callback',
+router.get('/google/callback', (req, res, next) => {
+  if (!googleOAuthConfigured) {
+    return res.status(503).json({ success: false, message: 'Google sign-in is not configured on this server' });
+  }
+  return next();
+},
   passport.authenticate('google', { failureRedirect: '/auth/google/failure' }),
   authController.googleSuccess
 );

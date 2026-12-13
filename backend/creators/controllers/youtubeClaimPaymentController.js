@@ -23,6 +23,7 @@ const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { getSessionUserId, uploadCreativeToCloudinary, SLOT_TYPES } = require('./adSpaceController');
 const { resolveCreatorShare } = require('../utils/creatorShare');
+const { isProfileBookingEnabled } = require('../utils/creatorProfileInvites');
 
 // POST /api/social/youtube/ad-spaces/:creatorId/claim/initiate
 // multipart form: image, slotType, adSize, durationBand
@@ -42,6 +43,9 @@ exports.initiateClaimPayment = async (req, res) => {
   try {
     const creatorRes = await query(`SELECT id FROM creators WHERE id = $1`, [creatorId]);
     if (!creatorRes.rowCount) return res.status(404).json({ success: false, message: 'Creator not found' });
+    if (!await isProfileBookingEnabled(creatorId)) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
     const adType = 'squeezeback';
 
     // Leaving Flutterwave before payment verification means its callback never

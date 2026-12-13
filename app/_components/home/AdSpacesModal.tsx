@@ -153,6 +153,7 @@ export default function AdSpacesModal({
   const [channelPackagePricing, setChannelPackagePricing] = useState<ChannelPackagePricing | null>(null);
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState('');
+  const [loadError, setLoadError] = useState('');
   const [claimingSlot, setClaimingSlot] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin]     = useState(false);
   const [claimedJustNow, setClaimedJustNow] = useState<string | null>(null);
@@ -180,15 +181,6 @@ export default function AdSpacesModal({
   const [tiktokCreative, setTikTokCreative] = useState<File | null>(null);
   const [tiktokBooking, setTikTokBooking] = useState(false);
   const [tiktokMessage, setTikTokMessage] = useState('');
-  const [customServiceType, setCustomServiceType] = useState('brand_visit');
-  const [customLocation, setCustomLocation] = useState('');
-  const [customGoogleMapsLink, setCustomGoogleMapsLink] = useState('');
-  const [customDates, setCustomDates] = useState('');
-  const [customBrief, setCustomBrief] = useState('');
-  const [customDestination, setCustomDestination] = useState('');
-  const [customRequesting, setCustomRequesting] = useState(false);
-  const [customRequestMessage, setCustomRequestMessage] = useState('');
-
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -196,6 +188,7 @@ export default function AdSpacesModal({
     setStep('preview');
     setLoading(true);
     setError('');
+    setLoadError('');
     setNeedsLogin(false);
     setClaimedJustNow(null);
     setSelectedSlot(null);
@@ -208,12 +201,6 @@ export default function AdSpacesModal({
       setTikTokCommitmentMonths(initialCommitmentMonths);
       setTikTokReports([]);
       setTikTokMessage('');
-      setCustomRequestMessage('');
-      setCustomLocation('');
-      setCustomGoogleMapsLink('');
-      setCustomDates('');
-      setCustomBrief('');
-      setCustomDestination('');
       setTikTokCreative(null);
       setSlots([]);
       setPostingFrequency(null);
@@ -221,12 +208,18 @@ export default function AdSpacesModal({
       let cancelled = false;
       const token = getToken();
       const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-      fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}/reports`, { credentials: 'include', headers, cache: 'no-store' })
-        .then((response) => response.json()).then((reportsJson) => {
+      fetch(`/api/proxy/api/social/tiktok/sponsorships/${creator.id}/reports`, { credentials: 'include', headers, cache: 'no-store' })
+        .then(async (response) => {
+          const reportsJson = await response.json();
+          if (!response.ok || !reportsJson?.success) {
+            throw new Error(reportsJson?.message || 'Could not load TikTok campaign reports.');
+          }
+          return reportsJson;
+        }).then((reportsJson) => {
         if (cancelled) return;
-        if (reportsJson?.success) setTikTokReports(reportsJson.data || []);
-      }).catch(() => {
-        if (!cancelled) setError('Could not load TikTok campaign reports.');
+        setTikTokReports(reportsJson.data || []);
+      }).catch((reportError: unknown) => {
+        if (!cancelled) setLoadError(reportError instanceof Error ? reportError.message : 'Could not load TikTok campaign reports.');
       }).finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -253,7 +246,7 @@ export default function AdSpacesModal({
           }));
         }
       })
-      .catch(() => setError('Failed to load ad spaces.'))
+      .catch(() => setLoadError('Failed to load ad spaces.'))
       .finally(() => setLoading(false));
   }, [open, creator, initialPackageCode, initialCommitmentMonths]);
 
@@ -263,30 +256,34 @@ export default function AdSpacesModal({
     const token = getToken();
     const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
     fetch(
-      `${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}/quote?commitmentMonths=${tiktokCommitmentMonths}`,
+      `/api/proxy/api/social/tiktok/sponsorships/${creator.id}/quote?commitmentMonths=${tiktokCommitmentMonths}`,
       { credentials: 'include', headers, cache: 'no-store' },
     ).then((response) => response.json()).then((quoteJson) => {
       if (cancelled) return;
       if (!quoteJson?.success) {
         setTikTokQuoteError(quoteJson?.message || 'Could not load TikTok booking details.');
-        setError(quoteJson?.message || 'Could not load TikTok booking details.');
+        return;
+      }
+      if (initialPackageCode && !quoteJson.data.packages.some((item: TikTokPackageQuote) => item.code === initialPackageCode)) {
+        setTikTokQuote(quoteJson.data);
+        setTikTokPackageCode(initialPackageCode);
+        setTikTokQuoteError('The selected package is no longer available. Return to the creator page and choose another package.');
         return;
       }
       setTikTokQuoteError('');
       setTikTokQuote(quoteJson.data);
       setTikTokPackageCode((current) => (
-        quoteJson.data.packages.some((item: TikTokPackageQuote) => item.code === current)
-          ? current
+        quoteJson.data.packages.some((item: TikTokPackageQuote) => item.code === (initialPackageCode || current))
+          ? initialPackageCode || current
           : quoteJson.data.packageCode || quoteJson.data.packages?.[0]?.code || ''
       ));
     }).catch(() => {
       if (!cancelled) {
         setTikTokQuoteError('Could not load TikTok booking details.');
-        setError('Could not load TikTok booking details.');
       }
     });
     return () => { cancelled = true; };
-  }, [open, creator, tiktokCommitmentMonths]);
+  }, [open, creator, tiktokCommitmentMonths, initialPackageCode]);
 
   // Build/revoke an object URL for the chosen ad image so the preview panel
   // can show it without re-reading the file on every render.
@@ -332,7 +329,8 @@ export default function AdSpacesModal({
       formData.append('packageCode', tiktokPackageCode);
       formData.append('commitmentMonths', String(tiktokCommitmentMonths));
       const acceptsPayments = creator.acceptsPayments !== false;
-      const response = await fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}${acceptsPayments ? '' : '/request'}`, {
+      const bookingPath = `/api/social/tiktok/sponsorships/${creator.id}${acceptsPayments ? '' : '/request'}`;
+      const response = await fetch(tiktokCreative ? `${BACKEND_URL}${bookingPath}` : `/api/proxy${bookingPath}`, {
         method: 'POST',
         credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -359,8 +357,8 @@ export default function AdSpacesModal({
       setTikTokCreative(null);
       const tokenHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
       const [quoteJson, reportsJson] = await Promise.all([
-        fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}/quote?commitmentMonths=${tiktokCommitmentMonths}`, { credentials: 'include', headers: tokenHeader, cache: 'no-store' }).then((result) => result.json()),
-        fetch(`${BACKEND_URL}/api/social/tiktok/sponsorships/${creator.id}/reports`, { credentials: 'include', headers: tokenHeader, cache: 'no-store' }).then((result) => result.json()),
+        fetch(`/api/proxy/api/social/tiktok/sponsorships/${creator.id}/quote?commitmentMonths=${tiktokCommitmentMonths}`, { credentials: 'include', headers: tokenHeader, cache: 'no-store' }).then((result) => result.json()),
+        fetch(`/api/proxy/api/social/tiktok/sponsorships/${creator.id}/reports`, { credentials: 'include', headers: tokenHeader, cache: 'no-store' }).then((result) => result.json()),
       ]);
       if (quoteJson?.success) {
         setTikTokQuote(quoteJson.data);
@@ -370,49 +368,6 @@ export default function AdSpacesModal({
       setError(err instanceof Error ? err.message : 'Could not book this TikTok promotion');
     } finally {
       setTikTokBooking(false);
-    }
-  };
-
-  const submitCustomQuoteRequest = async () => {
-    if (!creator || customRequesting) return;
-    setCustomRequesting(true);
-    setCustomRequestMessage('');
-    try {
-      const token = getToken();
-      const response = await fetch(`${BACKEND_URL}/api/social/custom-quotes`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          creator_id: creator.id,
-          platform: creator.provider,
-          service_type: customServiceType,
-          business_location: customLocation,
-          google_maps_link: customGoogleMapsLink || null,
-          source_creator_id: sourceCreatorId,
-          preferred_dates: customDates,
-          brief: customBrief,
-          destination_url: customDestination || null,
-          business_name: tiktokBrandName || null,
-          ...(campaignSource ? { campaign_source: campaignSource } : {}),
-          ...(sourceCreatorId ? { source_creator_id: sourceCreatorId } : {}),
-        }),
-      });
-      const json = await response.json().catch(() => ({}));
-      if (!response.ok || !json?.success) throw new Error(json?.message || 'Could not send this custom quote request');
-      setCustomRequestMessage('Request sent. The creator will prepare a quote for you.');
-      setCustomLocation('');
-      setCustomGoogleMapsLink('');
-      setCustomDates('');
-      setCustomBrief('');
-      setCustomDestination('');
-    } catch (requestError) {
-      setCustomRequestMessage(requestError instanceof Error ? requestError.message : 'Could not send this custom quote request');
-    } finally {
-      setCustomRequesting(false);
     }
   };
 
@@ -579,6 +534,11 @@ export default function AdSpacesModal({
               We couldn&apos;t complete this booking. Check the details and try again.
             </p>
           )}
+          {loadError && (
+            <p role="alert" className="rounded-2xl bg-error/10 px-4 py-3 text-sm font-medium text-error ring-1 ring-error/30">
+              {loadError}
+            </p>
+          )}
           {needsLogin && (
             <p role="alert" className="rounded-2xl bg-warning/10 px-4 py-3 text-sm font-medium text-warning ring-1 ring-warning/30">
               Log in to book this placement. <a href="/login" className="font-bold underline">Go to login</a>
@@ -616,11 +576,25 @@ export default function AdSpacesModal({
                   </div>
                 </DrawerSection>
 
-                <DrawerSection step={2} title="Choose a package">
+                <DrawerSection step={2} title={initialPackageCode ? 'Selected package' : 'Choose a package'}>
                   {!tiktokQuoteIsCurrent ? (
                     <p className="rounded-2xl bg-glass p-4 text-sm text-subtle ring-1 ring-hairline">
-                      {tiktokQuoteError ? "We couldn't load current prices. Close and reopen to try again." : 'Calculating package prices…'}
+                      {tiktokQuoteError || 'Calculating package prices…'}
                     </p>
+                  ) : initialPackageCode ? (
+                    selectedTikTokPackage ? (
+                      <div className="rounded-2xl bg-coral/10 p-4 ring-1 ring-coral/40">
+                        <p className="text-[15px] font-bold text-main">{selectedTikTokPackage.name}</p>
+                        <p className="mt-1 text-sm text-subtle">{selectedTikTokPackage.description}</p>
+                        <p className="mt-3 text-sm font-semibold tabular-nums text-main">
+                          RWF {selectedTikTokPackage.monthlyPrice.toLocaleString()} per month
+                        </p>
+                      </div>
+                    ) : (
+                      <p role="alert" className="rounded-2xl bg-error/10 p-4 text-sm text-error ring-1 ring-error/30">
+                        {tiktokQuoteError || 'The selected package is no longer available. Return to the creator page and choose another package.'}
+                      </p>
+                    )
                   ) : (
                     <div className="space-y-2" role="radiogroup" aria-label="Packages">
                       {tiktokQuote?.packages.map((item) => {
@@ -679,49 +653,6 @@ export default function AdSpacesModal({
                 </DrawerSection>
 
                 {tiktokMessage && <p role="status" className="rounded-2xl bg-success/10 px-4 py-3 text-sm font-medium text-success ring-1 ring-success/30">{tiktokMessage}</p>}
-
-                <details className="group rounded-2xl bg-glass ring-1 ring-hairline">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4">
-                    <span>
-                      <span className="block text-[15px] font-bold text-main">Need something custom?</span>
-                      <span className="block text-sm text-subtle">Location visits, events, professional filming</span>
-                    </span>
-                    <ChevronLeftIcon className="h-4 w-4 shrink-0 -rotate-90 text-subtle transition-transform group-open:rotate-90" />
-                  </summary>
-                  <div className="space-y-3 border-t border-hairline px-4 pb-4 pt-4">
-                    <DrawerField label="Service">
-                      <select value={customServiceType} onChange={(event) => setCustomServiceType(event.target.value)} className={DRAWER_INPUT}>
-                        <option value="brand_visit">Brand / business visit video</option>
-                        <option value="business_location_filming">Business location filming</option>
-                        <option value="professional_production">Professional production</option>
-                        <option value="multi_location_shoot">Multi-location shoot</option>
-                        <option value="prepared_product_demo">Prepared product demo</option>
-                        <option value="event_coverage">Event coverage</option>
-                        <option value="custom_campaign">Other custom campaign</option>
-                      </select>
-                    </DrawerField>
-                    <DrawerField label="Business location">
-                      <input value={customLocation} onChange={(event) => setCustomLocation(event.target.value)} maxLength={500} required placeholder="Area and nearby landmark" className={DRAWER_INPUT} />
-                    </DrawerField>
-                    <DrawerField label="Google Maps link" note="Optional">
-                      <input type="url" value={customGoogleMapsLink} onChange={(event) => setCustomGoogleMapsLink(event.target.value)} placeholder="https://maps.google.com/..." className={DRAWER_INPUT} />
-                    </DrawerField>
-                    <DrawerField label="Preferred dates">
-                      <input value={customDates} onChange={(event) => setCustomDates(event.target.value)} maxLength={300} required placeholder="Dates or date range" className={DRAWER_INPUT} />
-                    </DrawerField>
-                    <DrawerField label="What should they make?">
-                      <textarea value={customBrief} onChange={(event) => setCustomBrief(event.target.value)} maxLength={3000} rows={3} required placeholder="Describe the deliverable and key details" className={`${DRAWER_INPUT} resize-y`} />
-                    </DrawerField>
-                    <DrawerField label="Link to promote" note="Optional">
-                      <input type="url" value={customDestination} onChange={(event) => setCustomDestination(event.target.value)} placeholder="https://brand.example" className={DRAWER_INPUT} />
-                    </DrawerField>
-                    <p className="text-sm text-subtle">No payment until you accept the creator&apos;s quote.</p>
-                    <button type="button" onClick={submitCustomQuoteRequest} disabled={!customLocation.trim() || !customDates.trim() || !customBrief.trim() || (!!customDestination.trim() && !/^https?:\/\//i.test(customDestination.trim())) || customRequesting} className="h-11 w-full rounded-full bg-main text-sm font-bold text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-40">
-                      {customRequesting ? 'Sending…' : 'Request a quote'}
-                    </button>
-                    {customRequestMessage && <p role="status" className="text-sm text-subtle">{customRequestMessage}</p>}
-                  </div>
-                </details>
 
                 {tiktokReports.length > 0 && (
                   <details className="group rounded-2xl bg-glass ring-1 ring-hairline">

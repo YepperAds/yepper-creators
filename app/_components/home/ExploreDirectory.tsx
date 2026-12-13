@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowUpRightIcon,
   GlobeAltIcon,
+  Instagram,
   TikTok,
   YouTube,
 } from '@/app/_components/shared/flaticon-icons';
@@ -22,11 +23,12 @@ const ACCENTS = [
   { bg: '#1090C8', ink: '#FFFFFF' },
 ];
 
-type Platform = 'youtube' | 'tiktok' | 'website';
+type Platform = 'youtube' | 'tiktok' | 'instagram' | 'website';
 
 const PLATFORM = {
   youtube: { label: 'YouTube', icon: YouTube, bg: '#FF0000' },
   tiktok: { label: 'TikTok', icon: TikTok, bg: '#0B0B0C' },
+  instagram: { label: 'Instagram', icon: Instagram, bg: '#DD2A7B' },
   website: { label: 'Website', icon: GlobeAltIcon, bg: '#1090C8' },
 } as const;
 
@@ -53,7 +55,7 @@ function websiteHref(id: string) {
 }
 
 function creatorHref(creator: PublicCreator) {
-  return `/creator/${encodeURIComponent(creator.profileUsername || creator.id)}`;
+  return creator.profileUsername ? `/creator/${encodeURIComponent(creator.profileUsername)}` : null;
 }
 
 // ── One square media tile ────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ function MediaTile({
   return (
     <div className="relative aspect-square overflow-hidden rounded-lg" style={{ background: image ? '#18181B' : accent.bg }}>
       {image ? (
-        // Profile pictures come from YouTube/TikTok CDNs, so a plain img.
+        // Social profile pictures come from provider CDNs, so use a plain img.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={image}
@@ -163,7 +165,7 @@ export default function ExploreDirectory({
   usesSampleWebsites?: boolean;
   usesSampleCreators?: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState<'all' | 'websites' | 'youtube' | 'tiktok'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'websites' | 'youtube' | 'tiktok' | 'instagram'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -174,7 +176,7 @@ export default function ExploreDirectory({
   }, [websites]);
 
   const filteredWebsites = useMemo(() => {
-    if (activeTab === 'youtube' || activeTab === 'tiktok') return [];
+    if (activeTab === 'youtube' || activeTab === 'tiktok' || activeTab === 'instagram') return [];
     if (selectedCategory === 'all') return websites;
     return websites.filter((w) => w.businessCategories?.some((c) => c.toLowerCase() === selectedCategory.toLowerCase()));
   }, [websites, activeTab, selectedCategory]);
@@ -183,6 +185,7 @@ export default function ExploreDirectory({
     if (activeTab === 'websites') return [];
     if (activeTab === 'youtube') return creators.filter((c) => (c.provider ?? 'youtube') === 'youtube');
     if (activeTab === 'tiktok') return creators.filter((c) => c.provider === 'tiktok');
+    if (activeTab === 'instagram') return creators.filter((c) => c.provider === 'instagram');
     return creators;
   }, [creators, activeTab]);
 
@@ -205,17 +208,19 @@ export default function ExploreDirectory({
     { id: 'all', label: 'All media', count: websites.length + creators.length },
     { id: 'youtube', label: 'YouTube', count: creators.filter((c) => (c.provider ?? 'youtube') === 'youtube').length },
     { id: 'tiktok', label: 'TikTok', count: creators.filter((c) => c.provider === 'tiktok').length },
+    { id: 'instagram', label: 'Instagram', count: creators.filter((c) => c.provider === 'instagram').length },
     { id: 'websites', label: 'Websites', count: websites.length },
   ] as const;
 
   const renderCreator = (creator: PublicCreator, index: number) => {
-    const platform: Platform = creator.provider === 'tiktok' ? 'tiktok' : 'youtube';
-    const isTikTok = platform === 'tiktok';
-    const audience = isTikTok ? creator.followers ?? 0 : creator.subscribers ?? 0;
+    const platform: Platform = creator.provider === 'instagram' ? 'instagram' : creator.provider === 'tiktok' ? 'tiktok' : 'youtube';
+    const usesFollowers = platform !== 'youtube';
+    const audience = creator.followers ?? creator.subscribers ?? 0;
     const name = creator.channelName || creator.name;
     const handle = creator.username ? `@${creator.username.replace(/^@+/, '')}` : null;
+    const profileHref = creatorHref(creator);
     const stats = [
-      `${formatReach(audience)} ${isTikTok ? 'followers' : 'subscribers'}`,
+      `${formatReach(audience)} ${usesFollowers ? 'followers' : 'subscribers'}`,
       creator.totalViews ? `${formatReach(creator.totalViews)} views` : null,
     ].filter(Boolean).join(' · ');
     const tile = (
@@ -225,7 +230,7 @@ export default function ExploreDirectory({
           platform={platform}
           label={name}
           reach={formatReach(audience)}
-          reachUnit={isTikTok ? 'followers' : 'subs'}
+          reachUnit={usesFollowers ? 'followers' : 'subs'}
           image={creator.avatar}
           initial={(name || 'C').charAt(0).toUpperCase()}
           sample={usesSampleCreators}
@@ -236,10 +241,10 @@ export default function ExploreDirectory({
 
     return (
       <article key={`creator-${platform}-${creator.id}-${index}`} className="min-w-0">
-        {usesSampleCreators ? (
+        {usesSampleCreators || !profileHref ? (
           <div className="group block">{tile}</div>
         ) : (
-          <a href={creatorHref(creator)} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8472B]">
+          <a href={profileHref} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8472B]">
             {tile}
           </a>
         )}
@@ -255,11 +260,11 @@ export default function ExploreDirectory({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[#3A3A3F] hover:text-[#0B0B0C] hover:underline"
             >
-              {isTikTok ? (handle ?? 'TikTok') : 'Channel'} <ArrowUpRightIcon className="h-3 w-3" />
+              {platform === 'tiktok' ? (handle ?? 'TikTok') : platform === 'instagram' ? 'Instagram' : 'Channel'} <ArrowUpRightIcon className="h-3 w-3" />
             </a>
           )}
-          {!usesSampleCreators && (
-            <a href={creatorHref(creator)} className="text-[#E8472B] hover:underline">
+          {!usesSampleCreators && profileHref && (
+            <a href={profileHref} className="text-[#E8472B] hover:underline">
               Media kit
             </a>
           )}

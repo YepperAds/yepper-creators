@@ -84,6 +84,10 @@ export default function DashboardFeed({
       setSelectedPartnerChannel(creator);
       return;
     }
+    if (creator.provider === 'instagram' && creator.profileUsername) {
+      router.push(`/creator/${encodeURIComponent(creator.profileUsername)}`);
+      return;
+    }
     if (onCreatorClick) onCreatorClick(creator);
     else router.push(`/?panel=advertise&creatorId=${creator.id}`, { scroll: false });
   };
@@ -103,7 +107,7 @@ export default function DashboardFeed({
               creator={creator}
               onClick={() => openCreator(creator)}
               className="w-full"
-              actionText={creator.isPartnerChannel ? 'View packages' : `Choose a ${creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'} ad space`}
+              actionText={creator.isPartnerChannel ? 'View packages' : `View ${creator.provider === 'instagram' ? 'Instagram' : creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'} profile`}
               enablePartnerSelection={creator.isPartnerChannel}
             />
           </div>

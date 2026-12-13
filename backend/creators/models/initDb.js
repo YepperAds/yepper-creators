@@ -22,6 +22,10 @@ async function initCreatorsDatabase() {
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS what_they_do VARCHAR(100)`,
     `ALTER TABLE creators ADD COLUMN IF NOT EXISTS public_page_settings JSONB NOT NULL DEFAULT '{}'`,
     `ALTER TABLE creators
+       ADD COLUMN IF NOT EXISTS public_profile_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+       ADD COLUMN IF NOT EXISTS profile_invite_required BOOLEAN NOT NULL DEFAULT FALSE,
+       ADD COLUMN IF NOT EXISTS profile_invite_accepted_at TIMESTAMPTZ`,
+    `ALTER TABLE creators
        ADD COLUMN IF NOT EXISTS whatsapp_phone_number VARCHAR(20),
        ADD COLUMN IF NOT EXISTS whatsapp_reports_enabled BOOLEAN NOT NULL DEFAULT FALSE,
        ADD COLUMN IF NOT EXISTS whatsapp_reports_consent_at TIMESTAMPTZ`,
@@ -90,8 +94,17 @@ async function initCreatorsDatabase() {
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS total_views BIGINT DEFAULT 0`,
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS total_posts INTEGER DEFAULT 0`,
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS tiktok_profile JSONB NOT NULL DEFAULT '{}'::jsonb`,
+    `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS is_admin_profile BOOLEAN NOT NULL DEFAULT FALSE`,
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS access_token_expires_at TIMESTAMP WITH TIME ZONE`,
     `ALTER TABLE social_connections ADD COLUMN IF NOT EXISTS last_public_video_refresh_at TIMESTAMP WITH TIME ZONE`,
+    `CREATE TABLE IF NOT EXISTS creator_profile_invites (
+       creator_id INTEGER PRIMARY KEY REFERENCES creators(id) ON DELETE CASCADE,
+       invite_nonce UUID NOT NULL UNIQUE,
+       token_hash TEXT NOT NULL UNIQUE,
+       claimed_by_creator_id INTEGER REFERENCES creators(id) ON DELETE SET NULL,
+       claimed_at TIMESTAMPTZ,
+       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     )`,
     `CREATE TABLE IF NOT EXISTS social_video_stats (
        id           SERIAL PRIMARY KEY,
        creator_id   INTEGER REFERENCES creators(id) ON DELETE CASCADE,
@@ -349,6 +362,7 @@ async function initCreatorsDatabase() {
   }
   await require('../../migrations/20261030_video_studio').up();
   await require('../../migrations/20261206_creator_custom_quotes').up();
+  await require('../../migrations/20261212_creator_quote_contact_phone').up();
   await require('../../migrations/20261207_creator_public_pages').up();
   await require('../../migrations/20261208_creator_visitor_analytics').up();
   console.log('[creators] Database schema initialised.');

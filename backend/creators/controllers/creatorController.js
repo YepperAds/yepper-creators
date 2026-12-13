@@ -18,11 +18,11 @@ const { generateFlutterwavePaymentUrl, verifyFlutterwaveTransaction, upsertWalle
 const { getYoutubeChannelCampaignPricing } = require('../utils/youtubeTierPricing');
 const { sanitizeYoutubeMonthlyPrice, youtubePricingSummary } = require('../utils/youtubeCreatorPrice');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
-const { calculateSocialItemPrice } = require('../utils/socialCampaignPricing');
+const { hasEligiblePublicProfileConnection } = require('../utils/publicProfileVisibility');
+const { calculateSocialItemPrice, INSTAGRAM_PACKAGES, TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
 const { resolveCreatorShare } = require('../utils/creatorShare');
 const { evaluatePerformance, getCreatorPerformance } = require('../utils/creatorPerformance');
 const { fetchLatestTikTokVideo } = require('./tiktokSponsorshipController');
-const { TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
 const {
   CREATOR_PRICED_TIKTOK_PACKAGES,
   resolveTikTokPackagePrices,
@@ -471,7 +471,8 @@ exports.manualConnectSocial = async (req, res) => {
        VALUES ($1,$2,$3,$4,$5,$6,NULL,NULL,0,0)
        ON CONFLICT (creator_id, provider) DO UPDATE SET
          username=EXCLUDED.username, followers_count=EXCLUDED.followers_count,
-         profile_url=EXCLUDED.profile_url, avatar_url=EXCLUDED.avatar_url`,
+         profile_url=EXCLUDED.profile_url, avatar_url=EXCLUDED.avatar_url,
+         is_admin_profile=FALSE`,
       [session, provider, channelName, Number(followers) || 0, profileUrl, avatar ? String(avatar).trim() : null],
     );
     if (provider === 'tiktok') await seedTikTokPackagePrices(session);
@@ -489,7 +490,9 @@ exports.getSocialStats = async (req, res) => {
     const result = await query(
       `SELECT provider, username, followers_count, profile_url, avatar_url, connected_at,
               COALESCE(total_views, 0) AS total_views, COALESCE(total_posts, 0) AS total_posts
-       FROM social_connections WHERE creator_id = $1 ORDER BY connected_at DESC`,
+      FROM social_connections
+      WHERE creator_id = $1 AND is_admin_profile = FALSE
+      ORDER BY connected_at DESC`,
       [userUuid],
     );
     const data = result.rows.map(r => ({
@@ -575,12 +578,14 @@ async function seedTikTokPackagePrices(creatorId) {
   );
 }
 
-// What a TikTok account charges per package (1-month price, RWF), for the
-// creator dashboard and the admin panel. Image Post is Yepper-priced, so it's
-// reported separately and isn't editable.
+// What a TikTok account charges per package (1-month price, RWF). Image Post
+// uses Yepper's default unless a mock creator has a custom rate.
 function tiktokPricingSummary(profile, followers) {
   const saved = profile?.packagePrices && typeof profile.packagePrices === 'object' ? profile.packagePrices : {};
   const packagePrices = resolveTikTokPackagePrices(profile, followers);
+  const adminPackagePrices = profile?.adminPackagePrices && typeof profile.adminPackagePrices === 'object'
+    ? profile.adminPackagePrices
+    : {};
   return {
     // What the creator earns per month (what they typed)…
     packagePrices,
@@ -588,6 +593,7 @@ function tiktokPricingSummary(profile, followers) {
     advertiserPackagePrices: Object.fromEntries(Object.entries(packagePrices).map(([code, value]) => [code, withYepperFee(value)])),
     yepperFeeRate: YEPPER_TIKTOK_FEE_RATE,
     defaultPackagePrices: defaultTikTokPackagePrices(followers),
+    adminPackagePrices,
     customizedPackages: CREATOR_PRICED_TIKTOK_PACKAGES.filter((code) => Number.isInteger(Number(saved[code])) && saved[code] !== undefined),
     priceTier: tiktokDefaultTier(followers).name,
     followers: Number(followers || 0),
@@ -599,14 +605,28 @@ exports.tiktokPricingSummary = tiktokPricingSummary;
 async function saveTikTokPackagePrices(creatorId, input, { mockOnly = false } = {}) {
   const { prices, error } = sanitizeTikTokPackagePrices(input);
   if (error) return { status: 400, body: { success: false, message: error } };
+  let customImagePrice = {};
+  if (input.advertiser_image_post !== undefined && input.advertiser_image_post !== null && input.advertiser_image_post !== '') {
+    const raw = input.advertiser_image_post;
+    const parsed = typeof raw === 'number' ? raw : (/^\d{1,9}$/.test(String(raw).trim()) ? Number(raw) : NaN);
+    if (!Number.isSafeInteger(parsed) || parsed < 500 || parsed > 50_000_000) {
+      return { status: 400, body: { success: false, message: 'Image post price must be between RWF 500 and RWF 50,000,000' } };
+    }
+    customImagePrice = { advertiser_image_post: parsed };
+  }
   const result = await query(
     `UPDATE social_connections sc
-     SET tiktok_profile = jsonb_set(COALESCE(sc.tiktok_profile, '{}'::jsonb), '{packagePrices}', $1::jsonb, true)
+     SET tiktok_profile = jsonb_set(
+       jsonb_set(COALESCE(sc.tiktok_profile, '{}'::jsonb), '{packagePrices}', $1::jsonb, true),
+       '{adminPackagePrices}',
+       COALESCE(sc.tiktok_profile->'adminPackagePrices', '{}'::jsonb) || $2::jsonb,
+       true
+     )
      FROM creators c
-     WHERE c.id = sc.creator_id AND sc.creator_id = $2 AND sc.provider = 'tiktok'
+     WHERE c.id = sc.creator_id AND sc.creator_id = $3 AND sc.provider = 'tiktok'
        ${mockOnly ? 'AND c.is_mock = TRUE' : ''}
      RETURNING sc.tiktok_profile, sc.followers_count`,
-    [JSON.stringify(prices), creatorId],
+    [JSON.stringify(prices), JSON.stringify(customImagePrice), creatorId],
   );
   if (!result.rowCount) {
     return { status: 404, body: { success: false, message: mockOnly ? 'Manually added TikTok profile not found' : 'TikTok is not connected' } };
@@ -675,6 +695,42 @@ exports.getYoutubePricing = async (req, res) => {
   } catch (err) {
     console.error('[creators] getYoutubePricing error:', err);
     return res.status(500).json({ success: false, message: 'Failed to load YouTube price' });
+  }
+};
+
+// GET /api/social/instagram/pricing
+exports.getInstagramPricing = async (req, res) => {
+  const creatorId = getCreatorId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to view your Instagram prices' });
+  try {
+    const result = await query(
+      `SELECT followers_count FROM social_connections WHERE creator_id = $1 AND provider = 'instagram' LIMIT 1`,
+      [creatorId],
+    );
+    if (!result.rowCount) return res.status(404).json({ success: false, message: 'Instagram is not connected' });
+
+    const followers = normalizeSocialFollowerCount(result.rows[0].followers_count);
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(creatorId, 'instagram', followers, pricingConfig);
+    const packages = INSTAGRAM_PACKAGES.map((item) => {
+      const price = calculateSocialItemPrice({
+        platform: 'instagram',
+        creatorId,
+        audienceCount: followers,
+        packageCode: item.code,
+        performanceMultiplier: performance.multiplier,
+        pricingConfig,
+      });
+      return { ...item, price: price.monthlyPrice, tier: price.tier };
+    });
+
+    return res.json({
+      success: true,
+      data: { followers, priceTier: packages[0]?.tier ?? null, packages },
+    });
+  } catch (err) {
+    console.error('[creators] getInstagramPricing error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to load Instagram prices' });
   }
 };
 
@@ -983,14 +1039,17 @@ exports.getPublicCreators = async (req, res) => {
     const pricingConfig = await getActiveCreatorPricingConfig();
     const result = await query(
       `SELECT
-         c.id, c.username AS profile_username, c.what_they_do, c.is_mock, c.accepts_payments,
+         c.id, c.username AS profile_username, c.full_name AS creator_name, c.avatar AS creator_avatar,
+         c.what_they_do, c.is_mock, c.accepts_payments,
          sc.provider, sc.username AS channel_name, sc.profile_url AS channel_url,
-         sc.avatar_url AS platform_avatar, sc.followers_count AS subscribers,
+         sc.avatar_url AS platform_avatar, sc.followers_count AS subscribers, sc.is_admin_profile,
          sc.tiktok_profile, sc.last_public_video_refresh_at,
          COALESCE(sc.total_views, 0) AS total_views,
          COALESCE(v.videos, '[]'::json) AS videos
        FROM creators c
-       JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider IN ('youtube', 'tiktok')
+       JOIN social_connections sc ON sc.creator_id = c.id
+         AND sc.provider IN ('youtube', 'tiktok', 'instagram')
+         AND (sc.provider <> 'instagram' OR c.public_profile_enabled = TRUE)
        LEFT JOIN LATERAL (
          SELECT json_agg(t ORDER BY t.published_at DESC NULLS LAST) AS videos FROM (
            SELECT * FROM (
@@ -1053,7 +1112,7 @@ exports.getPublicCreators = async (req, res) => {
         }
       }
 
-      const publicVideos = videos.slice(0, 1).map((video) => ({
+      const publicVideos = videos.slice(0, 6).map((video) => ({
         title: video.title || '',
         views: Number(video.views || 0),
         likes: Number(video.likes || 0),
@@ -1077,7 +1136,8 @@ exports.getPublicCreators = async (req, res) => {
           pricingConfig,
           youtubeProfile: r.tiktok_profile,
         }).monthlyPrice
-        : Math.min(...(tiktokProfile?.enabledPackages?.length ? tiktokProfile.enabledPackages : TIKTOK_PACKAGES.map((item) => item.code))
+        : r.provider === 'tiktok'
+        ? Math.min(...(tiktokProfile?.enabledPackages?.length ? tiktokProfile.enabledPackages : TIKTOK_PACKAGES.map((item) => item.code))
           .map((code) => calculateSocialItemPrice({
             platform: 'tiktok',
             audienceCount: followers,
@@ -1085,15 +1145,27 @@ exports.getPublicCreators = async (req, res) => {
             performanceMultiplier: performance.multiplier,
             pricingConfig,
             tiktokProfile: r.tiktok_profile,
-          }).monthlyPrice));
+          }).monthlyPrice))
+        : Math.min(...INSTAGRAM_PACKAGES.map((item) => calculateSocialItemPrice({
+          platform: 'instagram',
+          audienceCount: followers,
+          packageCode: item.code,
+          performanceMultiplier: performance.multiplier,
+          pricingConfig,
+          tiktokProfile: r.tiktok_profile,
+        }).monthlyPrice));
       return {
         id:          String(r.id),
-        profileUsername: r.profile_username || null,
+        profileUsername: hasEligiblePublicProfileConnection(r.is_mock, [r])
+          ? r.profile_username || String(r.id)
+          : null,
+        creatorName: r.creator_name || null,
+        creatorAvatar: r.creator_avatar || null,
         provider:    r.provider || 'youtube',
         isPartnerChannel: r.provider === 'youtube' && Boolean(r.is_mock),
         acceptsPayments: !r.is_mock || Boolean(r.accepts_payments),
         username:    channelHandle,
-        name:        channelHandle || (r.provider === 'youtube' ? 'YouTube channel' : 'TikTok profile'),
+        name:        channelHandle || (r.provider === 'youtube' ? 'YouTube channel' : r.provider === 'tiktok' ? 'TikTok profile' : 'Instagram profile'),
         avatar:      r.platform_avatar || null,
         whatTheyDo:  r.what_they_do || null,
         channelName: channelHandle,
@@ -1674,11 +1746,11 @@ exports.socialConnectCallback = async (req, res) => {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
          ON CONFLICT (creator_id, provider) DO UPDATE SET
            username=EXCLUDED.username, followers_count=EXCLUDED.followers_count,
-           avatar_url=EXCLUDED.avatar_url,
+           profile_url=EXCLUDED.profile_url, avatar_url=EXCLUDED.avatar_url,
            access_token=EXCLUDED.access_token, refresh_token=EXCLUDED.refresh_token,
            platform_user_id=EXCLUDED.platform_user_id,
            total_views=EXCLUDED.total_views, total_posts=EXCLUDED.total_posts,
-           connected_at=NOW()`,
+           connected_at=NOW(), is_admin_profile=FALSE`,
         [creatorId, 'youtube', channel.snippet?.title || '', Number(channel.statistics?.subscriberCount || 0),
          `https://youtube.com/channel/${channel.id}`, avatarUrl, tokenData.access_token, tokenData.refresh_token || null,
          Number(channel.statistics?.viewCount || 0), Number(channel.statistics?.videoCount || 0), channel.id],
@@ -1814,7 +1886,7 @@ exports.socialConnectCallback = async (req, res) => {
            access_token_expires_at=EXCLUDED.access_token_expires_at,
            platform_user_id=EXCLUDED.platform_user_id,
            total_views=EXCLUDED.total_views, total_posts=EXCLUDED.total_posts,
-           connected_at=NOW()`,
+           connected_at=NOW(), is_admin_profile=FALSE`,
         [creatorId, 'tiktok', String(username).trim(), followers, profileUrl, avatarUrl, tokenData.access_token || null, tokenData.refresh_token || null, 0, 0, Number(tokenData.expires_in || 0), tiktokUser?.open_id || tiktokUser?.union_id || null],
       );
       await seedTikTokPackagePrices(creatorId).catch((err) => console.error('[creators] TikTok price seeding failed:', err?.message));

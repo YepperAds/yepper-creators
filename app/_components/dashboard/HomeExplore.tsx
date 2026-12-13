@@ -5,26 +5,30 @@ import { useSearchParams } from 'next/navigation';
 import {
   ArrowRightIcon,
   GlobeAltIcon,
+  Instagram,
   PlusIcon,
   Squares2X2Icon,
   TikTok,
+  UsersIcon,
   Wallet as WalletIcon,
   YouTube,
 } from '@/app/_components/shared/flaticon-icons';
 import HotDealsSection from '@/app/_components/home/HotDealsSection';
-import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
+import type { PublicWebsite, PublicCreator, PublicCreatorProfile, HotDeal } from '@/app/_lib/public-home';
 import { useStage } from './stage/StageProvider';
-import { CreatorTile, Shelf, ShelfItem, Spotlight, TrendingRow, WebsiteTile } from './stage/Tiles';
+import { CreatorProfileTile, CreatorTile, Shelf, ShelfItem, Spotlight, TrendingRow, WebsiteTile } from './stage/Tiles';
 import { creatorAudience, creatorDisplayName, creatorMonthlyPrice } from './stage/creator-meta';
 import { brandColor, formatCompact } from '@/app/_lib/brand-color';
 
-type Tab = 'all' | 'youtube' | 'tiktok' | 'websites';
+type Tab = 'all' | 'creators' | 'youtube' | 'tiktok' | 'instagram' | 'websites';
 type Budget = 'any' | 'under-50k' | '50k-150k' | '150k-plus';
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'all', label: 'All', icon: Squares2X2Icon },
+  { id: 'creators', label: 'Creators', icon: UsersIcon },
   { id: 'youtube', label: 'YouTube', icon: YouTube },
   { id: 'tiktok', label: 'TikTok', icon: TikTok },
+  { id: 'instagram', label: 'Instagram', icon: Instagram },
   { id: 'websites', label: 'Websites', icon: GlobeAltIcon },
 ];
 
@@ -45,6 +49,46 @@ function matchesBudget(creator: PublicCreator, budget: Budget) {
 
 const byAudience = (a: PublicCreator, b: PublicCreator) => creatorAudience(b) - creatorAudience(a);
 const noopSubscribe = () => () => {};
+
+function attachCreatorProfiles(creators: PublicCreator[], websites: PublicWebsite[]) {
+  const profiles = new Map<string, PublicCreatorProfile>();
+  const websitesByOwner = new Map<string, PublicWebsite[]>();
+  for (const website of websites) {
+    if (!website.ownerId) continue;
+    const ownerId = String(website.ownerId);
+    if (!websitesByOwner.has(ownerId)) websitesByOwner.set(ownerId, []);
+    websitesByOwner.get(ownerId)?.push(website);
+  }
+
+  for (const creator of creators) {
+    const provider = creator.provider ?? 'youtube';
+    const profile = profiles.get(creator.id) ?? {
+      id: creator.id,
+      profileUsername: creator.profileUsername ?? null,
+      name: creator.creatorName || creator.name || creator.username,
+      avatar: creator.creatorAvatar || creator.avatar,
+      whatTheyDo: creator.whatTheyDo,
+      accounts: [],
+      websites: websitesByOwner.get(String(creator.id)) || [],
+    };
+    profile.accounts.push({
+      provider,
+      username: creator.username,
+      profileUrl: creator.channelUrl,
+      avatar: creator.avatar,
+      audienceCount: creator.followers ?? creator.subscribers ?? 0,
+      totalViews: creator.totalViews,
+      videos: creator.videos || [],
+      creator,
+    });
+    profiles.set(creator.id, profile);
+  }
+
+  return {
+    creators: creators.map((creator) => ({ ...creator, creatorProfile: profiles.get(creator.id) })),
+    profiles: [...profiles.values()],
+  };
+}
 
 function greetingFor(hour: number) {
   if (hour < 5) return 'Working late';
@@ -73,8 +117,9 @@ export default function HomeExplore({
   // Local time only exists in the browser; the server renders a neutral greeting.
   const greeting = useSyncExternalStore(noopSubscribe, () => greetingFor(new Date().getHours()), () => 'Welcome back');
 
-  const matchingCreators = creators.filter((creator) => {
-    const text = `${creator.channelName} ${creator.name} ${creator.username} ${creator.whatTheyDo ?? ''}`.toLowerCase();
+  const profileData = attachCreatorProfiles(creators, websites);
+  const matchingCreators = profileData.creators.filter((creator) => {
+    const text = `${creator.creatorProfile?.name ?? ''} ${creator.channelName} ${creator.name} ${creator.username} ${creator.whatTheyDo ?? ''}`.toLowerCase();
     return text.includes(query) && matchesBudget(creator, budget);
   });
   const matchingWebsites = websites.filter((website) => {
@@ -83,8 +128,12 @@ export default function HomeExplore({
   });
 
   const ranked = [...matchingCreators].sort(byAudience);
-  const youtube = ranked.filter((creator) => creator.provider !== 'tiktok');
+  const visibleProfiles = [...new Map(ranked
+    .map((creator) => [creator.creatorProfile?.id, creator.creatorProfile] as const)
+    .filter((entry): entry is readonly [string, PublicCreatorProfile] => Boolean(entry[0] && entry[1]))).values()];
+  const youtube = ranked.filter((creator) => creator.provider === 'youtube' || !creator.provider);
   const tiktok = ranked.filter((creator) => creator.provider === 'tiktok');
+  const instagram = ranked.filter((creator) => creator.provider === 'instagram');
   const affordable = ranked.filter((creator) => {
     const price = creatorMonthlyPrice(creator);
     return price !== null && price < 50_000;
@@ -95,8 +144,11 @@ export default function HomeExplore({
   const trending = ranked.filter((creator) => creator !== spotlight).slice(0, 6);
 
   const isBrowsing = tab === 'all' && !query && budget === 'any';
-  const gridCreators = tab === 'websites' ? [] : tab === 'all' ? ranked : ranked.filter((creator) => creator.provider === tab);
+  const gridCreators = tab === 'all' ? ranked
+    : tab === 'creators' || tab === 'websites' ? []
+      : ranked.filter((creator) => (creator.provider ?? 'youtube') === tab);
   const gridWebsites = tab === 'all' || tab === 'websites' ? matchingWebsites : [];
+  const gridProfiles = tab === 'all' || tab === 'creators' ? visibleProfiles : [];
   const firstName = stage.user?.name?.split(' ')[0];
 
   return (
@@ -171,6 +223,12 @@ export default function HomeExplore({
               </section>
             )}
 
+            {visibleProfiles.length > 0 && (
+              <Shelf title="Creators" subtitle="One profile for all the places they create" count={visibleProfiles.length}>
+                {visibleProfiles.map((profile) => <ShelfItem key={`creator-profile-${profile.id}`}><CreatorProfileTile profile={profile} /></ShelfItem>)}
+              </Shelf>
+            )}
+
             {youtube.length > 0 && (
               <Shelf title="YouTube channels" subtitle="Your brand inside their videos, with squeezeback ads" count={youtube.length} onShowAll={() => setTab('youtube')}>
                 {youtube.map((creator) => <ShelfItem key={`yt-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
@@ -179,6 +237,11 @@ export default function HomeExplore({
             {tiktok.length > 0 && (
               <Shelf title="TikTok creators" subtitle="Sponsored posts and brand visits" count={tiktok.length} onShowAll={() => setTab('tiktok')}>
                 {tiktok.map((creator) => <ShelfItem key={`tt-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
+              </Shelf>
+            )}
+            {instagram.length > 0 && (
+              <Shelf title="Instagram creators" subtitle="Sponsored posts, stories and branded content" count={instagram.length} onShowAll={() => setTab('instagram')}>
+                {instagram.map((creator) => <ShelfItem key={`ig-${creator.id}`}><CreatorTile creator={creator} /></ShelfItem>)}
               </Shelf>
             )}
             {affordable.length > 0 && (
@@ -198,10 +261,11 @@ export default function HomeExplore({
           <section>
             <h1 className="mb-6 font-(--font-display) text-2xl font-bold tracking-tight text-main sm:text-3xl">
               {query ? <>Results for “{rawQuery.trim()}”</> : tab === 'all' ? 'Everything' : TABS.find((item) => item.id === tab)?.label}
-              <span className="ml-3 align-middle font-sans text-base font-medium text-subtle">{gridCreators.length + gridWebsites.length} listings</span>
+              <span className="ml-3 align-middle font-sans text-base font-medium text-subtle">{gridProfiles.length + gridCreators.length + gridWebsites.length} listings</span>
             </h1>
-            {gridCreators.length + gridWebsites.length > 0 ? (
+            {gridProfiles.length + gridCreators.length + gridWebsites.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
+                {gridProfiles.map((profile) => <CreatorProfileTile key={`creator-profile-${profile.id}`} profile={profile} />)}
                 {gridCreators.map((creator) => <CreatorTile key={`${creator.provider}-${creator.id}`} creator={creator} />)}
                 {gridWebsites.map((website) => <WebsiteTile key={`w-${website.id}`} website={website} />)}
               </div>
@@ -245,6 +309,7 @@ function CampaignDesk({ greeting, creators, websiteCount, dealCount, onPick, onB
           <div className="mt-7 flex flex-wrap gap-2.5">
             <QuickAction onClick={() => onPick('youtube')} icon={<YouTube className="h-4 w-4 text-[#FF3B30]" />} label="YouTube ads" />
             <QuickAction onClick={() => onPick('tiktok')} icon={<TikTok className="h-4 w-4" />} label="TikTok posts" />
+            <QuickAction onClick={() => onPick('instagram')} icon={<Instagram className="h-4 w-4" />} label="Instagram posts" />
             <QuickAction onClick={() => onPick('websites')} icon={<GlobeAltIcon className="h-4 w-4" />} label="Website banners" />
             <QuickAction onClick={onBudget} icon={<WalletIcon className="h-4 w-4" />} label="Under 50K" />
           </div>
@@ -323,7 +388,7 @@ function JoinBanner({ onJoin }: { onJoin: () => void }) {
         <div className="max-w-xl">
           <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#fff]/80">For creators & media</p>
           <h2 className="mt-2 font-(--font-display) text-3xl font-extrabold leading-tight sm:text-4xl">Your audience is worth money.</h2>
-          <p className="mt-2 text-[15px] text-[#fff]/85">List your YouTube, TikTok or website. Get a page like yepper.cc/you, share it in your bio, and get booked by brands.</p>
+          <p className="mt-2 text-[15px] text-[#fff]/85">List your YouTube, TikTok, Instagram or website. Get a page like yepper.cc/you, share it in your bio, and get booked or receive quote requests from brands.</p>
         </div>
         <button type="button" onClick={onJoin} className="flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#fff] px-6 text-[15px] font-bold text-neutral-950 transition-transform hover:scale-[1.04] active:scale-[0.98] md:self-auto">
           Start earning <ArrowRightIcon className="h-4 w-4" />

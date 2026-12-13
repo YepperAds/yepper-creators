@@ -164,7 +164,7 @@ export default function Hero() {
           </h1>
 
           <p className="mkt-pop mt-7 max-w-xl text-[17px] leading-8 text-[#ffffffb3] [animation-delay:160ms] sm:text-lg">
-            Yepper is the marketplace for direct ad deals with websites, YouTube channels and TikTok creators. See real prices, book in minutes and pay online, without an agency in the middle.
+            Yepper is the marketplace for websites, YouTube channels, TikTok creators and Instagram profiles. Compare package prices, book eligible placements or request a quote directly.
           </p>
 
           <div className="mkt-pop mt-9 flex flex-col gap-3 [animation-delay:240ms] sm:flex-row">

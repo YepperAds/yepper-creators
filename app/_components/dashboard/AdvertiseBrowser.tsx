@@ -151,7 +151,7 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
   const [submittingInterest, setSubmittingInterest] = useState(false);
   const [interestError, setInterestError] = useState('');
   const [interestSubmitted, setInterestSubmitted] = useState(false);
-  const [platformFilter, setPlatformFilter] = useState<'all' | 'websites' | 'youtube' | 'tiktok'>('all');
+  const [platformFilter, setPlatformFilter] = useState<'all' | 'websites' | 'youtube' | 'tiktok' | 'instagram'>('all');
   const [selectedPartnerChannel, setSelectedPartnerChannel] = useState<PublicCreator | null>(null);
   const [bundleYoutubeId, setBundleYoutubeId] = useState('');
   const [bundleTikTokId, setBundleTikTokId] = useState('');
@@ -461,16 +461,19 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
 
   // Step 1: show inventory in responsive grids so choosing a placement does
   // not require horizontal scrolling or leave a card clipped off-screen.
-  const websiteCreators = creatorList.filter((creator) => creator.provider !== 'tiktok');
+  const youtubeCreators = creatorList.filter((creator) => creator.provider === 'youtube' || !creator.provider);
   const tiktokCreators = creatorList.filter((creator) => creator.provider === 'tiktok');
+  const instagramCreators = creatorList.filter((creator) => creator.provider === 'instagram');
   const showWebsites = platformFilter === 'all' || platformFilter === 'websites';
   const showYoutube = platformFilter === 'all' || platformFilter === 'youtube';
   const showTiktok = platformFilter === 'all' || platformFilter === 'tiktok';
+  const showInstagram = platformFilter === 'all' || platformFilter === 'instagram';
   const platformFilters = [
     { id: 'all' as const, label: 'All', count: websiteList.length + creatorList.length },
     { id: 'websites' as const, label: 'Websites', count: websiteList.length },
-    { id: 'youtube' as const, label: 'YouTube', count: websiteCreators.length },
+    { id: 'youtube' as const, label: 'YouTube', count: youtubeCreators.length },
     { id: 'tiktok' as const, label: 'TikTok', count: tiktokCreators.length },
+    { id: 'instagram' as const, label: 'Instagram', count: instagramCreators.length },
   ];
 
   return (
@@ -578,14 +581,14 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
           </section>
         )}
 
-        {showYoutube && websiteCreators.length > 0 && (
+        {showYoutube && youtubeCreators.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between gap-3">
               <div><h4 className="text-base font-bold text-on-inverse">YouTube channels</h4><p className="mt-1 text-xs text-on-inverse">Select channels to choose an advertising package, or browse ad options for connected creators.</p></div>
-              <span className="text-xs text-on-inverse">{websiteCreators.length} {websiteCreators.length === 1 ? 'channel' : 'channels'}</span>
+              <span className="text-xs text-on-inverse">{youtubeCreators.length} {youtubeCreators.length === 1 ? 'channel' : 'channels'}</span>
             </div>
             <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {websiteCreators.map((creator) => {
+              {youtubeCreators.map((creator) => {
                 return (
                   <PlatformCreatorCard
                     key={`youtube-${creator.id}`}
@@ -612,7 +615,27 @@ export default function AdvertiseBrowser({ websites, creators, hotDeals, initial
           </section>
         )}
 
-        {((platformFilter === 'websites' && websiteList.length === 0) || (platformFilter === 'youtube' && websiteCreators.length === 0) || (platformFilter === 'tiktok' && tiktokCreators.length === 0) || (platformFilter === 'all' && websiteList.length + creatorList.length === 0)) && (
+        {showInstagram && instagramCreators.length > 0 && (
+          <section>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div><h4 className="text-base font-bold text-on-inverse">Instagram creators</h4><p className="mt-1 text-xs text-on-inverse">Browse creator packages and request a quote from their profile.</p></div>
+              <span className="text-xs text-on-inverse">{instagramCreators.length} {instagramCreators.length === 1 ? 'creator' : 'creators'}</span>
+            </div>
+            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {instagramCreators.map((creator) => (
+                <PlatformCreatorCard
+                  key={`instagram-${creator.id}`}
+                  creator={creator}
+                  onClick={() => creator.profileUsername && router.push(`/creator/${encodeURIComponent(creator.profileUsername)}`)}
+                  className="w-full min-w-0"
+                  actionText="Open Instagram profile"
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {((platformFilter === 'websites' && websiteList.length === 0) || (platformFilter === 'youtube' && youtubeCreators.length === 0) || (platformFilter === 'tiktok' && tiktokCreators.length === 0) || (platformFilter === 'instagram' && instagramCreators.length === 0) || (platformFilter === 'all' && websiteList.length + creatorList.length === 0)) && (
           <div className="rounded-2xl border border-dashed border-border px-5 py-12 text-center">
             <p className="font-semibold text-on-inverse">No placements available yet</p>
             <p className="mt-1 text-sm text-on-inverse">Check back soon as more websites and creator channels join Yepper.</p>

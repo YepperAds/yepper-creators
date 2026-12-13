@@ -4,7 +4,7 @@ import DemoExperience from './DemoExperience';
 
 export const metadata: Metadata = {
   title: 'Advertiser Demo',
-  description: 'Try simulated YouTube and TikTok advertising campaigns on Yepper.',
+  description: 'Browse Instagram creators and try simulated YouTube and TikTok advertising campaigns on Yepper.',
 };
 
 export default function DemoPage() {

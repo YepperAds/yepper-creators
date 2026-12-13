@@ -1,21 +1,32 @@
 'use strict';
 
-const { query } = require('../../config/db');
-const { calculateSocialItemPrice, TIKTOK_PACKAGES } = require('../utils/socialCampaignPricing');
+const { query, getClient } = require('../../config/db');
+const {
+  calculateSocialItemPrice,
+  TIKTOK_PACKAGES,
+  INSTAGRAM_PACKAGES,
+} = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
 const { uploadCreativeToCloudinary, getSessionUserId } = require('./adSpaceController');
 const {
+  hashInviteToken,
+  parseInviteToken,
+} = require('../utils/creatorProfileInvites');
+const {
   DEFAULT_PUBLIC_PAGE_SETTINGS,
   normalizePublicPageSettings,
   validatePublicPageSettings,
 } = require('../utils/creatorPublicPageSettings');
+const { hasEligiblePublicProfileConnection } = require('../utils/publicProfileVisibility');
+const { transferMockCreatorProfile } = require('../utils/mockCreatorProfileTransfer');
 
 async function findCreator(slug) {
   const { rows } = await query(
     `SELECT id, username, full_name, avatar, what_they_do, public_page_bio, is_mock, accepts_payments,
-            public_page_settings
+            public_profile_enabled,
+            profile_invite_required, profile_invite_accepted_at, public_page_settings
      FROM creators
      WHERE LOWER(username) = LOWER($1) OR id::text = $1
      ORDER BY CASE WHEN LOWER(username) = LOWER($1) THEN 0 ELSE 1 END
@@ -29,16 +40,21 @@ exports.getPublicProfile = async (req, res) => {
   try {
     const creator = await findCreator(req.params.slug);
     if (!creator) return res.status(404).json({ success: false, message: 'Creator page not found' });
-    const [connections, summary, campaigns, pricingConfig] = await Promise.all([
-      query(
-        `SELECT provider, username, followers_count, profile_url, avatar_url,
-                COALESCE(total_views, 0) AS total_views, COALESCE(total_posts, 0) AS total_posts,
-                tiktok_profile
-         FROM social_connections
-         WHERE creator_id = $1 AND provider IN ('youtube', 'tiktok', 'instagram')
-         ORDER BY connected_at ASC`,
-        [creator.id],
-      ),
+    const connections = await query(
+      `SELECT provider, username, followers_count, profile_url, avatar_url, is_admin_profile,
+              (access_token IS NOT NULL OR refresh_token IS NOT NULL) AS has_oauth_connection,
+              COALESCE(total_views, 0) AS total_views, COALESCE(total_posts, 0) AS total_posts,
+              tiktok_profile
+       FROM social_connections
+       WHERE creator_id = $1 AND provider IN ('youtube', 'tiktok', 'instagram')
+       ORDER BY connected_at ASC`,
+      [creator.id],
+    );
+    if (!hasEligiblePublicProfileConnection(creator.is_mock, connections.rows)) {
+      return res.status(404).json({ success: false, message: 'Creator page not found' });
+    }
+
+    const [summary, campaigns, pricingConfig] = await Promise.all([
       query(
         `SELECT
            COUNT(*) FILTER (WHERE event_type = 'profile_view')::int AS profile_views,
@@ -106,6 +122,20 @@ exports.getPublicProfile = async (req, res) => {
                 tiktokProfile: connection.tiktok_profile,
               }).monthlyPrice,
             }))
+          : platform === 'instagram'
+            ? INSTAGRAM_PACKAGES.map((item) => ({
+              code: item.code,
+              name: item.name,
+              description: item.description,
+              monthlyPrice: calculateSocialItemPrice({
+                platform,
+                audienceCount,
+                packageCode: item.code,
+                performanceMultiplier: performance.multiplier,
+                pricingConfig,
+                tiktokProfile: connection.tiktok_profile,
+              }).monthlyPrice,
+            }))
           : [];
       return {
         platform,
@@ -136,6 +166,10 @@ exports.getPublicProfile = async (req, res) => {
         tiktokProfile: platform === 'tiktok' ? connection.tiktok_profile || null : null,
       };
     }));
+    const hasConnectedAccount = connections.rows.some((connection) => connection.has_oauth_connection);
+    const acceptsPayments = hasConnectedAccount || (creator.profile_invite_required
+      ? Boolean(creator.profile_invite_accepted_at)
+      : (!creator.is_mock || Boolean(creator.accepts_payments)));
 
     return res.json({
       success: true,
@@ -144,7 +178,9 @@ exports.getPublicProfile = async (req, res) => {
         slug: creator.username || String(creator.id),
         name: creator.full_name || creator.username || 'Yepper creator',
         username: creator.username || null,
-        acceptsPayments: !creator.is_mock || Boolean(creator.accepts_payments),
+        acceptsPayments,
+        canRequest: true,
+        profileInviteRequired: Boolean(creator.profile_invite_required),
         avatar: creator.avatar || platforms.find((item) => item.avatar)?.avatar || null,
         bio: creator.public_page_bio || creator.what_they_do || null,
         ...normalizePublicPageSettings(creator.public_page_settings || DEFAULT_PUBLIC_PAGE_SETTINGS),
@@ -156,6 +192,111 @@ exports.getPublicProfile = async (req, res) => {
   } catch (error) {
     console.error('[creatorPublicPage] getPublicProfile error:', error);
     return res.status(500).json({ success: false, message: 'Could not load creator page' });
+  }
+};
+
+exports.getProfileInvite = async (req, res) => {
+  const parsed = parseInviteToken(req.params.token);
+  if (!parsed) return res.status(404).json({ success: false, message: 'This creator invite link is invalid' });
+  try {
+    const result = await query(
+      `SELECT c.full_name, c.username, c.profile_invite_required,
+              c.profile_invite_accepted_at, i.claimed_at, i.claimed_by_creator_id
+       FROM creator_profile_invites i
+       JOIN creators c ON c.id = i.creator_id
+       WHERE i.creator_id = $1 AND i.invite_nonce = $2 AND i.token_hash = $3
+       LIMIT 1`,
+      [parsed.creatorId, parsed.nonce, hashInviteToken(req.params.token)],
+    );
+    const invite = result.rows[0];
+    if (!invite || !invite.profile_invite_required) {
+      return res.status(404).json({ success: false, message: 'This creator invite link is invalid' });
+    }
+    const currentUserId = getSessionUserId(req);
+    if (invite.claimed_at && String(invite.claimed_by_creator_id) !== String(currentUserId || '')) {
+      return res.status(410).json({ success: false, message: 'This creator invite link has already been used' });
+    }
+    return res.json({
+      success: true,
+      data: {
+        creatorName: invite.full_name || invite.username || 'Creator',
+        alreadyClaimed: Boolean(invite.claimed_at),
+        claimedByCurrentUser: Boolean(invite.claimed_at && String(invite.claimed_by_creator_id) === String(currentUserId || '')),
+      },
+    });
+  } catch (error) {
+    console.error('[creatorPublicPage] getProfileInvite error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load this creator invite' });
+  }
+};
+
+exports.claimProfileInvite = async (req, res) => {
+  const creatorId = getSessionUserId(req);
+  if (!creatorId) return res.status(401).json({ success: false, message: 'Log in to claim this creator profile' });
+  const parsed = parseInviteToken(req.params.token);
+  if (!parsed) return res.status(404).json({ success: false, message: 'This creator invite link is invalid' });
+
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    const inviteResult = await client.query(
+      `SELECT i.claimed_at, i.claimed_by_creator_id,
+              c.id, c.full_name, c.username, c.avatar, c.public_page_bio, c.what_they_do,
+              c.public_page_settings, c.is_mock, c.profile_invite_required
+       FROM creator_profile_invites i
+       JOIN creators c ON c.id = i.creator_id
+       WHERE i.creator_id = $1 AND i.invite_nonce = $2 AND i.token_hash = $3
+       FOR UPDATE OF i, c`,
+      [parsed.creatorId, parsed.nonce, hashInviteToken(req.params.token)],
+    );
+    const invite = inviteResult.rows[0];
+    if (!invite || !invite.profile_invite_required) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'This creator invite link is invalid' });
+    }
+    if (invite.claimed_at) {
+      await client.query('ROLLBACK');
+      if (String(invite.claimed_by_creator_id) === String(creatorId)) {
+        return res.json({ success: true, alreadyClaimed: true });
+      }
+      return res.status(410).json({ success: false, message: 'This creator invite link has already been used' });
+    }
+
+    const transferringMockProfile = String(creatorId) !== String(parsed.creatorId);
+    if (transferringMockProfile) {
+      const ownerResult = await client.query(
+        `SELECT id, is_mock FROM creators WHERE id = $1 FOR UPDATE`,
+        [creatorId],
+      );
+      if (!invite.is_mock || !ownerResult.rowCount || ownerResult.rows[0].is_mock) {
+        await client.query('ROLLBACK');
+        return res.status(403).json({ success: false, message: 'Log in with the Yepper account this profile was created for' });
+      }
+
+      await transferMockCreatorProfile(client, invite, creatorId);
+    } else {
+      await client.query(
+        `UPDATE creators
+         SET profile_invite_accepted_at = COALESCE(profile_invite_accepted_at, NOW()),
+             accepts_payments = TRUE, updated_at = NOW()
+         WHERE id = $1`,
+        [parsed.creatorId],
+      );
+    }
+
+    await client.query(
+      `UPDATE creator_profile_invites SET claimed_by_creator_id = $2, claimed_at = NOW()
+       WHERE creator_id = $1 AND invite_nonce = $3 AND claimed_at IS NULL`,
+      [parsed.creatorId, creatorId, parsed.nonce],
+    );
+    await client.query('COMMIT');
+    return res.json({ success: true, alreadyClaimed: false });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('[creatorPublicPage] claimProfileInvite error:', error);
+    return res.status(500).json({ success: false, message: 'Could not activate this creator profile' });
+  } finally {
+    client.release();
   }
 };
 

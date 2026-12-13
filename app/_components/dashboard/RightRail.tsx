@@ -46,7 +46,7 @@ export default function RightRail() {
 
   return (
     <aside
-      aria-label="Creator brief"
+      aria-label="Creator details"
       className={`yp-glass-panel yp-dashboard-main hidden h-full shrink-0 flex-col overflow-y-auto rounded-(--yp-radius-panel) transition-[width] duration-300 ease-out xl:flex ${
         collapsed ? 'w-[72px]' : 'w-[340px] 2xl:w-[380px]'
       }`}
@@ -79,8 +79,8 @@ function CollapseButton() {
 function CollapsedRail() {
   const stage = useOptionalStage()!;
   const selected = stage.selected;
-  const name = selected ? creatorDisplayName(selected) : '';
-  const art = selected ? selected.avatar || selected.videos?.[0]?.thumbnail : null;
+  const name = selected ? selected.creatorProfile?.name || creatorDisplayName(selected) : '';
+  const art = selected ? selected.creatorProfile?.avatar || selected.avatar || selected.videos?.[0]?.thumbnail : null;
   const adsCount = stage.library.ads.length;
 
   return (
@@ -127,18 +127,42 @@ function CollapsedRail() {
 function CreatorPreview({ creator }: { creator: PublicCreator }) {
   const stage = useOptionalStage()!;
   const [artBroken, setArtBroken] = useState(false);
-  const name = creatorDisplayName(creator);
+  const accountName = creatorDisplayName(creator);
+  const name = creator.creatorProfile?.name || accountName;
+  const creatorProfile = creator.creatorProfile;
   const { color, ink } = brandColor(name);
-  const isTikTok = creator.provider === 'tiktok';
+  const platform = creator.provider ?? 'youtube';
+  const isYouTube = platform === 'youtube';
+  const platformName = platform === 'instagram' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'YouTube';
+  const platformIcon = `/socials-icon/${platform}-icon.png`;
   const audience = creator.followers ?? creator.subscribers ?? 0;
-  const art = creator.videos?.[0]?.thumbnail || creator.avatar;
+  const art = creatorProfile?.avatar || creator.videos?.[0]?.thumbnail || creator.avatar;
   const profileHref = creatorProfileHref(creator);
   const median = creator.performance?.evaluable ? creator.performance.medianViews : null;
 
   return (
     <div className="flex flex-col">
       <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-hairline bg-panel-solid px-5 py-3.5 backdrop-blur-xl">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">Creator brief</p>
+        {creatorProfile ? (
+          <button
+            type="button"
+            onClick={() => stage.openCreatorProfile(creatorProfile)}
+            aria-label={`Open ${name}'s creator profile`}
+            className="min-w-0 flex-1 text-left"
+          >
+            <span className="block truncate text-sm font-bold text-main">{name}</span>
+            <span className="mt-1 flex items-center gap-1.5">
+              {creatorProfile.accounts.map((account) => (
+                <span key={account.provider} title={account.provider} className="flex h-6 w-6 items-center justify-center rounded-full bg-glass">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/socials-icon/${account.provider}-icon.png`} alt="" className="h-3.5 w-3.5 object-contain" />
+                </span>
+              ))}
+            </span>
+          </button>
+        ) : (
+          <p className="min-w-0 flex-1 truncate text-sm font-bold text-main">{name}</p>
+        )}
         <span className="flex items-center gap-1">
         <CollapseButton />
         <button type="button" onClick={() => stage.select(null)} aria-label="Close preview" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtle transition-colors hover:bg-glass hover:text-main">
@@ -161,17 +185,17 @@ function CreatorPreview({ creator }: { creator: PublicCreator }) {
 
         <div className="mt-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate font-(--font-display) text-2xl font-bold text-main">{name}</h2>
+            <h2 className="truncate font-(--font-display) text-2xl font-bold text-main">{accountName}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-subtle">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={isTikTok ? '/socials-icon/tiktok-icon.png' : '/socials-icon/youtube-icon.png'} alt="" className="h-4 w-4 object-contain" />
-              {isTikTok ? 'TikTok creator' : 'YouTube channel'}
+              <img src={platformIcon} alt="" className="h-4 w-4 object-contain" />
+              {platform === 'instagram' ? 'Instagram creator' : platform === 'tiktok' ? 'TikTok creator' : 'YouTube channel'}
             </p>
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Stat label={isTikTok ? 'Followers' : 'Subscribers'} value={formatCompact(audience)} />
+          <Stat label={isYouTube ? 'Subscribers' : 'Followers'} value={formatCompact(audience)} />
           <Stat label="Total views" value={formatCompact(creator.totalViews)} />
           {median !== null && median !== undefined && <Stat label="Median views" value={formatCompact(median)} />}
           {creator.performance?.evaluable && <Stat label="Performance" value={creator.performance.level} />}
@@ -179,7 +203,11 @@ function CreatorPreview({ creator }: { creator: PublicCreator }) {
 
         <div className="mt-4 rounded-2xl p-4 ring-1 ring-hairline" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)` }}>
           <p className="text-[15px] font-bold text-main">Ready to advertise?</p>
-          <p className="mt-1 text-sm text-subtle">See packages, pick your slot and check the price when you book.</p>
+          <p className="mt-1 text-sm text-subtle">
+            {creator.provider === 'instagram'
+              ? 'See available packages or request a quote from the creator profile.'
+              : 'See packages, pick your slot and check the price when you book.'}
+          </p>
           <button
             type="button"
             onClick={() => stage.openPackages(creator)}
@@ -190,7 +218,7 @@ function CreatorPreview({ creator }: { creator: PublicCreator }) {
           </button>
           {profileHref && (
             <Link href={profileHref} target="_blank" className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-glass text-sm font-bold text-main transition-colors hover:bg-glass-strong">
-              Open full profile
+              Open {platformName} account
               <ArrowUpRightIcon className="h-4 w-4" />
             </Link>
           )}
@@ -230,7 +258,7 @@ function CreatorPreview({ creator }: { creator: PublicCreator }) {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">About</p>
             <p className="mt-2 text-sm leading-6 text-main/85">
-              {creator.whatTheyDo || `${name} reaches ${formatCompact(audience)} ${isTikTok ? 'followers on TikTok' : 'subscribers on YouTube'}. Book a placement and Yepper handles payment and proof of posting.`}
+              {creator.whatTheyDo || `${name} reaches ${formatCompact(audience)} ${isYouTube ? 'subscribers on YouTube' : `followers on ${platformName}`}. ${creator.provider === 'instagram' ? 'Open the profile to review packages and request a quote.' : 'Book a placement and Yepper handles payment and proof of posting.'}`}
             </p>
           </div>
         </section>

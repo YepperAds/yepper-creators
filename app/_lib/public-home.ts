@@ -8,6 +8,7 @@ const BACKEND_URL = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
 
 export interface PublicWebsite {
   id: string;
+  ownerId?: string | null;
   websiteName: string;
   websiteLink: string;
   imageUrl: string | null;
@@ -33,11 +34,35 @@ export interface TikTokMediaKit {
   enabledPackages?: string[];
 }
 
-export type SocialPlatform = 'youtube' | 'tiktok';
+export type SocialPlatform = 'youtube' | 'tiktok' | 'instagram';
+
+export interface PublicCreatorSocialAccount {
+  provider: SocialPlatform;
+  username: string;
+  profileUrl: string | null;
+  avatar: string | null;
+  audienceCount: number;
+  totalViews: number;
+  videos: PublicVideo[];
+  creator: PublicCreator;
+}
+
+export interface PublicCreatorProfile {
+  id: string;
+  profileUsername: string | null;
+  name: string;
+  avatar: string | null;
+  whatTheyDo: string | null;
+  accounts: PublicCreatorSocialAccount[];
+  websites: PublicWebsite[];
+}
 
 export interface PublicCreator {
   id: string;
   profileUsername?: string | null;
+  creatorName?: string | null;
+  creatorAvatar?: string | null;
+  creatorProfile?: PublicCreatorProfile;
   provider?: SocialPlatform;
   isPartnerChannel?: boolean;
   acceptsPayments?: boolean;

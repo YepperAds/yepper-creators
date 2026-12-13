@@ -6,6 +6,7 @@ const { query }  = require('../../config/db');
 const cloudinary  = require('../../config/storage');
 const { AD_FORMATS, AD_TYPES, AD_SIZES } = require('../utils/adOverlay');
 const { getYoutubeTierPricing, getYoutubeChannelPackagePricing } = require('../utils/youtubeTierPricing');
+const { isProfileBookingEnabled } = require('../utils/creatorProfileInvites');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const sendEmailNotification = require('../../controllers/emailService');
@@ -285,6 +286,9 @@ exports.getAdSpaces = async (req, res) => {
       ...getYoutubeChannelPackagePricing(subscribers, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile),
       deliverable_description: pricingConfig.youtube.deliverable_description,
     };
+    if (!await isProfileBookingEnabled(creatorId)) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
     const postingEstimate = await getPostingEstimate(creatorId);
     const postingFrequency = await getCreatorPostingFrequency(creatorId);
 

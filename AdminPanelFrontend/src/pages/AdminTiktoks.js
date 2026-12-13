@@ -25,11 +25,12 @@ const labelStyle = { display: 'block', color: '#555', fontSize: 12, fontWeight: 
 
 // TikTok package prices (see backend/creators/utils/tiktokPackagePrices.js).
 // Creators set their own; admins set them for manually added (mock) accounts.
-// The Advertiser-Provided Image Post is priced by Yepper's pricing config.
+// Image Post uses the Yepper default unless a mock account has a custom rate.
 const PRICE_PACKAGES = [
   { code: 'brand_visit_video', label: 'Brand visit' },
   { code: 'creator_location_video', label: 'Location video' },
   { code: 'creator_captured_photo', label: 'Photo' },
+  { code: 'advertiser_image_post', label: 'Image post' },
   { code: 'story', label: 'Story' },
 ];
 const MIN_PRICE = 500;
@@ -40,7 +41,7 @@ function PriceCell({ creator, onSave }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const prices = creator.packagePrices || {};
+  const prices = { ...(creator.packagePrices || {}), ...(creator.adminPackagePrices || {}) };
   const editable = creator.isManuallyAdded;
 
   const start = (code) => {
@@ -106,13 +107,15 @@ function PriceCell({ creator, onSave }) {
           </button>
         )
       ))}
-      <span style={{ fontSize: 11, color: '#98a2b3' }}>Image post: set by Yepper{creator.priceTier ? ` · ${creator.priceTier} tier` : ''}</span>
+      <span style={{ fontSize: 11, color: '#98a2b3' }}>
+        {prices.advertiser_image_post != null ? 'Image post: custom mock rate' : `Image post: set by Yepper${creator.priceTier ? ` · ${creator.priceTier} tier` : ''}`}
+      </span>
       {error && <span role="alert" style={{ fontSize: 11, color: '#c53030' }}>{error}</span>}
     </div>
   );
 }
 
-export default function AdminTiktoks() {
+export default function AdminTiktoks({ hideMockCreation = false }) {
   const { adminHeaders } = useAdminAuth();
   const [tiktoks, setTiktoks] = useState([]);
   const [total, setTotal] = useState(0);
@@ -123,7 +126,6 @@ export default function AdminTiktoks() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState({});
-  const [paymentModeBusy, setPaymentModeBusy] = useState({});
   const [requests, setRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
   const [requestsError, setRequestsError] = useState('');
@@ -202,27 +204,6 @@ export default function AdminTiktoks() {
     }
   };
 
-  const togglePaymentMode = async (creator) => {
-    const acceptsPayments = !creator.acceptsPayments;
-    setPaymentModeBusy(current => ({ ...current, [creator._id]: true }));
-    setError('');
-    setNotice('');
-    try {
-      await adminFetch(`/mock-accounts/${encodeURIComponent(creator._id)}/payment-mode`, {
-        method: 'PUT',
-        body: JSON.stringify({ acceptsPayments }),
-      }, adminHeaders);
-      setTiktoks(current => current.map(item => (
-        item._id === creator._id ? { ...item, acceptsPayments } : item
-      )));
-      setNotice(`${creator.channelName || creator.name || 'TikTok profile'} now ${acceptsPayments ? 'accepts paid bookings' : 'receives booking requests only'}.`);
-    } catch (saveError) {
-      setError(saveError.message || 'Could not update payment mode.');
-    } finally {
-      setPaymentModeBusy(current => ({ ...current, [creator._id]: false }));
-    }
-  };
-
   const savePrices = async (creator, packagePrices) => {
     const response = await adminFetch(`/tiktoks/manual/${encodeURIComponent(creator._id)}/package-prices`, {
       method: 'PUT',
@@ -245,19 +226,21 @@ export default function AdminTiktoks() {
             {total} TikTok profiles in the marketplace. Add creators who have not connected their accounts to Yepper yet.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setFormOpen(open => !open)}
-          style={{ padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
-        >
-          {formOpen ? 'Cancel' : '+ Add TikTok creator'}
-        </button>
+        {!hideMockCreation && (
+          <button
+            type="button"
+            onClick={() => setFormOpen(open => !open)}
+            style={{ padding: '9px 14px', border: '1px solid #111', borderRadius: 6, background: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+          >
+            {formOpen ? 'Cancel' : '+ Add TikTok creator'}
+          </button>
+        )}
       </div>
 
       {error && <div role="alert" style={{ background: '#fff5f5', border: '1px solid #feb2b2', borderRadius: 8, padding: '10px 14px', color: '#c53030', marginBottom: 14, fontSize: 13 }}>{error}</div>}
       {notice && <div role="status" style={{ background: '#f0fff4', border: '1px solid #9ae6b4', borderRadius: 8, padding: '10px 14px', color: '#276749', marginBottom: 14, fontSize: 13 }}>{notice}</div>}
 
-      {formOpen && (
+      {formOpen && !hideMockCreation && (
         <form onSubmit={addManualTiktoker} style={{ background: 'var(--admin-surface)', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
           <h3 style={{ margin: '0 0 5px', fontSize: 16 }}>Manually add a TikTok creator</h3>
           <p style={{ margin: '0 0 14px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>
@@ -302,16 +285,16 @@ export default function AdminTiktoks() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <thead style={{ background: '#fafafa' }}>
             <tr>
-              {['Name', 'TikTok profile', 'Followers', 'Prices / month (RWF)', 'Listing', 'Payment mode', 'Connected / added', 'Actions'].map(heading => (
+              {['Name', 'TikTok profile', 'Followers', 'Prices / month (RWF)', 'Listing', 'Connected / added', 'Actions'].map(heading => (
                 <th key={heading} style={{ textAlign: 'left', padding: '12px 16px', color: 'var(--admin-text-secondary)', fontWeight: 500, fontSize: 12, borderBottom: '1px solid #f0f0f0' }}>{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>Loading…</td></tr>
             ) : tiktoks.length === 0 ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No TikTok profiles found</td></tr>
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40, color: 'var(--admin-text-secondary)' }}>No TikTok profiles found</td></tr>
             ) : tiktoks.map(creator => (
               <tr key={creator._id} style={{ borderBottom: '1px solid #f7f7f7' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 500 }}>{creator.name}</td>
@@ -328,13 +311,6 @@ export default function AdminTiktoks() {
                   {creator.isManuallyAdded
                     ? <span style={{ padding: '2px 6px', borderRadius: 999, background: '#edf2ff', color: '#3c5285', fontSize: 10, fontWeight: 700 }}>MANUAL</span>
                     : <span style={{ color: 'var(--admin-text-secondary)' }}>Connected</span>}
-                </td>
-                <td style={{ padding: '12px 16px' }}>
-                  {creator.isManuallyAdded
-                    ? <button type="button" onClick={() => togglePaymentMode(creator)} disabled={Boolean(paymentModeBusy[creator._id])} style={{ padding: '5px 9px', border: '1px solid #d5d9e0', borderRadius: 6, background: creator.acceptsPayments ? '#fff6e8' : '#e8f6ee', color: creator.acceptsPayments ? '#7b581b' : '#21633c', fontWeight: 700, cursor: paymentModeBusy[creator._id] ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}>
-                      {paymentModeBusy[creator._id] ? 'Saving…' : creator.acceptsPayments ? 'Switch to requests' : 'Accept payments'}
-                    </button>
-                    : <span style={{ color: 'var(--admin-text-secondary)' }}>Creator payments</span>}
                 </td>
                 <td style={{ padding: '12px 16px', color: 'var(--admin-text-secondary)', fontSize: 13 }}>
                   {creator.connectedAt ? new Date(creator.connectedAt).toLocaleDateString() : '—'}

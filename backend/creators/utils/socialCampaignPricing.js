@@ -37,6 +37,13 @@ const TIKTOK_PACKAGES = Object.freeze([
   { code: 'advertiser_image_post', name: 'Advertiser-Provided Image Post', description: 'Creator publishes an image supplied by the advertiser.', creatorPriced: false },
   { code: 'story', name: 'Story', description: 'Advertiser purchases a TikTok story placement.', creatorPriced: true },
 ]);
+const INSTAGRAM_PACKAGES = Object.freeze([
+  { code: 'brand_visit_video', name: 'Brand Visit Video', description: 'Creator visits your business and films a video there.' },
+  { code: 'creator_location_video', name: 'Creator-Location Video', description: 'Creator promotes the product from their usual filming location.' },
+  { code: 'creator_captured_photo', name: 'Creator-Captured Photo', description: 'Creator takes an original photo for the advertiser.' },
+  { code: 'advertiser_image_post', name: 'Advertiser-Provided Image Post', description: 'Creator publishes an image supplied by the advertiser.' },
+  { code: 'story', name: 'Story', description: 'Advertiser purchases an Instagram story placement.' },
+]);
 const TIKTOK_SPONSORSHIP_PACKAGE_CODE = 'creator_location_video';
 const LEGACY_CUSTOM_QUOTE_PACKAGE_CODE = 'brand_visit_video';
 
@@ -138,19 +145,28 @@ function calculateSocialItemPrice({
 
   let baseMonthlyPrice;
   let appliedMultiplier = performanceMultiplier;
+  const adminPackagePrice = Number(tiktokProfile?.adminPackagePrices?.[packageCode]);
+  const hasAdminPackagePrice = Number.isSafeInteger(adminPackagePrice) && adminPackagePrice >= 500 && adminPackagePrice <= 50_000_000;
   if (platform === 'youtube') {
     if (packageCode !== 'youtube_video') throw new TypeError('Invalid YouTube package');
     // Creator-set monthly price (tier price until they set one), not scaled
     // by performance. Brands pay it + Yepper's 5%; the creator earns it.
     baseMonthlyPrice = withYepperFee(resolveYoutubeMonthlyPrice(youtubeProfile, audienceCount, pricingConfig));
     appliedMultiplier = 1;
-  } else if (platform === 'tiktok' && isCreatorPricedPackage(packageCode)) {
+  } else if (platform === 'tiktok' && (isCreatorPricedPackage(packageCode) || hasAdminPackagePrice)) {
     // The creator chose this number, so it isn't scaled by performance.
     // Brands pay it plus Yepper's 5% fee; the creator earns their own price.
-    baseMonthlyPrice = withYepperFee(resolveTikTokPackagePrices(tiktokProfile, audienceCount)[packageCode]);
+    baseMonthlyPrice = withYepperFee(hasAdminPackagePrice
+      ? adminPackagePrice
+      : resolveTikTokPackagePrices(tiktokProfile, audienceCount)[packageCode]);
+    appliedMultiplier = 1;
+  } else if (platform === 'instagram' && hasAdminPackagePrice) {
+    baseMonthlyPrice = adminPackagePrice;
     appliedMultiplier = 1;
   } else {
-    if (!Object.prototype.hasOwnProperty.call(tier.packages, packageCode)) throw new TypeError('Invalid TikTok package');
+    if (!Object.prototype.hasOwnProperty.call(tier.packages, packageCode)) {
+      throw new TypeError(platform === 'instagram' ? 'Invalid Instagram package' : 'Invalid TikTok package');
+    }
     baseMonthlyPrice = Math.round(tier.packages[packageCode] * performanceMultiplier);
   }
 
@@ -162,7 +178,7 @@ function calculateSocialItemPrice({
   const commitmentDiscountAmount = listSubtotal - (commitmentMonthlyPrice * commitmentMonths);
   const totalPrice = monthlyPrice * commitmentMonths;
   const bundleDiscountAmount = (commitmentMonthlyPrice * commitmentMonths) - totalPrice;
-  const creatorPriced = platform === 'youtube' || (platform === 'tiktok' && isCreatorPricedPackage(packageCode));
+  const creatorPriced = platform === 'youtube' || (platform === 'tiktok' && (isCreatorPricedPackage(packageCode) || hasAdminPackagePrice));
   // Creator-priced packages: everything except Yepper's 5% goes to the creator.
   const creatorShare = creatorPriced
     ? 1 / (1 + YEPPER_TIKTOK_FEE_RATE)
@@ -256,6 +272,7 @@ module.exports = {
   YOUTUBE_TIERS,
   TIKTOK_TIERS,
   TIKTOK_PACKAGES,
+  INSTAGRAM_PACKAGES,
   TIKTOK_SPONSORSHIP_PACKAGE_CODE,
   LEGACY_CUSTOM_QUOTE_PACKAGE_CODE,
   isLegacyCustomQuotePackage,

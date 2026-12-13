@@ -17,11 +17,11 @@ const GROUPS = [
     questions: [
       {
         q: 'What is Yepper?',
-        a: 'Yepper is a direct marketplace where brands discover independent websites, YouTube channels and TikTok creators, and media owners make their advertising easy to buy, without a middleman agency.',
+        a: 'Yepper is a direct marketplace where brands discover independent websites, YouTube channels, TikTok creators and Instagram profiles. Brands can book eligible packages or request a quote where direct payment is not available.',
       },
       {
         q: 'Which channels can I advertise on?',
-        a: 'Independent websites, YouTube channels and TikTok creators. Each listing shows its available formats, audience and price up front.',
+        a: 'Independent websites, YouTube channels, TikTok creators and Instagram profiles. Listings show their available formats, audience and package prices; some creators accept quote requests instead of direct bookings.',
       },
       {
         q: 'Can I browse before creating an account?',
@@ -39,7 +39,7 @@ const GROUPS = [
     questions: [
       {
         q: 'How do I book a campaign?',
-        a: 'Open a listing, choose the package or ad slot you want and pay at checkout. The creator or website owner is notified as soon as the payment goes through.',
+        a: 'Open a listing and choose an eligible package or ad slot to pay at checkout. For Instagram profiles that use quote requests, send a request from the profile page instead.',
       },
       {
         q: 'What are Hot Deals?',
@@ -57,11 +57,11 @@ const GROUPS = [
     questions: [
       {
         q: 'How do creators connect their channels?',
-        a: 'Creators connect their YouTube or TikTok account through a simple verification step. Once connected, the channel and its packages become visible to brands.',
+        a: 'Creators connect their YouTube, TikTok or Instagram account where that connection is available. Once connected and listed, their profile and packages become visible to brands.',
       },
       {
         q: 'Who sets the price?',
-        a: 'You do. Yepper suggests a starting price for your audience size, and you can change it whenever you like from your dashboard.',
+        a: 'You set YouTube and TikTok prices in your dashboard. Instagram packages use Yepper’s tier-based rates.',
       },
       {
         q: 'How do I add my website?',
@@ -79,11 +79,11 @@ const GROUPS = [
     questions: [
       {
         q: 'What does Yepper charge?',
-        a: 'Creators and website owners keep 100% of the price they set on the marketplace. Brands pay that price plus Yepper’s fee (5% on creator packages), always shown before checkout. For dapY deals, Yepper keeps 3%.',
+        a: 'Fees and applicable rates are shown before checkout. YouTube and TikTok creator packages include a 5% Yepper fee for brands. Instagram packages use tier-based rates and may require a quote request instead of direct checkout. For dapY deals, Yepper keeps 3%.',
       },
       {
         q: 'How can I pay?',
-        a: 'Payments are made online at checkout, by card or mobile money.',
+        a: 'Eligible bookings can be paid online by card or mobile money at checkout. Instagram profiles that are not enabled for direct payment use quote requests instead.',
       },
       {
         q: 'How can I contact support?',

@@ -61,16 +61,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${bricolage.variable} ${poppins.variable} h-full antialiased`}>
-      <head>
-        {/* Yepper is dark-only. Marketing pages draw their own light look with
-            literal colors, so they just get light browser chrome (scrollbars,
-            form controls). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement;d.dataset.theme='dark';try{var seg=location.pathname.split('/')[1]||'';if(['faq','how-it-works','privacy','terms','advertisers','publishers'].indexOf(seg)>=0)d.style.colorScheme='light'}catch(e){}})();`,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col font-(--font-inter)">
         <QueryProviders>
           <BackendWarmup />

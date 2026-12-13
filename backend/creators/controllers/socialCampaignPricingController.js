@@ -4,6 +4,7 @@ const { query } = require('../../config/db');
 const { calculateSocialCampaignPrice } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformanceMap } = require('../utils/creatorPerformance');
+const { getCreatorPackages } = require('../utils/creatorPackages');
 
 exports.quote = async (req, res) => {
   const selections = req.body?.items;
@@ -49,19 +50,32 @@ exports.quote = async (req, res) => {
         connection.tiktok_profile || null,
       ]),
     );
+    const packagesByCreator = new Map();
+    await Promise.all(creatorIds.map(async (creatorId) => {
+      const packages = await getCreatorPackages(creatorId, { includeDisabled: true });
+      packagesByCreator.set(String(creatorId), packages);
+    }));
 
     const items = normalized.map((selection) => {
       const key = `${selection.creatorId}:${selection.platform}`;
-      if (!audienceByCreatorPlatform.has(key)) {
-        const error = new Error(`Creator ${selection.creatorId} is not connected to ${selection.platform}`);
+      const packages = packagesByCreator.get(selection.creatorId)
+        ?.filter((item) => item.platform === selection.platform) || [];
+      const selected = packages.find((item) => item.code === selection.packageCode && item.enabled);
+      if (!selected) {
+        const error = new Error(`Package ${selection.packageCode} is not available`);
         error.status = 404;
         throw error;
       }
+      const packagePrices = Object.fromEntries(packages.map((item) => [item.code, item.creatorPrice]));
       return {
         ...selection,
-        audienceCount: audienceByCreatorPlatform.get(key),
-        tiktokProfile: selection.platform === 'tiktok' ? profileByCreatorPlatform.get(key) ?? null : null,
-        youtubeProfile: selection.platform === 'youtube' ? profileByCreatorPlatform.get(key) ?? null : null,
+        audienceCount: audienceByCreatorPlatform.get(key) || 0,
+        tiktokProfile: selection.platform === 'tiktok'
+          ? { ...(profileByCreatorPlatform.get(key) || {}), packagePrices }
+          : null,
+        youtubeProfile: selection.platform === 'youtube'
+          ? { monthlyPrice: selected.creatorPrice }
+          : null,
       };
     });
     const pricingConfig = await getActiveCreatorPricingConfig();

@@ -301,7 +301,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     // built from the listed package prices instead; the exact total is
     // calculated once they log in to continue booking.
     const token = getToken();
-    if (selectedPackages.length === 0 || !authenticated || !token) {
+    if (selectedPackages.length === 0 || !authenticated || !token || creator.profileSource === 'manual') {
       setPackageQuote(null);
       setQuoteError('');
       setQuoteLoading(false);
@@ -382,6 +382,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   };
 
   const continueBooking = () => {
+    if (!creator.bookingEnabled) {
+      setQuoteError('This creator has not claimed their profile yet. Booking opens after they accept their invite.');
+      return;
+    }
     if (creator.creatorPreferences?.pauseBookings) {
       setQuoteError('Bookings are paused right now. Please check back when the creator resumes requests.');
       return;
@@ -407,6 +411,33 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
       router.push(`/login?from=${encodeURIComponent(`${returnUrl.pathname}${returnUrl.search}`)}`);
       return;
     }
+    if (creator.profileSource === 'manual') {
+      const token = getToken();
+      fetch(`${BACKEND_URL}/api/social/creator-packages/${encodeURIComponent(creator.id)}/book`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          platform: firstSelection.platform,
+          packageCode: firstSelection.code,
+          campaign_source: campaignSource,
+        }),
+      })
+        .then(async (response) => {
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.success || !result.data?.paymentUrl) {
+            throw new Error(result.message || 'Could not start package payment');
+          }
+          window.location.assign(result.data.paymentUrl);
+        })
+        .catch((error: unknown) => {
+          setQuoteError(error instanceof Error ? error.message : 'Could not start package payment');
+        });
+      return;
+    }
     if (platform.platform === 'instagram' || !creator.acceptsPayments) {
       setQuotePlatform(platform);
       document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' });
@@ -420,6 +451,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
   const submitQuote = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!creator.bookingEnabled) {
+      setMessage('This creator has not claimed their profile yet. Requests open after they accept their invite.');
+      return;
+    }
     if (creator.creatorPreferences?.pauseBookings) {
       setMessage('Bookings are paused right now. Please check back when the creator resumes requests.');
       return;
@@ -656,12 +691,13 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               <button
                 type="button"
                 onClick={() => scrollTo('packages')}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.4)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] sm:flex-none"
+                disabled={!creator.bookingEnabled}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.4)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 <BookIcon className="h-5 w-5" />
                 Book {creator.name.split(' ')[0]}
               </button>
-              <button type="button" onClick={() => scrollTo('custom-quote-request')} className="h-12 flex-1 rounded-full bg-glass px-5 text-[15px] font-bold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong sm:flex-none">
+              <button type="button" onClick={() => scrollTo('custom-quote-request')} disabled={!creator.bookingEnabled} className="h-12 flex-1 rounded-full bg-glass px-5 text-[15px] font-bold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">
                 Request a quote
               </button>
               <button type="button" onClick={() => setShareOpen(true)} aria-label="Share this page" title="Share" className="flex h-12 w-12 items-center justify-center rounded-full bg-glass text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong">
@@ -904,7 +940,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                   <section id="custom-quote-request" className="scroll-mt-20 rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-6">
                     <SectionHeading title="Request a quote" description="The creator replies with a price. You won’t pay until you accept it." small />
                     <form onSubmit={submitQuote} className="mt-4 space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div>
                         <Field label="Platform">
                           <select value={activeProfilePlatform.platform} onChange={(event) => {
                             const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
@@ -912,11 +948,6 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                             if (platform) setActivePlatform(platform);
                           }} className={`${PAGE_INPUT_CLASS} capitalize`}>
                             {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platformLabel(platform.platform)}</option>)}
-                          </select>
-                        </Field>
-                        <Field label="Service">
-                          <select value={serviceType} onChange={(event) => setServiceType(event.target.value)} className={PAGE_INPUT_CLASS}>
-                            {SERVICE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                           </select>
                         </Field>
                       </div>

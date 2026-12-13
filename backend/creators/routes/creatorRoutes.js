@@ -17,6 +17,8 @@ const socialCampaignPricing = require('../controllers/socialCampaignPricingContr
 const creatorPricing = require('../controllers/creatorPricingController');
 const creatorCustomQuotes = require('../controllers/creatorCustomQuoteController');
 const creatorPublicPage = require('../controllers/creatorPublicPageController');
+const creatorPackages = require('../controllers/creatorPackagesController');
+const creatorProfileInvite = require('../controllers/creatorProfileInviteController');
 const authMiddleware = require('../../middleware/authmiddleware');
 
 const MAX_VIDEO_SIZE_MB = Number(process.env.MAX_AD_VIDEO_SIZE_MB || 100);
@@ -56,6 +58,10 @@ router.get('/api/social/creator-page/earnings', authMiddleware, creatorPublicPag
 router.get('/api/social/creator-page/settings', authMiddleware, creatorPublicPage.getSettings);
 router.put('/api/social/creator-page/settings', authMiddleware, creatorPublicPage.updateSettings);
 router.post('/api/social/creator-page/cover', authMiddleware, adSpaces.imageUpload.single('image'), creatorPublicPage.uploadCover);
+router.get('/api/social/creator-packages', authMiddleware, creatorPackages.getOwnPackages);
+router.put('/api/social/creator-packages', authMiddleware, creatorPackages.updateOwnPackages);
+router.post('/api/social/creator-packages/:creatorId/book', authMiddleware, creatorPackages.bookPackage);
+router.post('/api/social/creator-invites/claim', authMiddleware, creatorProfileInvite.claim);
 router.get('/api/social/creator-pricing', creatorPricing.getPublicPricing);
 router.post('/api/social/youtube/channel-requests', authMiddleware, youtubeChannelRequest.createInterest);
 router.post('/api/social/youtube/channel-requests/verify-payment', authMiddleware, youtubeChannelRequest.verifyPackagePayment);

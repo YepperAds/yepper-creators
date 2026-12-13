@@ -96,6 +96,8 @@ export interface PublicCreatorPageData {
   name: string;
   username: string | null;
   acceptsPayments: boolean;
+  profileSource: 'account' | 'manual';
+  bookingEnabled: boolean;
   avatar: string | null;
   bio: string | null;
   coverImage: string | null;

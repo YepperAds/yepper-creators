@@ -20,6 +20,7 @@ const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { getSessionUserId, uploadCreativeToCloudinary } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
+const { getCreatorPackages } = require('../utils/creatorPackages');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
 const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
@@ -195,10 +196,15 @@ exports.getQuote = async (req, res) => {
     );
     if (!connection.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
     const profile = connection.rows[0].tiktok_profile || {};
+    const creatorPackages = await getCreatorPackages(creatorId, { includeDisabled: true });
+    const creatorPackagePrices = Object.fromEntries(creatorPackages
+      .filter((item) => item.platform === 'tiktok')
+      .map((item) => [item.code, item.creatorPrice]));
+    const packageProfile = { ...profile, packagePrices: creatorPackagePrices };
     const monthlyCapacity = Number(profile.sponsoredPostsPerMonth || 0);
-    const enabledPackageCodes = Array.isArray(profile.enabledPackages)
-      ? profile.enabledPackages
-      : TIKTOK_PACKAGES.map((item) => item.code);
+    const enabledPackageCodes = creatorPackages
+      .filter((item) => item.platform === 'tiktok' && item.enabled)
+      .map((item) => item.code);
     const availablePackages = TIKTOK_PACKAGES.filter((item) => enabledPackageCodes.includes(item.code));
     if (!availablePackages.length) return res.status(409).json({ success: false, message: 'This creator has no TikTok packages available' });
     const packageCode = String(req.query?.packageCode || availablePackages[0].code || TIKTOK_SPONSORSHIP_PACKAGE_CODE);
@@ -229,7 +235,7 @@ exports.getQuote = async (req, res) => {
         commitmentMonths,
         performanceMultiplier: performance.multiplier,
         pricingConfig,
-        tiktokProfile: profile,
+        tiktokProfile: packageProfile,
       });
       return {
         ...item,
@@ -306,9 +312,14 @@ exports.initiate = async (req, res) => {
       return res.status(409).json({ success: false, message: 'This TikTok account is currently accepting booking requests only' });
     }
     const profile = connection.rows[0].tiktok_profile || {};
-    const enabledPackageCodes = Array.isArray(profile.enabledPackages)
-      ? profile.enabledPackages
-      : TIKTOK_PACKAGES.map((item) => item.code);
+    const creatorPackages = await getCreatorPackages(creatorId, { includeDisabled: true });
+    const packagePrices = Object.fromEntries(creatorPackages
+      .filter((item) => item.platform === 'tiktok')
+      .map((item) => [item.code, item.creatorPrice]));
+    const packageProfile = { ...profile, packagePrices };
+    const enabledPackageCodes = creatorPackages
+      .filter((item) => item.platform === 'tiktok' && item.enabled)
+      .map((item) => item.code);
     if (!enabledPackageCodes.includes(packageCode)) {
       return res.status(409).json({ success: false, message: 'This TikTok package is not available from the creator' });
     }
@@ -360,7 +371,7 @@ exports.initiate = async (req, res) => {
       commitmentMonths,
       performanceMultiplier: performance.multiplier,
       pricingConfig,
-      tiktokProfile: profile,
+      tiktokProfile: packageProfile,
     });
     const amount = priced.totalPrice;
     const creatorEarnings = priced.creatorEarnings;
@@ -490,9 +501,14 @@ exports.createRequest = async (req, res) => {
       return res.status(409).json({ success: false, message: 'This TikTok account accepts paid bookings, not booking requests' });
     }
     const profile = connection.tiktok_profile || {};
-    const enabledPackages = Array.isArray(profile.enabledPackages)
-      ? profile.enabledPackages
-      : TIKTOK_PACKAGES.map((item) => item.code);
+    const creatorPackages = await getCreatorPackages(creatorId, { includeDisabled: true });
+    const packagePrices = Object.fromEntries(creatorPackages
+      .filter((item) => item.platform === 'tiktok')
+      .map((item) => [item.code, item.creatorPrice]));
+    const packageProfile = { ...profile, packagePrices };
+    const enabledPackages = creatorPackages
+      .filter((item) => item.platform === 'tiktok' && item.enabled)
+      .map((item) => item.code);
     if (!enabledPackages.includes(packageCode)) {
       return res.status(409).json({ success: false, message: 'This TikTok package is not available from the creator' });
     }
@@ -509,7 +525,7 @@ exports.createRequest = async (req, res) => {
       commitmentMonths: 1,
       performanceMultiplier: performance.multiplier,
       pricingConfig,
-      tiktokProfile: profile,
+      tiktokProfile: packageProfile,
     });
     const requestTotal = pricedAtOneMonth.monthlyPrice * commitmentMonths;
     const priced = {

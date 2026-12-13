@@ -9,6 +9,7 @@ const { getYoutubeTierPricing, getYoutubeChannelPackagePricing } = require('../u
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const sendEmailNotification = require('../../controllers/emailService');
+const { getCreatorPackage } = require('../utils/creatorPackages');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
@@ -280,9 +281,11 @@ exports.getAdSpaces = async (req, res) => {
     const subscribers = Number(subsRes.rows[0]?.followers_count || 0);
     const pricingConfig = await getActiveCreatorPricingConfig();
     const performance = await getCreatorPerformance(creatorId, 'youtube', subscribers, pricingConfig);
-    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile);
+    const youtubePackage = await getCreatorPackage(creatorId, 'youtube', 'youtube_video');
+    const youtubeProfile = youtubePackage ? { monthlyPrice: youtubePackage.creatorPrice } : subsRes.rows[0]?.tiktok_profile;
+    const { tier, rows: pricingRows } = getYoutubeTierPricing(subscribers, pricingConfig, performance.multiplier, youtubeProfile);
     const channelPackagePricing = {
-      ...getYoutubeChannelPackagePricing(subscribers, pricingConfig, performance.multiplier, subsRes.rows[0]?.tiktok_profile),
+      ...getYoutubeChannelPackagePricing(subscribers, pricingConfig, performance.multiplier, youtubeProfile),
       deliverable_description: pricingConfig.youtube.deliverable_description,
     };
     const postingEstimate = await getPostingEstimate(creatorId);

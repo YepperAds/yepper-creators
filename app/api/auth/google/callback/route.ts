@@ -81,8 +81,9 @@ export async function GET(req: NextRequest) {
   // step, the dashboard shows both website and YouTube features to everyone.
   const state = req.nextUrl.searchParams.get('state');
   const from  = state && state.startsWith('/') && !state.startsWith('//') ? state : null;
-  const redirectUrl = new URL(isNewAccount ? '/' : from || '/', origin);
-  if (isNewAccount) redirectUrl.searchParams.set('whatsappSetup', '1');
+  const isCreatorInvite = from?.startsWith('/creator/onboarding?invite=') ?? false;
+  const redirectUrl = new URL(isCreatorInvite && from ? from : '/', origin);
+  if (isNewAccount && !isCreatorInvite) redirectUrl.searchParams.set('whatsappSetup', '1');
   const res = NextResponse.redirect(redirectUrl);
 
   const cookieOpts = {

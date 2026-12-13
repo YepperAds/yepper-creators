@@ -79,7 +79,7 @@ function YoutubePriceCell({ creator, onSave }) {
   );
 }
 
-export default function AdminYoutubers() {
+export default function AdminYoutubers({ hideMockCreation = false }) {
   const { adminHeaders } = useAdminAuth();
   const [youtubers, setYoutubers] = useState([]);
   const [total,   setTotal]   = useState(0);
@@ -91,7 +91,6 @@ export default function AdminYoutubers() {
   const [page,    setPage]    = useState(1);
   const [verificationBusy, setVerificationBusy] = useState({});
   const [mockDeleting, setMockDeleting] = useState({});
-  const [paymentModeBusy, setPaymentModeBusy] = useState({});
   const [selectedCreators, setSelectedCreators] = useState([]);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [error, setError] = useState('');
@@ -202,27 +201,6 @@ export default function AdminYoutubers() {
     setNotice(`Price updated for ${creator.channelName || creator.name || 'this channel'}.`);
   };
 
-  const togglePaymentMode = async (creator) => {
-    const acceptsPayments = !creator.acceptsPayments;
-    setPaymentModeBusy(current => ({ ...current, [creator._id]: true }));
-    setError('');
-    setNotice('');
-    try {
-      await adminFetch(`/mock-accounts/${encodeURIComponent(creator._id)}/payment-mode`, {
-        method: 'PUT',
-        body: JSON.stringify({ acceptsPayments }),
-      }, adminHeaders);
-      setYoutubers(current => current.map(item => (
-        item._id === creator._id ? { ...item, acceptsPayments } : item
-      )));
-      setNotice(`${creator.channelName || creator.name || 'Channel'} now ${acceptsPayments ? 'accepts paid bookings' : 'receives booking requests only'}.`);
-    } catch (e) {
-      setError(e.message || 'Could not update payment mode.');
-    } finally {
-      setPaymentModeBusy(current => ({ ...current, [creator._id]: false }));
-    }
-  };
-
   // Debounce search
   const [searchInput, setSearchInput] = useState('');
   useEffect(() => {
@@ -304,13 +282,15 @@ export default function AdminYoutubers() {
           <h2 style={{ margin: '0 0 4px 0', fontSize: 24, fontWeight: 700 }}>Youtubers</h2>
           <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{total} YouTube channels, including mock profiles. Verification confirms eligibility for real creators; each long video still needs separate admin approval.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setMockFormOpen(open => !open)}
-          style={{ ...pageBtn, background: '#111', borderColor: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700 }}
-        >
-          {mockFormOpen ? 'Cancel' : '+ Add mock channel'}
-        </button>
+        {!hideMockCreation && (
+          <button
+            type="button"
+            onClick={() => setMockFormOpen(open => !open)}
+            style={{ ...pageBtn, background: '#111', borderColor: '#111', color: 'var(--admin-text-on-inverse)', fontWeight: 700 }}
+          >
+            {mockFormOpen ? 'Cancel' : '+ Add mock channel'}
+          </button>
+        )}
       </div>
 
       {error && (
@@ -324,7 +304,7 @@ export default function AdminYoutubers() {
         </div>
       )}
 
-      {mockFormOpen && (
+      {mockFormOpen && !hideMockCreation && (
         <form onSubmit={addMockYoutuber} style={{ background: 'var(--admin-surface)', border: '1px solid #e6eaf0', borderRadius: 10, padding: 18, marginBottom: 18 }}>
           <h3 style={{ margin: '0 0 4px', fontSize: 16 }}>Add a mock YouTube channel</h3>
           <p style={{ margin: '0 0 14px', color: 'var(--admin-text-secondary)', fontSize: 12 }}>
@@ -455,25 +435,7 @@ export default function AdminYoutubers() {
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   {u.isMock ? (
-                    <div>
-                      <span style={{ display: 'block', color: '#8a5a00', fontSize: 12, fontWeight: 700, marginBottom: 7 }}>Mock inventory only</span>
-                      <button
-                        type="button"
-                        disabled={Boolean(paymentModeBusy[u._id])}
-                        onClick={() => togglePaymentMode(u)}
-                        style={{
-                          ...pageBtn,
-                          padding: '5px 9px',
-                          background: u.acceptsPayments ? '#fff6e8' : '#e8f6ee',
-                          borderColor: u.acceptsPayments ? '#ead6b2' : '#b7dec6',
-                          color: u.acceptsPayments ? '#7b581b' : '#21633c',
-                          fontWeight: 700,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {paymentModeBusy[u._id] ? 'Saving…' : u.acceptsPayments ? 'Switch to requests' : 'Accept payments'}
-                      </button>
-                    </div>
+                    <span style={{ display: 'block', color: '#8a5a00', fontSize: 12, fontWeight: 700 }}>Mock inventory only</span>
                   ) : (
                     <>
                       <span style={{ display: 'block', marginBottom: 7, color: u.videoVerificationStatus === 'verified' ? '#21633c' : '#777', fontSize: 12, fontWeight: 700 }}>

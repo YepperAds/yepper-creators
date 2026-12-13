@@ -5,9 +5,12 @@ const Creator = require('../models/Creator');
 const { getSessionUserId } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
-const { calculateCustomQuoteTotals } = require('../utils/customQuotePricing');
+const { calculateSocialItemPrice, INSTAGRAM_PACKAGES } = require('../utils/socialCampaignPricing');
+const { getCreatorPerformance } = require('../utils/creatorPerformance');
 const { resolveCreatorShare } = require('../utils/creatorShare');
+const { calculateCustomQuoteTotals } = require('../utils/customQuotePricing');
 const { recordCreatorPageEvent, normalizeCampaignSource } = require('../utils/creatorPageAttribution');
+const { normalizeContactPhone } = require('../utils/contactPhone');
 const Payment = require('../../AdOwner/models/PaymentModel');
 const {
   generateFlutterwavePaymentUrl,
@@ -126,6 +129,7 @@ exports.createRequest = async (req, res) => {
   const platform = String(req.body?.platform || '').trim().toLowerCase();
   const serviceType = String(req.body?.service_type || '').trim();
   const location = String(req.body?.business_location || '').trim();
+  const contactPhone = normalizeContactPhone(req.body?.contact_phone);
   // Dates and brief are optional: the public creator page only asks for the
   // service and location; the creator agrees the details when quoting.
   const dates = String(req.body?.preferred_dates || '').trim() || 'Flexible';
@@ -141,7 +145,10 @@ exports.createRequest = async (req, res) => {
   if (!creatorId || !PLATFORMS.has(platform) || !SERVICE_TYPES.has(serviceType)
     || !location || location.length > 500 || dates.length > 300
     || brief.length > 3000) {
-    return res.status(400).json({ success: false, message: 'Choose a service and add your business location' });
+    return res.status(400).json({ success: false, message: 'Choose a platform and add your business location' });
+  }
+  if (!contactPhone) {
+    return res.status(400).json({ success: false, message: 'Enter a valid phone number in international format' });
   }
   if (req.body?.destination_url && !destinationUrl) {
     return res.status(400).json({ success: false, message: 'Enter a valid http or https destination link' });
@@ -158,7 +165,7 @@ exports.createRequest = async (req, res) => {
 
   try {
     const creator = await query(
-      `SELECT c.id, c.public_page_settings FROM creators c
+      `SELECT c.id, c.public_page_settings, c.profile_invite_required, c.profile_invite_accepted_at FROM creators c
        JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = $2
        WHERE c.id = $1 LIMIT 1`,
       [creatorId, platform],
@@ -172,12 +179,12 @@ exports.createRequest = async (req, res) => {
     }
     const inserted = await query(
       `INSERT INTO creator_custom_quotes
-         (creator_id, advertiser_id, platform, service_type, business_name, business_location,
+         (creator_id, advertiser_id, platform, service_type, business_name, business_location, contact_phone,
           location_latitude, location_longitude, google_maps_link, preferred_dates, brief, destination_url, expires_at, campaign_source, source_creator_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW() + INTERVAL '7 days',$13,$14)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW() + INTERVAL '7 days',$14,$15)
        RETURNING id`,
       [creatorId, String(advertiserId), platform, serviceType,
-        String(req.body?.business_name || '').trim().slice(0, 160) || null, location,
+        String(req.body?.business_name || '').trim().slice(0, 160) || null, location, contactPhone,
         latitude, longitude, googleMapsLink, dates, brief, destinationUrl,
         req.body?.campaign_source ? normalizeCampaignSource(req.body.campaign_source) : null,
         sourceCreatorId],
@@ -200,6 +207,124 @@ exports.createRequest = async (req, res) => {
   } catch (error) {
     console.error('[customQuotes] createRequest error:', error);
     return res.status(500).json({ success: false, message: 'Could not send this custom quote request' });
+  }
+};
+
+exports.createInstagramPackageBooking = async (req, res) => {
+  const advertiserId = getSessionUserId(req);
+  if (!advertiserId) return res.status(401).json({ success: false, message: 'Log in to book an Instagram package' });
+  const creatorId = String(req.body?.creator_id || '').trim();
+  const packageCode = String(req.body?.package_code || '').trim();
+  const location = String(req.body?.business_location || '').trim();
+  const contactPhone = normalizeContactPhone(req.body?.contact_phone);
+  const brief = String(req.body?.brief || '').trim();
+  const businessName = String(req.body?.business_name || '').trim().slice(0, 160) || null;
+  const preferredDates = String(req.body?.preferred_dates || '').trim() || 'Flexible';
+  const destinationUrl = safeUrl(req.body?.destination_url);
+  const googleMapsLink = safeUrl(req.body?.google_maps_link);
+  const sourceCreatorId = req.body?.source_creator_id == null ? null : String(req.body.source_creator_id).trim();
+  const creatorIdNumber = Number(creatorId);
+
+  if (!Number.isSafeInteger(creatorIdNumber) || creatorIdNumber <= 0 || creatorIdNumber > 2_147_483_647
+    || !INSTAGRAM_PACKAGES.some((item) => item.code === packageCode)
+    || !location || location.length > 500 || brief.length > 3000 || preferredDates.length > 300) {
+    return res.status(400).json({ success: false, message: 'Choose an Instagram package and add your business location' });
+  }
+  if (!contactPhone) return res.status(400).json({ success: false, message: 'Enter a valid phone number in international format' });
+  if (req.body?.destination_url && !destinationUrl) {
+    return res.status(400).json({ success: false, message: 'Enter a valid http or https destination link' });
+  }
+  if (req.body?.google_maps_link && !googleMapsLink) {
+    return res.status(400).json({ success: false, message: 'Enter a valid http or https Google Maps link' });
+  }
+  const sourceCreatorIdNumber = sourceCreatorId === null ? null : Number(sourceCreatorId);
+  if (sourceCreatorId !== null && (!Number.isSafeInteger(sourceCreatorIdNumber)
+    || sourceCreatorIdNumber <= 0 || sourceCreatorIdNumber > 2_147_483_647)) {
+    return res.status(400).json({ success: false, message: 'Invalid referral creator' });
+  }
+  if (String(advertiserId) === creatorId) {
+    return res.status(400).json({ success: false, message: 'You cannot book a package on your own account' });
+  }
+
+  try {
+    const creatorResult = await query(
+      `SELECT c.is_mock, c.accepts_payments, c.profile_invite_required, c.profile_invite_accepted_at,
+              c.public_page_settings, sc.followers_count, sc.tiktok_profile
+       FROM creators c
+       JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = 'instagram'
+       WHERE c.id = $1 LIMIT 1`,
+      [creatorId],
+    );
+    const creator = creatorResult.rows[0];
+    if (!creator) return res.status(404).json({ success: false, message: 'Creator does not have a connected Instagram account' });
+    if (creator.profile_invite_required && !creator.profile_invite_accepted_at) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
+    if (creator.is_mock && !creator.accepts_payments) {
+      return res.status(409).json({ success: false, message: 'This Instagram creator is currently accepting booking requests only' });
+    }
+    const settings = typeof creator.public_page_settings === 'string'
+      ? JSON.parse(creator.public_page_settings)
+      : creator.public_page_settings || {};
+    if (settings.creatorPreferences?.pauseBookings === true) {
+      return res.status(409).json({ success: false, message: 'Bookings are paused right now. Please check back when the creator resumes requests.' });
+    }
+    if (settings.packageSettings?.[packageCode]?.visible === false) {
+      return res.status(409).json({ success: false, message: 'This Instagram package is not available from the creator' });
+    }
+
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const performance = await getCreatorPerformance(
+      creatorId, 'instagram', Number(creator.followers_count || 0), pricingConfig,
+    );
+    const pricing = calculateSocialItemPrice({
+      platform: 'instagram',
+      creatorId,
+      source_creator_id: sourceCreatorId,
+      audienceCount: Number(creator.followers_count || 0),
+      packageCode,
+      performanceMultiplier: performance.multiplier,
+      pricingConfig,
+      tiktokProfile: creator.tiktok_profile,
+    });
+    const creatorShare = resolveCreatorShare({
+      creatorId,
+      sourceCreatorId,
+      creatorShare: Number(pricingConfig.creatorShare),
+      ownLinkCreatorShare: Number(pricingConfig.ownLinkCreatorShare),
+    });
+    const packageName = INSTAGRAM_PACKAGES.find((item) => item.code === packageCode)?.name || packageCode;
+    const bookingBrief = [`Instagram package: ${packageName} (RWF ${pricing.totalPrice})`, brief].filter(Boolean).join('\n\n');
+    const inserted = await query(
+      `INSERT INTO creator_custom_quotes
+         (creator_id, advertiser_id, platform, service_type, business_name, business_location,
+          contact_phone, google_maps_link, preferred_dates, brief, destination_url, creator_amount, transport_included,
+          transport_amount, creator_share, advertiser_total, yepper_earnings, status, expires_at,
+          campaign_source, source_creator_id)
+       VALUES ($1,$2,'instagram','custom_campaign',$3,$4,$5,$6,$7,$8,$9,$10,TRUE,0,$11,$12,$13,
+               'accepted',NOW() + INTERVAL '7 days',$14,$15)
+       RETURNING id`,
+      [
+        creatorId, String(advertiserId), businessName, location, contactPhone, googleMapsLink,
+        preferredDates, bookingBrief, destinationUrl, pricing.creatorEarnings, creatorShare,
+        pricing.totalPrice, pricing.yepperRevenue,
+        req.body?.campaign_source ? normalizeCampaignSource(req.body.campaign_source) : null,
+        sourceCreatorIdNumber,
+      ],
+    );
+    return res.status(201).json({
+      success: true,
+      data: {
+        id: String(inserted.rows[0].id),
+        packageCode,
+        totalPrice: pricing.totalPrice,
+      },
+    });
+  } catch (error) {
+    if (error.status === 400) return res.status(400).json({ success: false, message: error.message });
+    if (error instanceof TypeError) return res.status(400).json({ success: false, message: error.message });
+    console.error('[customQuotes] createInstagramPackageBooking error:', error);
+    return res.status(500).json({ success: false, message: 'Could not create this Instagram package booking' });
   }
 };
 
@@ -344,7 +469,8 @@ exports.initiatePayment = async (req, res) => {
     const found = await query(
       `SELECT q.*, c.email, c.full_name FROM creator_custom_quotes q
        JOIN creators c ON c.id = q.creator_id
-       WHERE q.id = $1 AND q.advertiser_id = $2 AND q.status = 'accepted'`,
+       WHERE q.id = $1 AND q.advertiser_id = $2 AND q.status = 'accepted'
+         AND q.expires_at > NOW()`,
       [req.params.id, String(advertiserId)],
     );
     const quote = found.rows[0];

@@ -7,6 +7,7 @@ import {
   CreditCardIcon,
   FireIcon,
   GlobeAltIcon,
+  Instagram,
   LinkIcon,
   ShieldCheckIcon,
   Smartphone,
@@ -68,8 +69,8 @@ const SIDES = [
     eyebrow: 'For brands',
     title: 'Reach customers through voices they already trust.',
     points: [
-      'Websites, YouTube channels and TikTok creators in one place',
-      'See formats, audience and price before you sign up',
+      'Websites, YouTube channels, TikTok creators and Instagram profiles in one place',
+      'See formats, audience and package prices before you sign up',
       'Book and pay online, then follow the campaign from your dashboard',
       'Hot Deals: ready-made bundles across several channels',
     ],
@@ -298,6 +299,13 @@ const FORMAT_GROUPS = [
     note: 'Creator-made content that feels native to the feed, not a banner.',
     formats: ['Brand visit video', 'Video at the creator’s location', 'Creator photo post', 'Your image, posted by the creator', 'Story'],
   },
+  {
+    channel: 'Instagram',
+    icon: Instagram,
+    accent: '#DD2A7B',
+    note: 'Browse tier-priced creator packages and request a quote from the creator’s profile.',
+    formats: ['Creator-Location Video', 'Creator-Captured Photo', 'Advertiser-Provided Image Post', 'Story'],
+  },
 ];
 
 export function FormatsShowcase() {
@@ -377,15 +385,15 @@ const FAQ_TEASER = [
   },
   {
     q: 'What does Yepper charge?',
-    a: 'Creators and website owners keep 100% of the price they set. Brands pay that price plus a small Yepper fee (5% on creator packages), shown before checkout. For dapY deals a creator closed themselves, Yepper keeps 3%.',
+    a: 'Fees and applicable rates are shown before checkout. YouTube and TikTok creator packages include a 5% Yepper fee for brands. Instagram packages use tier-based rates and may require a quote request instead of direct checkout. For dapY deals, Yepper keeps 3%.',
   },
   {
     q: 'How do I pay?',
-    a: 'Pay online by card or mobile money at checkout. Once the payment goes through, the creator or website owner is notified and the campaign starts moving.',
+    a: 'Eligible bookings can be paid online by card or mobile money at checkout. Instagram profiles that are not enabled for direct payment use quote requests instead.',
   },
   {
     q: 'Which channels can I advertise on?',
-    a: 'Independent websites, YouTube channels and TikTok creators. You can book one channel, or combine several in the same campaign.',
+    a: 'Independent websites, YouTube channels, TikTok creators and Instagram profiles. Book eligible placements or request a quote where direct payment is not available.',
   },
 ];
 

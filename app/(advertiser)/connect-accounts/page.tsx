@@ -5,8 +5,6 @@ import Image from 'next/image';
 import { api, AUTH_ENDPOINTS, SOCIAL_ENDPOINTS } from '@/app/_lib/api';
 import type { YouTubePricingResult } from '@/app/_lib/pricing/youtubePricing';
 import type { AuthResponse, User } from '@/app/_types/auth';
-// Instagram connect: PAUSED. Uncomment to restore (and the card render below).
-// import InstagramConnectCard from '@/app/_components/dashboard/InstagramConnectCard';
 import {
   ArrowDownTrayIcon, 
   ArrowPathIcon,
@@ -32,6 +30,7 @@ interface DeepAnalysis {
   predicted_likes: number;
   recommendation: string;
   total_views: number;
+  total_posts: number;
   ai_review: string;
   growth_trend: 'up' | 'steady' | 'down';
 }
@@ -117,7 +116,7 @@ const TIER_BADGE: Record<string, string> = {
 
 const PLATFORMS = [
   { id: 'youtube', label: 'YouTube', logo: '/socials-icon/youtube-icon.png', comingSoon: false, statLabel: 'Subscribers' },
-  { id: 'instagram', label: 'Instagram', logo: '/socials-icon/instagram-icon.png', comingSoon: true, statLabel: 'Followers' },
+  { id: 'instagram', label: 'Instagram', logo: '/socials-icon/instagram-icon.png', comingSoon: false, statLabel: 'Followers' },
   { id: 'facebook', label: 'Facebook', logo: '/socials-icon/facebook-icon.png', comingSoon: true, statLabel: 'Followers' },
   { id: 'tiktok', label: 'TikTok', logo: '/socials-icon/tiktok-icon.png', comingSoon: false, statLabel: 'Followers' },
 ] as const;
@@ -199,6 +198,7 @@ export default function ConnectAccountsPage() {
         // Refresh connected social stats before displaying them.
         await api.post(`/api/social/refresh/youtube`, {}).catch(() => {});
         await api.post(`/api/social/refresh/tiktok`, {}).catch(() => {});
+        await api.post(`/api/social/refresh/instagram`, {}).catch(() => {});
         const socialRes = await api.get<SocialStatsResponse>(`/api/social/stats?user_uuid=${u.id ?? (u as any).user_uuid}`);
         if (socialRes.ok) setAccounts(socialRes.data.data ?? []);
 
@@ -541,6 +541,9 @@ export default function ConnectAccountsPage() {
             token_error:     'Google denied the connection, please try again.',
             channel_missing: 'No YouTube channel found on your Google account.',
             server_error:    'A server error occurred. Please try again later.',
+            instagram_disabled: 'Instagram connection is not enabled on this server.',
+            instagram_cancelled: 'Instagram connection was cancelled.',
+            instagram_not_professional: 'Connect an Instagram Business or Creator account.',
           };
           setError(msgs[e.data.error] || `Connection failed: ${e.data.error}`);
         } else {
@@ -588,7 +591,7 @@ export default function ConnectAccountsPage() {
       <div className="flex items-center justify-between gap-4 border-b border-(--color-border) pb-4 mb-4">
         <div>
           <h2 className="text-sm font-bold text-(--color-white)">Social Media</h2>
-          <p className="text-xs text-(--color-muted) mt-1">Connect available platforms for promotion analytics.</p>
+          <p className="text-xs text-(--color-muted) mt-1">Connect YouTube, TikTok or Instagram for promotion analytics.</p>
         </div>
         {socialLocked && (
           <button
@@ -599,14 +602,6 @@ export default function ConnectAccountsPage() {
           </button>
         )}
       </div>
-
-      {/* Instagram connect: PAUSED. Uncomment to restore (and the import above).
-      {process.env.NEXT_PUBLIC_INSTAGRAM_CONNECT_ENABLED === 'true' && !socialLocked && (
-        <div className="mb-3">
-          <InstagramConnectCard creatorId={user?.id ? String(user.id) : null} />
-        </div>
-      )}
-      */}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {PLATFORMS.filter((platform) => !platform.comingSoon).map((platform) => {
@@ -711,7 +706,7 @@ export default function ConnectAccountsPage() {
             <div className="sm:col-span-2 xl:col-span-3 flex flex-col items-center rounded-lg bg-(--color-surface-2) p-8 text-center sm:p-12">
               <GlobeAltIcon className="w-12 h-12 text-(--color-muted) mb-4 opacity-50" />
               <h3 className="text-lg font-bold text-(--color-white)">Connect a social account</h3>
-              <p className="mt-2 max-w-sm text-sm text-(--color-muted)">Connect YouTube or TikTok to see your audience and campaign performance.</p>
+              <p className="mt-2 max-w-sm text-sm text-(--color-muted)">Connect YouTube, TikTok or Instagram to see your audience and campaign performance.</p>
             </div>
           )}
 
@@ -812,7 +807,7 @@ export default function ConnectAccountsPage() {
                 </div>
                 <div className="p-5 border-r border-(--color-border)">
                   <span className="text-xs font-medium text-(--color-muted)">Total posts</span>
-                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount((account.analysis as any)?.total_posts ?? 0)}</p>
+                  <p className="mt-1 font-(--font-display) text-2xl font-bold tabular-nums text-(--color-white)">{formatCount(account.analysis?.total_posts ?? 0)}</p>
                 </div>
                 <div className="p-5 border-r border-(--color-border)">
                   <span className="text-xs font-medium text-(--color-muted)">Est. views / post</span>

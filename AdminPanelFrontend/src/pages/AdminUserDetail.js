@@ -34,7 +34,7 @@ export default function AdminUserDetail() {
   if (loading) return <div style={{ color: 'var(--admin-text-secondary)', padding: 40 }}>Loading…</div>;
   if (!data)   return <div style={{ color: '#e53e3e', padding: 40 }}>Failed to load user.</div>;
 
-  const { user, websites, grants } = data;
+  const { user, websites, grants, creatorProfile } = data;
 
   return (
     <div>
@@ -49,6 +49,15 @@ export default function AdminUserDetail() {
           <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 14 }}>{user.email} · Joined {new Date(user.createdAt).toLocaleDateString()}</p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
+          {creatorProfile?.profileUrl && (
+            <a
+              href={creatorProfile.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0', padding: '10px 22px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+              {creatorProfile.profileTransferred ? 'Open claimed profile' : 'Open profile page'}
+            </a>
+          )}
           <button
             onClick={() => navigate(`/users/${userId}/content`)}
             style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0', padding: '10px 22px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>

@@ -20,6 +20,7 @@ interface CustomQuote {
   service_type: string;
   business_name: string | null;
   business_location: string;
+  contact_phone: string | null;
   location_latitude: number | null;
   location_longitude: number | null;
   preferred_dates: string;
@@ -238,6 +239,7 @@ export default function CustomQuoteDashboard() {
                 <span className="shrink-0 rounded-full bg-surface-2 px-2 py-1 text-xs capitalize text-muted">{quote.status}</span>
               </div>
               <p className="mt-2 text-xs text-muted">{quote.business_location} · {quote.preferred_dates}</p>
+              {quote.contact_phone && <a className="mt-2 inline-block text-sm font-medium text-coral-text underline" href={`tel:${quote.contact_phone}`}>{quote.contact_phone}</a>}
               {quote.google_maps_link && <a className="mt-1 inline-block text-xs text-coral-text underline" href={quote.google_maps_link} target="_blank" rel="noreferrer">Open Google Maps location</a>}
               {quote.status !== 'requested' && (
                 <div className="mt-2 flex flex-wrap gap-2">

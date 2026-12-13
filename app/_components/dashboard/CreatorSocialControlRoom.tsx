@@ -70,6 +70,7 @@ interface QuoteRequest {
   platform: 'youtube' | 'tiktok' | 'instagram';
   service_type: string;
   created_at: string;
+  contact_phone: string | null;
   advertiser_total: number | null;
   status: 'requested' | 'quoted' | 'accepted' | 'paid' | 'posted' | 'completed' | 'declined' | 'expired';
   business_location: string;
@@ -592,6 +593,14 @@ export default function CreatorSocialControlRoom() {
                 <BriefRow label="Package" value={serviceLabel(drawerQuote.service_type)} />
                 <BriefRow label="Platform" value={drawerQuote.platform} />
                 <BriefRow label="Location" value={drawerQuote.business_location} />
+                {drawerQuote.contact_phone && (
+                  <div>
+                    <p className="text-xs text-subtle">Phone number</p>
+                    <a href={`tel:${drawerQuote.contact_phone}`} className="mt-1 inline-block text-sm font-medium text-main underline">
+                      {drawerQuote.contact_phone}
+                    </a>
+                  </div>
+                )}
                 <BriefRow label="Preferred dates" value={drawerQuote.preferred_dates} />
                 <BriefRow label="Brief" value={drawerQuote.brief} />
                 {drawerQuote.destination_url && <BriefRow label="Destination" value={drawerQuote.destination_url} />}

@@ -310,6 +310,14 @@ async function startServer() {
   }
 
   try {
+    const { up: addQuoteContactPhone } = require('./migrations/20261212_creator_quote_contact_phone');
+    await addQuoteContactPhone();
+    console.log('✓ creator quote contact phones ready');
+  } catch (err) {
+    console.warn('⚠️  Migration 20261212_creator_quote_contact_phone skipped:', err.message?.split('\n')[0]);
+  }
+
+  try {
     const { up: backfillTikTokPrices } = require('./migrations/20261210_tiktok_package_prices');
     const count = await backfillTikTokPrices();
     console.log(`✓ TikTok package prices ready${count ? ` (backfilled ${count})` : ''}`);

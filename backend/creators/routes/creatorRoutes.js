@@ -45,6 +45,8 @@ router.post('/auth/creator/logout',         controller.logout);
 
 // ─── Public ────────────────────────────────────────────────────────────────────
 router.get('/api/creators/public',              controller.getPublicCreators);
+router.get('/api/creators/public/invites/:token', creatorPublicPage.getProfileInvite);
+router.post('/api/creators/public/invites/:token/claim', authMiddleware, creatorPublicPage.claimProfileInvite);
 router.get('/api/creators/public/:slug', creatorPublicPage.getPublicProfile);
 router.post('/api/creators/public/:slug/views', creatorPublicPage.recordProfileView);
 router.post('/api/creators/public/:slug/package-open', creatorPublicPage.recordPackageOpen);
@@ -66,6 +68,7 @@ router.put('/api/social/custom-quotes/settings', creatorCustomQuotes.updateSetti
 router.get('/api/social/custom-quotes/creator', creatorCustomQuotes.getCreatorQuotes);
 router.get('/api/social/custom-quotes/advertiser', creatorCustomQuotes.getAdvertiserQuotes);
 router.post('/api/social/custom-quotes', creatorCustomQuotes.createRequest);
+router.post('/api/social/instagram/package-bookings', creatorCustomQuotes.createInstagramPackageBooking);
 router.post('/api/social/custom-quotes/:id/quote', creatorCustomQuotes.submitQuote);
 router.post('/api/social/custom-quotes/:id/accept', creatorCustomQuotes.acceptQuote);
 router.post('/api/social/custom-quotes/:id/decline', creatorCustomQuotes.declineQuote);
@@ -80,6 +83,7 @@ router.get('/api/social/stats',                 controller.getSocialStats);
 router.get('/api/social/tiktok/profile',        controller.getTikTokProfile);
 router.post('/api/social/tiktok/profile',       controller.updateTikTokProfile);
 router.post('/api/social/tiktok/package-prices', controller.updateTikTokPackagePrices);
+router.get('/api/social/instagram/pricing',     controller.getInstagramPricing);
 router.get('/api/social/youtube/pricing',       controller.getYoutubePricing);
 router.post('/api/social/youtube/pricing',      controller.updateYoutubePricing);
 
@@ -160,14 +164,14 @@ router.post('/api/social/youtube/ad-spaces/claim/verify',     claimPayment.verif
 router.get('/api/social/ad-claims/pending',                   adSpaces.getPendingClaims);
 
 // ─── Social OAuth ─────────────────────────────────────────────────────────────
-// ── Instagram connect: PAUSED (commented out until we resume Instagram) ──────
-// To restore: uncomment these lines (keep them before the generic :provider routes).
-// const instagramConnect = require('../controllers/instagramConnectController');
-// router.get('/api/connect/instagram',          instagramConnect.start);
-// router.get('/api/connect/instagram/callback', instagramConnect.callback);
-// router.get('/api/social/instagram/status',    instagramConnect.status);
-// router.post('/api/social/instagram/refresh',  instagramConnect.refresh);
-// router.post('/api/social/instagram/disconnect', instagramConnect.disconnect);
+const instagramConnect = require('../controllers/instagramConnectController');
+router.get('/api/connect/instagram',           instagramConnect.start);
+router.get('/api/connect/instagram/callback',  instagramConnect.callback);
+router.get('/api/social/instagram/status',     instagramConnect.status);
+router.post('/api/social/instagram/refresh',   instagramConnect.refresh);
+router.post('/api/social/instagram/disconnect', instagramConnect.disconnect);
+router.post('/api/social/refresh/instagram',   instagramConnect.refresh);
+router.post('/api/social/disconnect/instagram', instagramConnect.disconnect);
 router.get('/api/connect/:provider',          controller.socialConnect);
 router.get('/api/connect/:provider/callback', controller.socialConnectCallback);
 

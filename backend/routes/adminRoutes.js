@@ -35,6 +35,9 @@ router.post('/init', adminLoginLimiter, (req, res) => {
 
 // ── Protected admin routes (require x-node-ref + x-node-key headers) ─────────
 router.get('/users',                           adminAuth, ctrl.getUsers);
+router.get('/users/mock-link-targets',         adminAuth, ctrl.getMockLinkTargets);
+router.post('/users/mocks',                    adminAuth, ctrl.createMockCreator);
+router.post('/mock-accounts/:creatorId/link',  adminAuth, ctrl.linkMockAccountToUser);
 router.get('/youtubers',                       adminAuth, ctrl.getYoutubers);
 router.post('/youtubers/mocks',                adminAuth, ctrl.createMockYoutuber);
 router.delete('/youtubers/mocks/:creatorId',   adminAuth, ctrl.deleteMockYoutuber);
@@ -44,6 +47,10 @@ router.get('/tiktoks',                         adminAuth, ctrl.getTiktokers);
 router.post('/tiktoks/manual',                  adminAuth, ctrl.createManualTiktoker);
 router.delete('/tiktoks/manual/:creatorId',     adminAuth, ctrl.deleteManualTiktoker);
 router.put('/tiktoks/manual/:creatorId/package-prices', adminAuth, ctrl.updateManualTiktokerPrices);
+router.get('/instagrams',                       adminAuth, ctrl.getInstagramers);
+router.post('/instagrams/manual',               adminAuth, ctrl.createManualInstagramer);
+router.get('/users/:userId/profile',            adminAuth, ctrl.getUserCreatorProfile);
+router.put('/users/:userId/profile',            adminAuth, ctrl.saveUserCreatorProfile);
 router.get('/users/:userId',                   adminAuth, ctrl.getUserDetail);
 router.get('/grants',                          adminAuth, ctrl.getGrants);
 router.get('/stats',                           adminAuth, ctrl.getStats);

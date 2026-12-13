@@ -31,19 +31,20 @@ export default function PlatformCreatorCard({
   enablePartnerSelection?: boolean;
   selected?: boolean;
 }) {
-  const isTikTok = creator.provider === 'tiktok';
-  const platformName = isTikTok ? 'TikTok' : 'YouTube';
-  const platformIcon = isTikTok ? '/socials-icon/tiktok-icon.png' : '/socials-icon/youtube-icon.png';
+  const platform = creator.provider ?? 'youtube';
+  const isYouTube = platform === 'youtube';
+  const platformName = platform === 'instagram' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'YouTube';
+  const platformIcon = `/socials-icon/${platform}-icon.png`;
   const audienceCount = creator.followers ?? creator.subscribers ?? 0;
-  const audienceLabel = isTikTok ? 'followers' : 'subscribers';
+  const audienceLabel = isYouTube ? 'subscribers' : 'followers';
   const channelName = creator.channelName || creator.username || creator.name;
-  const identityLabel = isTikTok && creator.username
+  const identityLabel = !isYouTube && creator.username
     ? `@${creator.username.replace(/^@+/, '')}`
     : channelName;
   const video = creator.videos?.[0];
   const monthlyPrice = creator.startingPrice !== undefined
     ? creator.startingPrice
-    : isTikTok ? null : getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
+    : isYouTube ? getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice : null;
   const performanceSummary = creator.performance?.evaluable && creator.performance.medianViews !== null
     ? `${formatCount(creator.performance.medianViews)} median recent views (${Math.round((creator.performance.medianViewsToAudience ?? 0) * 100)}% of audience)`
     : null;

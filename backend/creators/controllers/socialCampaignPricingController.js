@@ -4,6 +4,7 @@ const { query } = require('../../config/db');
 const { calculateSocialCampaignPrice } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformanceMap } = require('../utils/creatorPerformance');
+const { isProfileBookingEnabled } = require('../utils/creatorProfileInvites');
 
 exports.quote = async (req, res) => {
   const selections = req.body?.items;
@@ -30,6 +31,13 @@ exports.quote = async (req, res) => {
 
   try {
     const creatorIds = [...new Set(normalized.map((selection) => Number(selection.creatorId)))];
+    const bookingStates = await Promise.all(creatorIds.map(async (creatorId) => [
+      creatorId,
+      await isProfileBookingEnabled(creatorId),
+    ]));
+    if (bookingStates.some(([, enabled]) => !enabled)) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
     const providers = [...new Set(normalized.map((selection) => selection.platform))];
     const connections = await query(
       `SELECT creator_id::text AS creator_id, provider, followers_count, tiktok_profile

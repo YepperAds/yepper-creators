@@ -9,10 +9,24 @@ const AdCategory  = require('../AdPromoter/models/CreateCategoryModel');
 const ImportAd    = require('../AdOwner/models/WebAdvertiseModel');
 const sendEmailNotification = require('./emailService');
 const { getCampaignProcessingBudget } = require('../creators/utils/processingBudgetService');
-const { TIKTOK_PACKAGES } = require('../creators/utils/socialCampaignPricing');
-const { defaultTikTokPackagePrices } = require('../creators/utils/tiktokPackagePrices');
+const {
+  TIKTOK_PACKAGES,
+  INSTAGRAM_PACKAGES,
+  calculateSocialItemPrice,
+} = require('../creators/utils/socialCampaignPricing');
+const {
+  defaultTikTokPackagePrices,
+  sanitizeTikTokPackagePrices,
+} = require('../creators/utils/tiktokPackagePrices');
 const { youtubePricingSummary } = require('../creators/utils/youtubeCreatorPrice');
 const { getActiveCreatorPricingConfig } = require('../creators/utils/creatorPricingConfig');
+const { getCreatorPerformanceMap } = require('../creators/utils/creatorPerformance');
+const {
+  createInviteLink,
+  createInviteToken,
+  hashInviteToken,
+} = require('../creators/utils/creatorProfileInvites');
+const { transferMockCreatorProfile } = require('../creators/utils/mockCreatorProfileTransfer');
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -73,12 +87,136 @@ function safeUser(u) {
     ...u, _id: u.id,
     name: u.full_name || u.username,
     isVerified: true, // creators are Google-authenticated, no separate verification flow
+    acceptsPayments: Boolean(u.accepts_payments),
     googleId: u.google_id,
     createdAt: u.created_at,
     updatedAt: u.updated_at,
   };
   delete out.password;
   return out;
+}
+
+function publicProfileUrl(username, creatorId) {
+  const frontendUrl = (process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:3000').replace(/\/+$/, '');
+  return `${frontendUrl}/creator/${encodeURIComponent(username || String(creatorId))}`;
+}
+
+function isValidProfileUrl(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(String(value).trim());
+    return ['http:', 'https:'].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
+function profilePlatformUrl(provider, username) {
+  const handle = String(username || '').trim().replace(/^@+/, '');
+  if (!handle) return null;
+  if (provider === 'youtube') return `https://www.youtube.com/@${encodeURIComponent(handle)}`;
+  if (provider === 'tiktok') return `https://www.tiktok.com/@${encodeURIComponent(handle)}`;
+  return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+}
+
+function mapProfilePlatform(row) {
+  const profile = row.tiktok_profile && typeof row.tiktok_profile === 'object' ? row.tiktok_profile : {};
+  return {
+    username: String(row.username || '').replace(/^@+/, ''),
+    profileUrl: row.profile_url || '',
+    avatarUrl: row.avatar_url || '',
+    followers: Number(row.followers_count || 0),
+    totalViews: Number(row.total_views || 0),
+    packagePrices: profile.packagePrices || null,
+    adminPackagePrices: profile.adminPackagePrices || null,
+    monthlyPrice: profile.monthlyPrice != null && Number.isInteger(Number(profile.monthlyPrice))
+      ? Number(profile.monthlyPrice)
+      : null,
+  };
+}
+
+async function getAdminCreatorProfile(creatorId) {
+  const [creatorResult, connectionResult, inviteResult, pricingConfig] = await Promise.all([
+    query(
+      `SELECT id, username, full_name, avatar, public_page_bio, what_they_do, public_page_settings,
+              public_profile_enabled, is_mock,
+              profile_invite_required, profile_invite_accepted_at
+       FROM creators WHERE id = $1 LIMIT 1`,
+      [creatorId],
+    ),
+    query(
+      `SELECT provider, username, profile_url, followers_count, avatar_url, total_views,
+              access_token, tiktok_profile, is_admin_profile
+       FROM social_connections WHERE creator_id = $1
+         AND provider IN ('tiktok', 'youtube', 'instagram')`,
+      [creatorId],
+    ),
+    query(`SELECT i.invite_nonce, i.token_hash, i.claimed_at, i.claimed_by_creator_id,
+                  claimed.full_name AS claimed_profile_name,
+                  claimed.username AS claimed_profile_username,
+                  claimed.public_profile_enabled AS claimed_profile_enabled
+           FROM creator_profile_invites i
+           LEFT JOIN creators claimed ON claimed.id = i.claimed_by_creator_id
+           WHERE i.creator_id = $1 LIMIT 1`, [creatorId]),
+    getActiveCreatorPricingConfig(),
+  ]);
+  const creator = creatorResult.rows[0];
+  if (!creator) return null;
+  const settings = typeof creator.public_page_settings === 'string'
+    ? JSON.parse(creator.public_page_settings)
+    : creator.public_page_settings || {};
+
+  const platforms = Object.fromEntries(connectionResult.rows.map((row) => [row.provider, {
+    ...mapProfilePlatform(row),
+    avatar: row.avatar_url || '',
+    adminManaged: Boolean(row.is_admin_profile),
+    oauthConnected: Boolean(row.access_token),
+  }]));
+  const youtube = platforms.youtube;
+  if (youtube) {
+    const connection = connectionResult.rows.find((row) => row.provider === 'youtube');
+    youtube.monthlyPrice = youtubePricingSummary(
+      connection?.tiktok_profile,
+      connection?.followers_count,
+      pricingConfig,
+    ).monthlyPrice;
+  }
+  const invite = inviteResult.rows[0];
+  const hasProfile = Boolean(creator.public_profile_enabled);
+  const profileTransferred = !hasProfile && Boolean(
+    creator.is_mock
+    && invite?.claimed_at
+    && invite.claimed_by_creator_id
+    && String(invite.claimed_by_creator_id) !== String(creator.id)
+    && invite.claimed_profile_enabled,
+  );
+  return {
+    id: String(creator.id),
+    name: creator.full_name || '',
+    avatarUrl: creator.avatar || '',
+    username: creator.username || '',
+    bio: creator.public_page_bio || creator.what_they_do || '',
+    whatTheyDo: creator.what_they_do || '',
+    city: settings.city || '',
+    categories: Array.isArray(settings.categories) ? settings.categories : [],
+    hasProfile,
+    profileUrl: hasProfile
+      ? publicProfileUrl(creator.username, creator.id)
+      : profileTransferred
+        ? publicProfileUrl(invite.claimed_profile_username, invite.claimed_by_creator_id)
+        : null,
+    profileTransferred,
+    profileTransferredTo: profileTransferred
+      ? invite.claimed_profile_name || invite.claimed_profile_username || 'another account'
+      : null,
+    inviteRequired: Boolean(creator.profile_invite_required),
+    inviteAcceptedAt: creator.profile_invite_accepted_at || null,
+    inviteUrl: creator.profile_invite_required && invite && !invite.claimed_at
+      ? createInviteLink(creator.id, invite.invite_nonce)
+      : null,
+    inviteUsedAt: invite?.claimed_at || null,
+    platforms,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -105,7 +243,10 @@ exports.getUsers = async (req, res) => {
 
     // Paginated creators (real signed-up users — production auth writes here, not `users`)
     const usersRes = await query(
-      `SELECT id, full_name, username, email, avatar, google_id, created_at, updated_at
+      `SELECT id, full_name, username, email, avatar, google_id, created_at, updated_at,
+              is_mock, public_profile_enabled,
+              accepts_payments,
+              profile_invite_required, profile_invite_accepted_at
        FROM creators ${where}
        ORDER BY created_at DESC
        OFFSET $${params.length + 1} LIMIT $${params.length + 2}`,
@@ -120,29 +261,642 @@ exports.getUsers = async (req, res) => {
     // websites.owner_id is TEXT, holding the creator's id
     const textIds = users.map(u => String(u.id));
 
-    const wcRes = await query(
+    const [wcRes, socialRes, inviteRes, requestsRes] = await Promise.all([
+      query(
       `SELECT owner_id, COUNT(*) AS cnt
        FROM websites
        WHERE owner_id = ANY($1::text[])
        GROUP BY owner_id`,
       [textIds]
-    );
+      ),
+      query(
+        `SELECT creator_id, provider, is_admin_profile FROM social_connections
+         WHERE creator_id = ANY($1::int[])
+           AND provider IN ('youtube', 'tiktok', 'instagram')`,
+        [users.map((user) => user.id)],
+      ),
+      query(
+        `SELECT i.creator_id, i.invite_nonce, i.token_hash, i.claimed_at, i.claimed_by_creator_id,
+                claimed.full_name AS claimed_profile_name,
+                claimed.username AS claimed_profile_username,
+                claimed.public_profile_enabled AS claimed_profile_enabled
+         FROM creator_profile_invites i
+         LEFT JOIN creators claimed ON claimed.id = i.claimed_by_creator_id
+         WHERE i.creator_id = ANY($1::int[])`,
+        [users.map((user) => user.id)],
+      ),
+      query(
+        `SELECT creator_id, COUNT(*) AS cnt
+         FROM creator_custom_quotes
+         WHERE creator_id = ANY($1::int[]) AND status = 'requested'
+         GROUP BY creator_id`,
+        [users.map((user) => user.id)],
+      ),
+    ]);
     const countMap = {};
     for (const r of wcRes.rows) countMap[r.owner_id] = parseInt(r.cnt, 10);
+    const requestCountMap = {};
+    for (const r of requestsRes.rows) requestCountMap[String(r.creator_id)] = parseInt(r.cnt, 10);
+    const connectionsByCreator = new Map();
+    for (const row of socialRes.rows) {
+      if (!connectionsByCreator.has(String(row.creator_id))) connectionsByCreator.set(String(row.creator_id), []);
+      connectionsByCreator.get(String(row.creator_id)).push(row.provider);
+    }
+    const invitesByCreator = new Map(inviteRes.rows.map((row) => [String(row.creator_id), row]));
 
     // NOTE: traffic_grants.user_id is a FK into the legacy `users` table, so it
     // can't be matched against creators.id here. Grant status is unavailable
     // for creators until that table is migrated.
-    const enriched = users.map(u => ({
-      ...safeUser(u),
-      websiteCount: countMap[String(u.id)] || 0,
-      grantStatus:  null,
-    }));
+    const enriched = users.map((u) => {
+      const invite = invitesByCreator.get(String(u.id));
+      const profileExists = Boolean(u.public_profile_enabled);
+      const profileTransferred = !profileExists && Boolean(
+        u.is_mock
+        && invite?.claimed_at
+        && invite.claimed_by_creator_id
+        && String(invite.claimed_by_creator_id) !== String(u.id)
+        && invite.claimed_profile_enabled,
+      );
+      return {
+        ...safeUser(u),
+        websiteCount: countMap[String(u.id)] || 0,
+        pendingRequestCount: requestCountMap[String(u.id)] || 0,
+        grantStatus: null,
+        profileExists,
+        profileUrl: profileExists
+          ? publicProfileUrl(u.username, u.id)
+          : profileTransferred
+            ? publicProfileUrl(invite.claimed_profile_username, invite.claimed_by_creator_id)
+            : null,
+        profileTransferred,
+        profileTransferredTo: profileTransferred
+          ? invite.claimed_profile_name || invite.claimed_profile_username || 'another account'
+          : null,
+        profilePlatforms: connectionsByCreator.get(String(u.id)) || [],
+        profileInviteRequired: Boolean(u.profile_invite_required),
+        profileInviteAcceptedAt: u.profile_invite_accepted_at || null,
+        profileInviteUrl: u.profile_invite_required && invite
+          ? createInviteLink(u.id, invite.invite_nonce)
+          : null,
+        profileInviteUsedAt: invite?.claimed_at || null,
+      };
+    });
 
     res.json({ success: true, users: enriched, total, page: parseInt(page), limit: lim });
   } catch (err) {
     console.error('getUsers error:', err);
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.getMockLinkTargets = async (req, res) => {
+  const search = String(req.query?.search || '').trim();
+  if (search.length < 2) {
+    return res.json({ success: true, data: [] });
+  }
+  try {
+    const result = await query(
+      `SELECT id, full_name, username, email, avatar
+       FROM creators
+       WHERE is_mock = FALSE
+         AND (full_name ILIKE $1 OR username ILIKE $1 OR email ILIKE $1)
+       ORDER BY full_name NULLS LAST, email
+       LIMIT 20`,
+      [`%${search}%`],
+    );
+    return res.json({
+      success: true,
+      data: result.rows.map((row) => ({
+        id: String(row.id),
+        name: row.full_name || row.username || row.email || `User ${row.id}`,
+        username: row.username || '',
+        email: row.email || '',
+        avatarUrl: row.avatar || '',
+      })),
+    });
+  } catch (error) {
+    console.error('getMockLinkTargets error:', error);
+    return res.status(500).json({ success: false, message: 'Could not search eligible user accounts' });
+  }
+};
+
+exports.linkMockAccountToUser = async (req, res) => {
+  const mockCreatorId = Number(req.params.creatorId);
+  const targetCreatorId = Number(req.body?.targetCreatorId);
+  if (!Number.isSafeInteger(mockCreatorId) || mockCreatorId <= 0
+    || !Number.isSafeInteger(targetCreatorId) || targetCreatorId <= 0) {
+    return res.status(400).json({ success: false, message: 'Select a valid mock creator and user account' });
+  }
+  if (mockCreatorId === targetCreatorId) {
+    return res.status(400).json({ success: false, message: 'A mock creator cannot be linked to itself' });
+  }
+
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    const mockResult = await client.query(
+      `SELECT id, full_name, username, avatar, public_page_bio, what_they_do,
+              public_page_settings, is_mock, public_profile_enabled
+       FROM creators WHERE id = $1 FOR UPDATE`,
+      [mockCreatorId],
+    );
+    const mockCreator = mockResult.rows[0];
+    if (!mockCreator || !mockCreator.is_mock) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'Mock creator account not found' });
+    }
+
+    const targetResult = await client.query(
+      `SELECT id, is_mock, full_name FROM creators WHERE id = $1 FOR UPDATE`,
+      [targetCreatorId],
+    );
+    if (!targetResult.rowCount || targetResult.rows[0].is_mock) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'Select an existing signed-up user account' });
+    }
+
+    const inviteResult = await client.query(
+      `SELECT claimed_by_creator_id, claimed_at
+       FROM creator_profile_invites WHERE creator_id = $1 FOR UPDATE`,
+      [mockCreatorId],
+    );
+    const invite = inviteResult.rows[0];
+    if (invite?.claimed_at) {
+      await client.query('ROLLBACK');
+      if (String(invite.claimed_by_creator_id) === String(targetCreatorId)) {
+        return res.json({ success: true, alreadyLinked: true, targetCreatorId: String(targetCreatorId) });
+      }
+      return res.status(409).json({ success: false, message: 'This mock creator has already been linked to another account' });
+    }
+
+    await transferMockCreatorProfile(client, mockCreator, targetCreatorId);
+    if (invite) {
+      await client.query(
+        `UPDATE creator_profile_invites
+         SET claimed_by_creator_id = $2, claimed_at = NOW()
+         WHERE creator_id = $1 AND claimed_at IS NULL`,
+        [mockCreatorId, targetCreatorId],
+      );
+    } else {
+      const nonce = crypto.randomUUID();
+      const token = createInviteToken(mockCreatorId, nonce);
+      await client.query(
+        `INSERT INTO creator_profile_invites
+           (creator_id, invite_nonce, token_hash, claimed_by_creator_id, claimed_at)
+         VALUES ($1,$2,$3,$4,NOW())`,
+        [mockCreatorId, nonce, hashInviteToken(token), targetCreatorId],
+      );
+    }
+    await client.query('COMMIT');
+    return res.json({
+      success: true,
+      alreadyLinked: false,
+      targetCreatorId: String(targetCreatorId),
+      targetName: targetResult.rows[0].full_name || '',
+    });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    if (error.code === '23505') {
+      return res.status(409).json({ success: false, message: 'A profile name or social account is already in use' });
+    }
+    console.error('linkMockAccountToUser error:', error);
+    return res.status(500).json({ success: false, message: 'Could not link this mock creator to the user account' });
+  } finally {
+    client.release();
+  }
+};
+
+exports.createMockCreator = async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const avatar = String(req.body?.avatarUrl || '').trim();
+  const whatTheyDo = String(req.body?.whatTheyDo || '').trim();
+  const platforms = req.body?.platforms;
+  const providers = ['youtube', 'tiktok', 'instagram'];
+
+  const parseCount = (value, label, max = Number.MAX_SAFE_INTEGER) => {
+    if (value === '' || value === null || value === undefined) {
+      throw Object.assign(new Error(`${label} is required`), { status: 400 });
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > max) {
+      throw Object.assign(new Error(`${label} must be a non-negative whole number`), { status: 400 });
+    }
+    return parsed;
+  };
+  const parseUrl = (value, label, allowedHosts = null) => {
+    if (!value) return null;
+    try {
+      const url = new URL(String(value).trim());
+      if (!['http:', 'https:'].includes(url.protocol)
+        || (allowedHosts && !allowedHosts.includes(url.hostname.toLowerCase()))) throw new Error();
+      return url.toString();
+    } catch {
+      throw Object.assign(new Error(`${label} must be a valid ${allowedHosts ? 'platform' : 'HTTP(S)'} URL`), { status: 400 });
+    }
+  };
+  const parseImage = (value, label) => {
+    const url = parseUrl(value, label);
+    if (!url) throw Object.assign(new Error(`${label} is required`), { status: 400 });
+    return url;
+  };
+  const parsePackagePrices = (provider, input) => {
+    const packages = provider === 'tiktok' ? TIKTOK_PACKAGES : INSTAGRAM_PACKAGES;
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw Object.assign(new Error(`Enter every ${provider} package price`), { status: 400 });
+    }
+    return Object.fromEntries(packages.map(({ code }) => {
+      const price = Number(input[code]);
+      if (!Number.isSafeInteger(price) || price < 500 || price > 50_000_000) {
+        throw Object.assign(new Error(`${provider} ${code.replaceAll('_', ' ')} price must be between RWF 500 and RWF 50,000,000`), { status: 400 });
+      }
+      return [code, price];
+    }));
+  };
+
+  if (!name || name.length > 255 || whatTheyDo.length > 100) {
+    return res.status(400).json({ success: false, message: 'Enter a display name (255 characters max) and a short creator description (100 characters max)' });
+  }
+  if (!platforms || typeof platforms !== 'object' || Array.isArray(platforms)) {
+    return res.status(400).json({ success: false, message: 'Select at least one social platform' });
+  }
+
+  let creatorAvatar;
+  const normalized = {};
+  try {
+    creatorAvatar = parseImage(avatar, 'Creator profile image URL');
+    for (const provider of providers) {
+      const input = platforms[provider];
+      if (!input?.enabled) continue;
+
+      const platformAvatar = parseImage(input.avatarUrl, `${provider} profile image URL`);
+      const username = String(provider === 'youtube' ? input.channelName : input.username || '')
+        .trim()
+        .replace(/^@+/, '');
+      if (!username || username.length > 255) {
+        throw Object.assign(new Error(`Enter a ${provider} ${provider === 'youtube' ? 'channel name' : 'username'}`), { status: 400 });
+      }
+      if (provider !== 'youtube' && !/^[a-zA-Z0-9._]+$/.test(username)) {
+        throw Object.assign(new Error(`Enter a valid ${provider} username`), { status: 400 });
+      }
+      const followers = parseCount(provider === 'youtube' ? input.subscribers : input.followers,
+        provider === 'youtube' ? 'YouTube subscribers' : `${provider} followers`, 2_147_483_647);
+      const totalViews = provider === 'youtube' || (input.totalViews !== '' && input.totalViews != null)
+        ? parseCount(input.totalViews, `${provider} total views`)
+        : 0;
+      const profileUrl = parseUrl(input.profileUrl, `${provider} profile URL`, provider === 'youtube'
+        ? ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be']
+        : provider === 'tiktok'
+          ? ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']
+          : ['instagram.com', 'www.instagram.com']);
+      const videoUrl = parseUrl(input.featuredContentUrl, `${provider} featured content URL`, provider === 'youtube'
+        ? ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be']
+        : provider === 'tiktok'
+          ? ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']
+          : ['instagram.com', 'www.instagram.com']);
+      const thumbnailUrl = parseUrl(input.featuredThumbnailUrl, `${provider} content thumbnail URL`);
+
+      normalized[provider] = {
+        username,
+        followers,
+        totalViews,
+        profileUrl: profileUrl || (provider === 'tiktok'
+          ? `https://www.tiktok.com/@${encodeURIComponent(username)}`
+          : provider === 'instagram'
+            ? `https://www.instagram.com/${encodeURIComponent(username)}/`
+            : null),
+        avatarUrl: platformAvatar,
+        videoUrl,
+        thumbnailUrl,
+        packagePrices: provider === 'youtube' ? null : parsePackagePrices(provider, input.packagePrices),
+      };
+    }
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+
+  if (Object.keys(normalized).length === 0) {
+    return res.status(400).json({ success: false, message: 'Select at least one social platform' });
+  }
+
+  const mockId = crypto.randomUUID();
+  const usernameSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30) || 'creator';
+  const creatorUsername = `mock_${usernameSlug}_${mockId.slice(0, 8)}`;
+  let client;
+  try {
+    client = await getClient();
+    await client.query('BEGIN');
+    const inserted = await client.query(
+      `INSERT INTO creators
+         (google_id, email, full_name, avatar, username, what_they_do, public_page_bio,
+          is_mock, accepts_payments, public_profile_enabled)
+       VALUES ($1,$2,$3,$4,$5,$6,$6,TRUE,FALSE,TRUE)
+       RETURNING id`,
+      [
+        `manual-creator:${mockId}`,
+        `manual-creator-${mockId}@mock.yepper.invalid`,
+        name,
+        creatorAvatar,
+        creatorUsername,
+        whatTheyDo || null,
+      ],
+    );
+    const creatorId = inserted.rows[0].id;
+
+    for (const [provider, platform] of Object.entries(normalized)) {
+      const profile = provider === 'youtube'
+        ? {}
+        : provider === 'tiktok'
+          ? {
+            postsPerWeek: 1,
+            sponsoredPostsPerMonth: 1,
+            enabledPackages: TIKTOK_PACKAGES.map((item) => item.code),
+            packagePrices: Object.fromEntries(Object.entries(platform.packagePrices)
+              .filter(([code]) => code !== 'advertiser_image_post')),
+            adminPackagePrices: {
+              advertiser_image_post: platform.packagePrices.advertiser_image_post,
+            },
+          }
+          : { adminPackagePrices: platform.packagePrices };
+      await client.query(
+        `INSERT INTO social_connections
+           (creator_id, provider, username, followers_count, profile_url, avatar_url,
+            total_views, total_posts, tiktok_profile, is_admin_profile)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8::jsonb,TRUE)`,
+        [
+          creatorId,
+          provider,
+          platform.username,
+          platform.followers,
+          platform.profileUrl,
+          platform.avatarUrl,
+          platform.totalViews,
+          JSON.stringify(profile),
+        ],
+      );
+      if (platform.videoUrl) {
+        await client.query(
+          `INSERT INTO social_video_stats
+             (creator_id, provider, title, thumbnail_url, video_url, fetched_at)
+           VALUES ($1,$2,$3,$4,$5,NOW())`,
+          [
+            creatorId,
+            provider,
+            `Featured ${provider} content`,
+            platform.thumbnailUrl,
+            platform.videoUrl,
+          ],
+        );
+      }
+    }
+    await client.query('COMMIT');
+    return res.status(201).json({ success: true, creatorId });
+  } catch (error) {
+    await client?.query('ROLLBACK').catch(() => {});
+    if (error.code === '23505') {
+      return res.status(409).json({ success: false, message: 'A mock creator with these account details already exists' });
+    }
+    console.error('createMockCreator error:', error);
+    return res.status(500).json({ success: false, message: 'Could not create mock creator' });
+  } finally {
+    client?.release();
+  }
+};
+
+exports.getUserCreatorProfile = async (req, res) => {
+  const creatorId = Number(req.params.userId);
+  if (!Number.isSafeInteger(creatorId) || creatorId <= 0) {
+    return res.status(400).json({ success: false, message: 'Invalid user ID' });
+  }
+  try {
+    const profile = await getAdminCreatorProfile(creatorId);
+    if (!profile) return res.status(404).json({ success: false, message: 'User not found' });
+    return res.json({ success: true, profile });
+  } catch (error) {
+    console.error('getUserCreatorProfile error:', error);
+    return res.status(500).json({ success: false, message: 'Could not load creator profile' });
+  }
+};
+
+exports.saveUserCreatorProfile = async (req, res) => {
+  const creatorId = Number(req.params.userId);
+  if (!Number.isSafeInteger(creatorId) || creatorId <= 0) {
+    return res.status(400).json({ success: false, message: 'Invalid user ID' });
+  }
+
+  const name = String(req.body?.name || '').trim();
+  const username = String(req.body?.username || '').trim().replace(/^@+/, '');
+  const bio = String(req.body?.bio || '').trim();
+  const whatTheyDo = String(req.body?.whatTheyDo || '').trim();
+  const creatorAvatar = String(req.body?.avatarUrl || '').trim();
+  const city = String(req.body?.city || '').trim();
+  if (req.body?.categories !== undefined && !Array.isArray(req.body.categories)) {
+    return res.status(400).json({ success: false, message: 'Categories must be a list' });
+  }
+  const categories = Array.isArray(req.body?.categories)
+    ? [...new Set(req.body.categories.map((category) => String(category).trim()).filter(Boolean))]
+    : [];
+  const platforms = req.body?.platforms;
+  if (!name || name.length > 255 || !username || username.length > 50
+    || !/^[A-Za-z0-9._-]+$/.test(username) || bio.length > 160 || whatTheyDo.length > 100
+    || !isValidProfileUrl(creatorAvatar) || !creatorAvatar
+    || city.length > 100 || categories.length > 10 || categories.some((category) => category.length > 40)
+    || !platforms || typeof platforms !== 'object' || Array.isArray(platforms)) {
+    return res.status(400).json({ success: false, message: 'Check the name, profile URL, bio, and platform details' });
+  }
+
+  const normalizedPlatforms = {};
+  for (const provider of ['tiktok', 'youtube', 'instagram']) {
+    const input = platforms[provider] || {};
+    const handle = String(input.username || '').trim().replace(/^@+/, '');
+    const profileUrl = String(input.profileUrl || '').trim();
+    const avatarUrl = String(input.avatarUrl || '').trim();
+    const followers = input.followers === '' || input.followers == null ? 0 : Number(input.followers);
+    const totalViews = input.totalViews === '' || input.totalViews == null ? 0 : Number(input.totalViews);
+    if (handle.length > 255 || profileUrl.length > 2048 || !isValidProfileUrl(profileUrl)
+      || (handle && (!avatarUrl || avatarUrl.length > 2048 || !isValidProfileUrl(avatarUrl)))
+      || !Number.isSafeInteger(followers) || followers < 0 || followers > 2_000_000_000) {
+      return res.status(400).json({ success: false, message: `Check the ${provider} account details` });
+    }
+    if (!Number.isSafeInteger(totalViews) || totalViews < 0) {
+      return res.status(400).json({ success: false, message: `Check the ${provider} total views` });
+    }
+    if (handle) {
+      normalizedPlatforms[provider] = {
+        username: handle,
+        profileUrl: profileUrl || profilePlatformUrl(provider, handle),
+        avatarUrl,
+        followers,
+        totalViews,
+        input,
+      };
+    }
+  }
+
+  let tiktokPackagePrices = null;
+  if (normalizedPlatforms.tiktok) {
+    const rawPrices = platforms.tiktok.packagePrices;
+    const pricesInput = rawPrices && typeof rawPrices === 'object'
+      ? rawPrices
+      : defaultTikTokPackagePrices(normalizedPlatforms.tiktok.followers);
+    const validated = sanitizeTikTokPackagePrices(pricesInput);
+    if (validated.error) return res.status(400).json({ success: false, message: validated.error });
+    tiktokPackagePrices = validated.prices;
+  }
+  let instagramPackagePrices = null;
+  if (normalizedPlatforms.instagram) {
+    const rawPrices = platforms.instagram.packagePrices;
+    const hasAnyPrice = rawPrices && typeof rawPrices === 'object'
+      && INSTAGRAM_PACKAGES.some((item) => String(rawPrices[item.code] ?? '').trim());
+    const hasAllPrices = rawPrices && typeof rawPrices === 'object'
+      && INSTAGRAM_PACKAGES.every((item) => String(rawPrices[item.code] ?? '').trim());
+    if (hasAnyPrice && !hasAllPrices) {
+      return res.status(400).json({ success: false, message: 'Enter all Instagram package prices, or leave them all blank to use the default prices.' });
+    }
+    if (hasAllPrices) {
+      instagramPackagePrices = {};
+      for (const { code } of INSTAGRAM_PACKAGES) {
+        const price = Number(rawPrices[code]);
+        if (!Number.isSafeInteger(price) || price < 500 || price > 50_000_000) {
+          return res.status(400).json({ success: false, message: 'Instagram package prices must be between RWF 500 and RWF 50,000,000' });
+        }
+        instagramPackagePrices[code] = price;
+      }
+    }
+  }
+  if (normalizedPlatforms.youtube && platforms.youtube.monthlyPrice !== undefined
+    && platforms.youtube.monthlyPrice !== null && platforms.youtube.monthlyPrice !== '') {
+    const price = Number(platforms.youtube.monthlyPrice);
+    if (!Number.isSafeInteger(price) || price < 500 || price > 50_000_000) {
+      return res.status(400).json({ success: false, message: 'YouTube price must be between RWF 500 and RWF 50,000,000' });
+    }
+  }
+
+  let client;
+  let inviteCreated = false;
+  try {
+    client = await getClient();
+    await client.query('BEGIN');
+    const creatorResult = await client.query(
+      `SELECT id, profile_invite_accepted_at
+       FROM creators WHERE id = $1 FOR UPDATE`,
+      [creatorId],
+    );
+    if (!creatorResult.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    const usernameConflict = await client.query(
+      `SELECT id FROM creators WHERE LOWER(username) = LOWER($1) AND id <> $2 LIMIT 1`,
+      [username, creatorId],
+    );
+    if (usernameConflict.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ success: false, message: 'That public profile name is already in use' });
+    }
+    if (!normalizedPlatforms.tiktok && !normalizedPlatforms.youtube && !normalizedPlatforms.instagram) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ success: false, message: 'Add at least one supported social profile' });
+    }
+
+    await client.query(
+      `UPDATE creators SET
+         full_name = $2, username = $3, avatar = $4, public_page_bio = $5, what_they_do = $6,
+         public_page_settings = COALESCE(public_page_settings, '{}'::jsonb) ||
+           jsonb_build_object('city', $7::text, 'categories', $8::jsonb),
+         public_profile_enabled = TRUE,
+         profile_invite_required = TRUE,
+         updated_at = NOW()
+       WHERE id = $1`,
+      [creatorId, name, username, creatorAvatar, bio || null, whatTheyDo || null, city, JSON.stringify(categories)],
+    );
+
+    for (const [provider, platform] of Object.entries(normalizedPlatforms)) {
+      const currentConnectionResult = await client.query(
+        `SELECT tiktok_profile FROM social_connections
+         WHERE creator_id = $1 AND provider = $2 FOR UPDATE`,
+        [creatorId, provider],
+      );
+      const existingProfile = currentConnectionResult.rows[0]?.tiktok_profile || {};
+      let profilePatch = {};
+      if (provider === 'tiktok') {
+        profilePatch = {
+          packagePrices: tiktokPackagePrices,
+          ...(currentConnectionResult.rowCount ? {} : {
+            enabledPackages: TIKTOK_PACKAGES.map((item) => item.code),
+            postsPerWeek: 1,
+            sponsoredPostsPerMonth: 1,
+          }),
+        };
+      } else if (provider === 'youtube' && platforms.youtube.monthlyPrice !== undefined
+        && platforms.youtube.monthlyPrice !== null && platforms.youtube.monthlyPrice !== '') {
+        profilePatch.monthlyPrice = Number(platforms.youtube.monthlyPrice);
+      } else if (provider === 'instagram' && instagramPackagePrices) {
+        profilePatch.adminPackagePrices = instagramPackagePrices;
+      }
+      const profile = { ...existingProfile, ...profilePatch };
+
+      await client.query(
+        `INSERT INTO social_connections
+           (creator_id, provider, username, followers_count, profile_url, avatar_url,
+            access_token, refresh_token, total_views, total_posts, tiktok_profile, is_admin_profile)
+         VALUES ($1,$2,$3,$4,$5,$6,NULL,NULL,$7,0,$8::jsonb,TRUE)
+         ON CONFLICT (creator_id, provider) DO UPDATE SET
+           username = CASE WHEN social_connections.access_token IS NULL THEN EXCLUDED.username ELSE social_connections.username END,
+           followers_count = CASE WHEN social_connections.access_token IS NULL THEN EXCLUDED.followers_count ELSE social_connections.followers_count END,
+           profile_url = CASE WHEN social_connections.access_token IS NULL THEN EXCLUDED.profile_url ELSE social_connections.profile_url END,
+           avatar_url = CASE WHEN social_connections.access_token IS NULL THEN EXCLUDED.avatar_url ELSE social_connections.avatar_url END,
+           total_views = CASE WHEN social_connections.access_token IS NULL THEN EXCLUDED.total_views ELSE social_connections.total_views END,
+           tiktok_profile = EXCLUDED.tiktok_profile,
+           is_admin_profile = CASE WHEN social_connections.access_token IS NULL THEN TRUE ELSE social_connections.is_admin_profile END`,
+        [creatorId, provider, platform.username, platform.followers, platform.profileUrl, platform.avatarUrl, platform.totalViews, JSON.stringify(profile)],
+      );
+    }
+
+    for (const provider of ['tiktok', 'youtube', 'instagram']) {
+      if (!normalizedPlatforms[provider]) {
+        await client.query(
+          `DELETE FROM social_connections
+           WHERE creator_id = $1 AND provider = $2 AND is_admin_profile = TRUE`,
+          [creatorId, provider],
+        );
+      }
+    }
+
+    if (!creatorResult.rows[0].profile_invite_accepted_at) {
+      const inviteResult = await client.query(
+        `SELECT creator_id FROM creator_profile_invites WHERE creator_id = $1`,
+        [creatorId],
+      );
+      if (!inviteResult.rowCount) {
+        const nonce = crypto.randomUUID();
+        const token = createInviteToken(creatorId, nonce);
+        await client.query(
+          `INSERT INTO creator_profile_invites (creator_id, invite_nonce, token_hash)
+           VALUES ($1,$2,$3)`,
+          [creatorId, nonce, hashInviteToken(token)],
+        );
+        inviteCreated = true;
+      }
+    }
+
+    await client.query('COMMIT');
+  } catch (error) {
+    await client?.query('ROLLBACK').catch(() => {});
+    if (error.code === '23505') {
+      return res.status(409).json({ success: false, message: 'That profile or social account is already in use' });
+    }
+    console.error('saveUserCreatorProfile error:', error);
+    return res.status(500).json({ success: false, message: 'Could not save creator profile' });
+  } finally {
+    client?.release();
+  }
+
+  try {
+    const profile = await getAdminCreatorProfile(creatorId);
+    return res.json({ success: true, profile, inviteCreated });
+  } catch (error) {
+    console.error('saveUserCreatorProfile response error:', error);
+    return res.status(500).json({ success: false, message: 'Profile was saved but could not be reloaded' });
   }
 };
 
@@ -254,8 +1008,7 @@ exports.getTiktokers = async (req, res) => {
       enabledPackages: Array.isArray(row.tiktok_profile?.enabledPackages)
         ? row.tiktok_profile.enabledPackages
         : TIKTOK_PACKAGES.map((item) => item.code),
-      // Prices per package (creator-set, or spreadsheet defaults), and the
-      // Yepper-set Image Post price is left to the pricing config.
+      // Prices per package, including a custom image-post rate for mock creators.
       ...require('../creators/controllers/creatorController').tiktokPricingSummary(row.tiktok_profile, row.followers),
       connectedAt: row.connected_at,
     }));
@@ -263,6 +1016,165 @@ exports.getTiktokers = async (req, res) => {
   } catch (err) {
     console.error('getTiktokers error:', err);
     return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.getInstagramers = async (req, res) => {
+  try {
+    const { search = '', page = 1, limit = 20 } = req.query;
+    const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+    const lim = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const offset = (pageNumber - 1) * lim;
+    const params = [];
+    let where = '';
+    if (search) {
+      params.push(`%${String(search).trim()}%`);
+      where = `WHERE c.full_name ILIKE $1 OR c.email ILIKE $1 OR c.username ILIKE $1 OR sc.username ILIKE $1`;
+    }
+
+    const countRes = await query(
+      `SELECT COUNT(*) FROM creators c
+       JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = 'instagram'
+       ${where}`,
+      params,
+    );
+    const result = await query(
+      `SELECT c.id, c.full_name, c.username, c.email, c.avatar, c.created_at, c.is_mock,
+              c.accepts_payments, sc.username AS instagram_username,
+              sc.profile_url AS profile_url, sc.avatar_url AS profile_avatar,
+              sc.followers_count, sc.connected_at, sc.tiktok_profile
+       FROM creators c
+       JOIN social_connections sc ON sc.creator_id = c.id AND sc.provider = 'instagram'
+       ${where}
+       ORDER BY sc.connected_at DESC
+       OFFSET $${params.length + 1} LIMIT $${params.length + 2}`,
+      [...params, offset, lim],
+    );
+    const pricingConfig = await getActiveCreatorPricingConfig();
+    const performanceByCreator = await getCreatorPerformanceMap(
+      result.rows.map((row) => ({
+        creatorId: row.id,
+        platform: 'instagram',
+        audienceCount: Number(row.followers_count || 0),
+      })),
+      pricingConfig,
+    );
+    const instagramers = result.rows.map((row) => {
+      const followers = Number(row.followers_count || 0);
+      const tier = pricingConfig.instagram.tiers.find((item) => (
+        followers >= item.min && (item.max === null || followers <= item.max)
+      )) || pricingConfig.instagram.tiers[0];
+      const performance = performanceByCreator.get(`${row.id}:instagram`);
+      return {
+        ...safeUser(row),
+        instagramUsername: row.instagram_username,
+        profileUrl: row.profile_url,
+        profileAvatar: row.profile_avatar,
+        followers,
+        priceTier: tier.name,
+        packages: INSTAGRAM_PACKAGES.map((item) => ({
+          ...item,
+          monthlyPrice: calculateSocialItemPrice({
+            platform: 'instagram',
+            audienceCount: followers,
+            packageCode: item.code,
+            performanceMultiplier: performance.multiplier,
+            pricingConfig,
+            tiktokProfile: row.tiktok_profile,
+          }).monthlyPrice,
+        })),
+        isManuallyAdded: Boolean(row.is_mock),
+        acceptsPayments: Boolean(row.accepts_payments),
+        connectedAt: row.connected_at,
+      };
+    });
+    return res.json({
+      success: true,
+      instagramers,
+      total: parseInt(countRes.rows[0].count, 10),
+      page: pageNumber,
+      limit: lim,
+    });
+  } catch (err) {
+    console.error('getInstagramers error:', err);
+    return res.status(500).json({ success: false, message: 'Could not load Instagram profiles' });
+  }
+};
+
+exports.createManualInstagramer = async (req, res) => {
+  const { channelName, username, followers, avatarUrl } = req.body || {};
+  const name = typeof channelName === 'string' ? channelName.trim() : '';
+  const handle = typeof username === 'string' ? username.trim().replace(/^@+/, '') : '';
+  if (!name || name.length > 255) {
+    return res.status(400).json({ success: false, message: 'Display name is required and must be 255 characters or fewer' });
+  }
+  if (!handle || handle.length > 30 || !/^[a-zA-Z0-9._]+$/.test(handle)) {
+    return res.status(400).json({ success: false, message: 'Enter a valid Instagram username (letters, numbers, periods, or underscores)' });
+  }
+
+  const parseFollowers = () => {
+    if (followers === undefined || followers === null || followers === '') return 0;
+    const parsed = Number(followers);
+    if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 2_147_483_647) {
+      throw Object.assign(new Error('Followers must be a non-negative whole number'), { status: 400 });
+    }
+    return parsed;
+  };
+  const parseAvatarUrl = () => {
+    if (!avatarUrl) return null;
+    try {
+      const url = new URL(String(avatarUrl).trim());
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+      return url.toString();
+    } catch {
+      throw Object.assign(new Error('Avatar URL must be a valid HTTP(S) URL'), { status: 400 });
+    }
+  };
+
+  let connection;
+  try {
+    const followerCount = parseFollowers();
+    const imageUrl = parseAvatarUrl();
+    const { randomUUID } = require('crypto');
+    const mockId = randomUUID();
+    connection = await getClient();
+    await connection.query('BEGIN');
+    const creatorRes = await connection.query(
+      `INSERT INTO creators (google_id, email, full_name, avatar, username, is_mock, accepts_payments)
+       VALUES ($1,$2,$3,$4,$5,TRUE,FALSE) RETURNING id`,
+      [
+        `manual-instagram:${mockId}`,
+        `manual-instagram-${mockId}@profiles.yepper.invalid`,
+        name,
+        imageUrl,
+        `manual_instagram_${mockId.slice(0, 8)}`,
+      ],
+    );
+    const creatorId = creatorRes.rows[0].id;
+    await connection.query(
+      `INSERT INTO social_connections
+         (creator_id, provider, username, followers_count, profile_url, avatar_url,
+          total_views, total_posts, is_admin_profile)
+       VALUES ($1,'instagram',$2,$3,$4,$5,0,0,TRUE)`,
+      [
+        creatorId,
+        handle,
+        followerCount,
+        `https://www.instagram.com/${encodeURIComponent(handle)}/`,
+        imageUrl,
+      ],
+    );
+    await connection.query('COMMIT');
+    return res.status(201).json({ success: true, creatorId });
+  } catch (err) {
+    if (connection) await connection.query('ROLLBACK');
+    console.error('createManualInstagramer error:', err);
+    return res.status(err.status || 500).json({
+      success: false,
+      message: err.message || 'Could not add Instagram creator',
+    });
+  } finally {
+    if (connection) connection.release();
   }
 };
 
@@ -571,7 +1483,10 @@ exports.getUserDetail = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
     // websites.owner_id is TEXT, holding the creator's id
-    const websites = await Website.findByOwner(String(userId));
+    const [websites, creatorProfile] = await Promise.all([
+      Website.findByOwner(String(userId)),
+      getAdminCreatorProfile(userId),
+    ]);
 
     // traffic_grants.user_id is a uuid column tied to the legacy `users` table.
     // Creator ids are plain integers, so they'd never match — querying it would
@@ -598,7 +1513,13 @@ exports.getUserDetail = async (req, res) => {
       } : null,
     }));
 
-    res.json({ success: true, user: safeUser(user), websites: safeWebsites, grants: safeGrants });
+    res.json({
+      success: true,
+      user: safeUser(user),
+      websites: safeWebsites,
+      grants: safeGrants,
+      creatorProfile,
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

@@ -2,8 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
-
-const BASE = process.env.REACT_APP_API_URL || 'https://yepper-creators-api.onrender.com';
+import { BASE } from '../utils/adminApi';
 
 export default function AdminLogin() {
   const { login }       = useAdminAuth();
@@ -54,18 +53,18 @@ export default function AdminLogin() {
         {/* Top status bar */}
         <div style={styles.statusBar}>
           <span style={styles.statusDot} />
-          <span style={{ color: 'rgba(74,222,128,0.5)', fontSize: 10, letterSpacing: 2 }}>
-            SYS:DIAG // v2.4.1
+          <span style={{ color: 'rgba(232,71,43,0.7)', fontSize: 10, letterSpacing: 2 }}>
+            YEPPER ADMIN
           </span>
-          <span style={{ marginLeft: 'auto', color: '#1e3a2a', fontSize: 10 }}>
+          <span style={{ marginLeft: 'auto', color: '#a1a1aa', fontSize: 10 }}>
             {new Date().toISOString().slice(0, 19).replace('T', ' ')}
           </span>
         </div>
 
         <div style={styles.header}>
-          <div style={styles.title}>Node Configuration</div>
+          <div style={styles.title}>Welcome back</div>
           <div style={styles.subtitle}>
-            Restricted diagnostic interface{dots}
+            Sign in to your admin workspace{dots}
           </div>
         </div>
 
@@ -93,7 +92,7 @@ export default function AdminLogin() {
           <div style={{ marginBottom: 24 }}>
             <label style={styles.label}>
               Auth cipher
-              <span style={{ marginLeft: 8, color: '#1e3a2a', fontSize: 9, letterSpacing: 1 }}>
+              <span style={{ marginLeft: 8, color: '#71717a', fontSize: 9, letterSpacing: 1 }}>
                 [ENCRYPTED]
               </span>
             </label>
@@ -130,16 +129,16 @@ export default function AdminLogin() {
             }}
           >
             {loading
-              ? `> Authenticating${dots}`
-              : '> Initialize Session _'}
+            ? `Authenticating${dots}`
+            : 'Sign in'}
           </button>
         </form>
 
         {/* Footer */}
         <div style={styles.footer}>
-          <span>INTERNAL USE ONLY</span>
+          <span>ADMIN WORKSPACE</span>
           <span>·</span>
-          <span>UNAUTHORIZED ACCESS PROHIBITED</span>
+          <span>SECURE ACCESS</span>
         </div>
       </div>
     </div>
@@ -147,19 +146,20 @@ export default function AdminLogin() {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const MONO = '"SF Mono","Fira Code","Cascadia Code",Menlo,Consolas,monospace';
-const GREEN = 'rgba(74,222,128,';
+const MONO = 'Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+const GREEN = 'rgba(232,71,43,';
 
 const styles = {
   page: {
     minHeight: '100vh',
-    background: '#050a06',
+    background: '#08080c',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontFamily: MONO,
     position: 'relative',
-    overflow: 'hidden',
+    overflow: 'auto',
+    padding: 20,
   },
   grid: {
     position: 'fixed',
@@ -174,12 +174,13 @@ const styles = {
     pointerEvents: 'none',
   },
   card: {
-    width: 420,
-    border: `1px solid ${GREEN}0.18)`,
-    borderRadius: 4,
-    background: 'rgba(5,12,7,0.97)',
-    padding: '28px 32px 24px',
-    boxShadow: `0 0 60px ${GREEN}0.04), 0 0 0 1px ${GREEN}0.06)`,
+    width: '100%',
+    maxWidth: 440,
+    border: '1px solid rgba(255,255,255,0.08)',
+    borderRadius: 12,
+    background: '#14141b',
+    padding: 'clamp(22px, 6vw, 34px)',
+    boxShadow: '0 24px 70px rgba(0,0,0,0.32)',
     position: 'relative',
     zIndex: 1,
   },
@@ -189,42 +190,43 @@ const styles = {
     gap: 8,
     marginBottom: 20,
     paddingBottom: 12,
-    borderBottom: `1px solid ${GREEN}0.06)`,
+    borderBottom: '1px solid rgba(255,255,255,0.08)',
   },
   statusDot: {
     display: 'inline-block',
     width: 6,
     height: 6,
     borderRadius: '50%',
-    background: GREEN + '0.7)',
-    boxShadow: `0 0 8px ${GREEN}0.5)`,
+    background: GREEN + '0.9)',
+    boxShadow: `0 0 10px ${GREEN}0.45)`,
   },
   header: {
     marginBottom: 20,
   },
   title: {
-    color: '#dcfce7',
-    fontSize: 20,
+    color: '#f4f4f5',
+    fontFamily: '"Bricolage Grotesque", Inter, ui-sans-serif, system-ui, sans-serif',
+    fontSize: 26,
     fontWeight: 700,
     letterSpacing: -0.5,
     marginBottom: 6,
   },
   subtitle: {
-    color: '#1e4a2e',
-    fontSize: 12,
-    letterSpacing: 0.5,
+    color: '#a1a1aa',
+    fontSize: 13,
+    letterSpacing: 0,
     minHeight: 16,
   },
   divider: {
     height: 1,
-    background: `${GREEN}0.2)`,
+    background: 'rgba(255,255,255,0.08)',
     marginBottom: 24,
   },
   label: {
     display: 'block',
-    color: '#166534',
-    fontSize: 10,
-    letterSpacing: 2,
+    color: '#a1a1aa',
+    fontSize: 11,
+    letterSpacing: 0.06,
     textTransform: 'uppercase',
     marginBottom: 8,
     fontFamily: MONO,
@@ -232,13 +234,13 @@ const styles = {
   inputWrapper: {
     display: 'flex',
     alignItems: 'center',
-    border: `1px solid ${GREEN}0.12)`,
-    borderRadius: 3,
-    background: 'rgba(0,0,0,0.4)',
+    border: '1px solid rgba(255,255,255,0.09)',
+    borderRadius: 8,
+    background: '#1a1a22',
     transition: 'border-color 0.2s',
   },
   inputPrefix: {
-    color: GREEN + '0.5)',
+    color: GREEN + '0.9)',
     fontSize: 16,
     paddingLeft: 12,
     paddingRight: 4,
@@ -249,55 +251,55 @@ const styles = {
     background: 'transparent',
     border: 'none',
     outline: 'none',
-    padding: '10px 12px 10px 4px',
-    fontSize: 13,
-    color: '#86efac',
+    padding: '12px 12px 12px 4px',
+    fontSize: 14,
+    color: '#f4f4f5',
     fontFamily: MONO,
-    letterSpacing: 0.8,
+    letterSpacing: 0,
   },
   errorBox: {
     color: '#fca5a5',
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.3,
     marginBottom: 18,
     padding: '9px 12px',
-    background: 'rgba(239,68,68,0.06)',
-    border: '1px solid rgba(239,68,68,0.15)',
-    borderRadius: 3,
+    background: 'rgba(239,68,68,0.1)',
+    border: '1px solid rgba(239,68,68,0.24)',
+    borderRadius: 8,
     fontFamily: MONO,
     lineHeight: 1.5,
   },
   btn: {
     width: '100%',
     border: 'none',
-    borderRadius: 3,
-    padding: '12px 0',
-    fontSize: 12,
+    borderRadius: 8,
+    padding: '13px 16px',
+    fontSize: 14,
     fontWeight: 700,
-    letterSpacing: 2,
+    letterSpacing: 0,
     cursor: 'pointer',
     fontFamily: MONO,
     transition: 'all 0.2s',
   },
   btnActive: {
-    background: GREEN + '0.12)',
-    color: GREEN + '0.95)',
-    border: `1px solid ${GREEN}0.3)`,
-    boxShadow: `0 0 20px ${GREEN}0.08)`,
+    background: '#e8472b',
+    color: '#fff',
+    border: '1px solid #e8472b',
+    boxShadow: '0 8px 20px rgba(232,71,43,0.22)',
   },
   btnDisabled: {
-    background: 'transparent',
-    color: '#1e3a2a',
-    border: '1px solid var(--admin-divider-on-inverse)',
+    background: '#23232d',
+    color: '#a1a1aa',
+    border: '1px solid rgba(255,255,255,0.08)',
     cursor: 'not-allowed',
   },
   footer: {
     marginTop: 22,
     paddingTop: 14,
-    borderTop: `1px solid ${GREEN}0.04)`,
-    color: '#0d2116',
-    fontSize: 9,
-    letterSpacing: 1.5,
+    borderTop: '1px solid rgba(255,255,255,0.08)',
+    color: '#71717a',
+    fontSize: 10,
+    letterSpacing: 0.08,
     display: 'flex',
     gap: 8,
     justifyContent: 'center',

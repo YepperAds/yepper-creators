@@ -2,14 +2,14 @@ import { getYoutubePricingForCommitment } from '@/app/_lib/pricing/youtubePricin
 import type { PublicCreator } from '@/app/_lib/public-home';
 
 export function creatorDisplayName(creator: PublicCreator) {
-  if (creator.provider === 'tiktok' && creator.username) return `@${creator.username.replace(/^@+/, '')}`;
+  if (creator.provider !== 'youtube' && creator.username) return `@${creator.username.replace(/^@+/, '')}`;
   return creator.channelName || creator.username || creator.name;
 }
 
 /** Monthly "from" price, or null when the creator prices per package/quote. */
 export function creatorMonthlyPrice(creator: PublicCreator): number | null {
   if (creator.startingPrice !== undefined) return creator.startingPrice ?? null;
-  if (creator.provider === 'tiktok') return null;
+  if (creator.provider !== 'youtube') return null;
   return getYoutubePricingForCommitment(creator.subscribers, 1).monthlyPrice;
 }
 

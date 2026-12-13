@@ -5,6 +5,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   LockClosedIcon,
+  Instagram,
   PencilIcon,
   TikTok,
   XMarkIcon,
@@ -52,8 +53,14 @@ interface YoutubeSummary {
   subscribers: number;
 }
 
+interface InstagramSummary {
+  followers: number;
+  priceTier: string | null;
+  packages: Array<{ code: string; name: string; description: string; price: number; tier: string }>;
+}
+
 type Load<T> = { state: 'loading' } | { state: 'none' } | { state: 'error' } | { state: 'ready'; data: T };
-type Platform = 'tiktok' | 'youtube';
+type Platform = 'tiktok' | 'youtube' | 'instagram';
 
 const formatRwf = (value: number) => `RWF ${Math.round(value).toLocaleString('en-US')}`;
 const withFee = (value: number, rate: number) => Math.round(value * (1 + rate));
@@ -85,6 +92,7 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 export default function CreatorPricing({ onConnect }: { onConnect?: () => void }) {
   const [tiktok, setTiktok] = useState<Load<TikTokSummary>>({ state: 'loading' });
   const [youtube, setYoutube] = useState<Load<YoutubeSummary>>({ state: 'loading' });
+  const [instagram, setInstagram] = useState<Load<InstagramSummary>>({ state: 'loading' });
   const [open, setOpen] = useState<Platform | null>(null);
 
   useEffect(() => {
@@ -94,6 +102,9 @@ export default function CreatorPricing({ onConnect }: { onConnect?: () => void }
     });
     void loadJson<YoutubeSummary>('/api/social/youtube/pricing').then((result) => {
       if (!cancelled) setYoutube(result);
+    });
+    void loadJson<InstagramSummary>('/api/social/instagram/pricing').then((result) => {
+      if (!cancelled) setInstagram(result);
     });
     return () => { cancelled = true; };
   }, []);
@@ -108,7 +119,7 @@ export default function CreatorPricing({ onConnect }: { onConnect?: () => void }
       <header className="px-5 pb-3 pt-5 sm:px-6">
         <h2 className="font-(--font-display) text-lg font-bold text-main">Your prices</h2>
         <p className="mt-1 max-w-2xl text-sm text-subtle">
-          Pick a platform to see or change what you charge. Brands see your price plus Yepper&apos;s 5% fee, and you earn exactly what you set.
+          Pick a platform to see or change what you charge. Instagram package prices are set by Yepper; editable platform prices include Yepper&apos;s 5% fee.
         </p>
       </header>
 
@@ -153,6 +164,36 @@ export default function CreatorPricing({ onConnect }: { onConnect?: () => void }
                   <LockClosedIcon className="h-3.5 w-3.5" /> Priced by Yepper
                 </span>
               </li>
+            </ul>
+          )}
+        </PlatformRow>
+
+        <PlatformRow
+          platform="instagram"
+          label="Instagram"
+          icon={<Instagram className="h-5 w-5 text-[#DD2A7B]" />}
+          load={instagram}
+          open={open === 'instagram'}
+          onToggle={() => toggle('instagram')}
+          onConnect={onConnect}
+          summary={instagram.state === 'ready' && instagram.data.packages.length > 0
+            ? `${instagram.data.packages.length} packages · from ${formatRwf(Math.min(...instagram.data.packages.map((item) => item.price)))}`
+            : ''}
+          meta={instagram.state === 'ready' ? `${instagram.data.followers.toLocaleString('en-US')} followers${instagram.data.priceTier ? ` · ${instagram.data.priceTier} tier` : ''}` : ''}
+        >
+          {instagram.state === 'ready' && (
+            <ul className="divide-y divide-hairline">
+              {instagram.data.packages.map((item) => (
+                <li key={item.code} className="flex items-center justify-between gap-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-main">{item.name}</p>
+                    <p className="mt-0.5 text-[13px] text-subtle">{item.description}</p>
+                  </div>
+                  <span className="flex shrink-0 items-center gap-1.5 text-xs text-subtle">
+                    <LockClosedIcon className="h-3.5 w-3.5" /> {formatRwf(item.price)}
+                  </span>
+                </li>
+              ))}
             </ul>
           )}
         </PlatformRow>

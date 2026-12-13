@@ -18,6 +18,7 @@ const {
 } = require('../utils/socialCampaignPricing');
 const { getActiveCreatorPricingConfig } = require('../utils/creatorPricingConfig');
 const { getCreatorPerformance } = require('../utils/creatorPerformance');
+const { isProfileBookingEnabled } = require('../utils/creatorProfileInvites');
 const { getSessionUserId, uploadCreativeToCloudinary } = require('./adSpaceController');
 const { createNotification } = require('../utils/notificationUtils');
 
@@ -186,6 +187,9 @@ exports.getQuote = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Choose a 1, 3, or 6 month commitment' });
     }
     const creatorId = String(req.params.creatorId || '');
+    if (!await isProfileBookingEnabled(creatorId)) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
     const connection = await query(
       `SELECT sc.followers_count, sc.tiktok_profile, c.accepts_payments, c.is_mock
        FROM social_connections sc
@@ -295,13 +299,17 @@ exports.initiate = async (req, res) => {
 
   try {
     const connection = await query(
-      `SELECT sc.followers_count, sc.tiktok_profile, c.accepts_payments, c.is_mock
+      `SELECT sc.followers_count, sc.tiktok_profile, c.accepts_payments, c.is_mock,
+              c.profile_invite_required, c.profile_invite_accepted_at
        FROM social_connections sc
        JOIN creators c ON c.id = sc.creator_id
        WHERE sc.creator_id = $1 AND sc.provider = 'tiktok' LIMIT 1`,
       [creatorId],
     );
     if (!connection.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
+    if (connection.rows[0].profile_invite_required && !connection.rows[0].profile_invite_accepted_at) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting bookings yet' });
+    }
     if (connection.rows[0].is_mock && !connection.rows[0].accepts_payments) {
       return res.status(409).json({ success: false, message: 'This TikTok account is currently accepting booking requests only' });
     }
@@ -478,7 +486,8 @@ exports.createRequest = async (req, res) => {
 
   try {
     const result = await query(
-      `SELECT sc.followers_count, sc.tiktok_profile, c.is_mock, c.accepts_payments
+      `SELECT sc.followers_count, sc.tiktok_profile, c.is_mock, c.accepts_payments,
+              c.profile_invite_required, c.profile_invite_accepted_at
        FROM social_connections sc
        JOIN creators c ON c.id = sc.creator_id
        WHERE sc.creator_id = $1 AND sc.provider = 'tiktok' LIMIT 1`,
@@ -486,6 +495,9 @@ exports.createRequest = async (req, res) => {
     );
     if (!result.rowCount) return res.status(404).json({ success: false, message: 'TikTok account not found' });
     const connection = result.rows[0];
+    if (connection.profile_invite_required && !connection.profile_invite_accepted_at) {
+      return res.status(409).json({ success: false, message: 'This creator is finishing their Yepper setup and is not accepting requests yet' });
+    }
     if (!connection.is_mock || connection.accepts_payments) {
       return res.status(409).json({ success: false, message: 'This TikTok account accepts paid bookings, not booking requests' });
     }

@@ -30,6 +30,7 @@
     "googleapis": "^144.0.0",
     "image-size": "^2.0.2",
     "jsonwebtoken": "^9.0.2",
+    "libphonenumber-js": "^1.13.18",
     "mongoose": "^9.6.3",
     "multer": "^2.0.1",
     "node-cron": "^4.2.1",

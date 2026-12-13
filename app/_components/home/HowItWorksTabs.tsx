@@ -29,9 +29,9 @@ const JOURNEYS: { key: string; label: string; steps: Step[] }[] = [
     key: 'brands',
     label: 'Brands',
     steps: [
-      { title: 'Find your audience', body: 'Browse websites, YouTube channels and TikTok creators by niche and audience size.', visual: 'browse' },
+      { title: 'Find your audience', body: 'Browse websites, YouTube channels, TikTok creators and Instagram profiles by niche and audience size.', visual: 'browse' },
       { title: 'Compare the details', body: 'Check formats, audience and price on each listing before you commit to anything.', visual: 'compare' },
-      { title: 'Book and pay online', body: 'Pick a package and pay by card or mobile money. No quotes, no waiting for replies.', visual: 'pay' },
+      { title: 'Book or request a quote', body: 'Pay for eligible bookings online, or send a quote request when a creator is not accepting direct payments.', visual: 'pay' },
       { title: 'Follow your campaign', body: 'Track bookings and results from your dashboard while the creator or site runs your ad.', visual: 'track' },
     ],
   },
@@ -39,10 +39,10 @@ const JOURNEYS: { key: string; label: string; steps: Step[] }[] = [
     key: 'creators',
     label: 'Creators',
     steps: [
-      { title: 'Connect your channel', body: 'Link your YouTube or TikTok account. Your audience numbers come straight from the platform.', visual: 'connect' },
-      { title: 'Set your prices', body: 'Start from a suggested price for your size, or set your own. Brands see it up front.', visual: 'price' },
-      { title: 'Get booked', body: 'Brands find you, pick a package and pay. You get notified with everything you need.', visual: 'booked' },
-      { title: 'Get paid', body: 'Keep 100% of the price you set. Closed a deal yourself? Send a dapY link instead.', visual: 'paid' },
+      { title: 'Connect your channel', body: 'Link your YouTube, TikTok or Instagram account where available, then build your profile for brands.', visual: 'connect' },
+      { title: 'Set your prices', body: 'Set YouTube or TikTok prices yourself; Instagram packages use Yepper’s tier-based rates.', visual: 'price' },
+      { title: 'Get booked or requested', body: 'Brands can book eligible packages or send a quote request from your profile.', visual: 'booked' },
+      { title: 'Get paid', body: 'Receive payments for eligible bookings. Closed a deal yourself? Send a dapY link instead.', visual: 'paid' },
     ],
   },
   {

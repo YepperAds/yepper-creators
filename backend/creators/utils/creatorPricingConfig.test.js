@@ -16,6 +16,7 @@ test('default creator pricing config has all required platform tiers and explici
 
 test('short-form starter rates match the approved price matrix on both platforms', () => {
   const expected = {
+    brand_visit_video: [30_000, 40_000, 55_000, 70_000, 90_000, 115_000, 140_000, 165_000, 200_000],
     creator_location_video: [25_000, 40_000, 50_000, 65_000, 85_000, 110_000, 135_000, 160_000, 200_000],
     creator_captured_photo: [15_000, 25_000, 30_000, 35_000, 45_000, 60_000, 70_000, 85_000, 100_000],
     advertiser_image_post: [8_000, 10_000, 15_000, 20_000, 25_000, 35_000, 40_000, 50_000, 60_000],
@@ -53,4 +54,16 @@ test('creator pricing validates independent performance multipliers by platform'
 test('older creator pricing versions receive default performance multipliers', () => {
   const { performanceMultipliers, ...legacyConfig } = DEFAULT_CREATOR_PRICING;
   assert.deepEqual(normalizeCreatorPricingConfig(legacyConfig).performanceMultipliers, performanceMultipliers);
+});
+
+test('older Instagram pricing versions receive the new Brand Visit default prices', () => {
+  const legacyConfig = structuredClone(DEFAULT_CREATOR_PRICING);
+  for (const tier of legacyConfig.instagram.tiers) {
+    delete tier.packagePrices.brand_visit_video;
+  }
+  legacyConfig.instagram.tiers[0].packagePrices.creator_location_video = 27_000;
+
+  const normalized = normalizeCreatorPricingConfig(legacyConfig);
+  assert.equal(normalized.instagram.tiers[0].packagePrices.brand_visit_video, 30_000);
+  assert.equal(normalized.instagram.tiers[0].packagePrices.creator_location_video, 27_000);
 });

@@ -6,6 +6,7 @@ import {
   CheckIcon,
   Copy,
   GlobeAltIcon,
+  Instagram,
   LinkIcon,
   PencilIcon,
   TikTok,
@@ -20,7 +21,7 @@ import Reveal from '@/app/_components/shared/Reveal';
 
 export const metadata: Metadata = {
   title: 'For Creators & Publishers — Yepper',
-  description: 'List a website or connect a YouTube or TikTok account, set your own prices and get booked by brands on Yepper.',
+  description: 'List a website or creator profile and get discovered by brands on Yepper.',
 };
 
 const MEDIA = [
@@ -39,6 +40,13 @@ const MEDIA = [
     points: ['Connect your profile', 'Price each package yourself: videos, photo posts, stories', 'A media kit page brands can book from'],
   },
   {
+    id: 'instagram',
+    title: 'Instagram creators',
+    icon: Instagram,
+    iconBg: 'bg-[#DD2A7B]',
+    points: ['Connect an Instagram professional account where available', 'Use Yepper’s tier-based package rates', 'Receive quote requests through your public profile'],
+  },
+  {
     id: 'websites',
     title: 'Website owners',
     icon: GlobeAltIcon,
@@ -49,9 +57,9 @@ const MEDIA = [
 
 const STEPS = [
   { title: 'Create your account', text: 'Sign up for free. There is no subscription and no setup cost.' },
-  { title: 'Connect or add your media', text: 'Link your YouTube or TikTok account, or add your website.' },
-  { title: 'Set your prices', text: 'Start from a suggested price for your audience size, or pick your own.' },
-  { title: 'Get booked and paid', text: 'Brands pay online when they book, and you can follow every campaign from your dashboard.' },
+  { title: 'Connect or add your media', text: 'Link your YouTube, TikTok or Instagram account where available, or add your website.' },
+  { title: 'Set your prices', text: 'Set YouTube or TikTok prices yourself; Instagram packages use Yepper’s tier-based rates.' },
+  { title: 'Get booked or requested', text: 'Brands can pay for eligible bookings or send a quote request. Follow activity from your dashboard.' },
 ];
 
 function EarningsAside() {
@@ -92,7 +100,7 @@ export default function PublishersPage() {
       <MarketingPageHero
         eyebrow="For creators and website owners"
         title={<>Your audience has value. <span className="text-[#E8472B]">Get paid for it.</span></>}
-        body="Connect your YouTube or TikTok account, or add your website. Set your own prices, let brands find you, and keep 100% of what you charge on the marketplace."
+        body="Connect a supported social account or add your website. Set your YouTube or TikTok prices, or use Yepper’s Instagram package rates, then let brands find and contact you."
         primaryLabel="Start earning"
         secondaryLabel="See pricing"
         secondaryHref="#pricing"

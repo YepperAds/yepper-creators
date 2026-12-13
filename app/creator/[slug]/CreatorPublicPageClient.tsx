@@ -12,19 +12,11 @@ import { getToken } from '@/app/(adsense)/utils/token';
 import { getCreatorVisitorId } from '@/app/_lib/creator-visitor';
 import { brandColor } from '@/app/_lib/brand-color';
 import BrandedQrCode from '@/app/_components/shared/BrandedQrCode';
+import CountryPhoneField from '@/app/_components/shared/CountryPhoneField';
+import { getCountries, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 const PAGE_INPUT_CLASS = 'mt-1.5 min-h-11 w-full rounded-md bg-surface-3 px-3 py-2.5 text-[15px] font-normal text-main outline-none ring-main/70 transition-shadow placeholder:text-subtle focus:ring-2';
-
-const SERVICE_OPTIONS = [
-  ['brand_visit', 'Brand / business visit'],
-  ['business_location_filming', 'Business location filming'],
-  ['professional_production', 'Professional production'],
-  ['multi_location_shoot', 'Multi-location shoot'],
-  ['prepared_product_demo', 'Prepared product demo'],
-  ['event_coverage', 'Event coverage'],
-  ['custom_campaign', 'Custom campaign'],
-] as const;
 
 const PACKAGE_DESCRIPTIONS: Record<string, string> = {
   brand_visit_video: 'The creator visits your business and films a video there.',
@@ -163,9 +155,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   const [planCommitments, setPlanCommitments] = useState<Record<string, 1 | 3 | 6>>({});
   const [activePlatform, setActivePlatform] = useState<PublicCreatorPlatform | null>(creator.platforms[0] ?? null);
   const [quotePlatform, setQuotePlatform] = useState<PublicCreatorPlatform | null>(null);
-  const [serviceType, setServiceType] = useState<string>('brand_visit');
   const [businessName, setBusinessName] = useState('');
   const [location, setLocation] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('RW');
+  const [contactPhone, setContactPhone] = useState('');
   const [googleMapsLink, setGoogleMapsLink] = useState('');
   const [preferredDates, setPreferredDates] = useState('');
   const [brief, setBrief] = useState('');
@@ -198,7 +191,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     }
     const savedSelection = selectionParameter || storedSelection;
     const restoredSelection = restoreSelections(savedSelection, creator);
-    if (restoredSelection.length > 0) setSelectedPackages(restoredSelection);
+    if (creator.canRequest && restoredSelection.length > 0) setSelectedPackages(restoredSelection);
     if (getTokenUserId(token) !== creator.id) {
       fetch(`/api/creators/public/${encodeURIComponent(creator.slug)}/views`, {
         method: 'POST',
@@ -210,10 +203,20 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
     const bookingPlatform = creator.platforms.find((account) => account.platform === params.get('bookPlatform'));
     const bookingCode = params.get('bookCode');
-    if (bookingPlatform && bookingCode && token) {
+    if (creator.canRequest && bookingPlatform && bookingCode && token) {
       setSelectedPlatform(bookingPlatform);
       setSelectedPackageCode(bookingCode);
-    } else if (params.get('continueBooking') === '1' && token && restoredSelection[0]) {
+      if (bookingPlatform.platform === 'instagram') {
+        setActivePlatform(bookingPlatform);
+        setQuotePlatform(bookingPlatform);
+        if (restoredSelection.length > 0) {
+          setBrief(restoredSelection
+            .map((selection) => `${platformLabel(selection.platform)}: ${selection.name}`)
+            .join('; '));
+        }
+        document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else if (creator.canRequest && params.get('continueBooking') === '1' && token && restoredSelection[0]) {
       const firstSelection = restoredSelection[0];
       const firstPlatform = creator.platforms.find((account) => account.platform === firstSelection.platform);
       if (firstPlatform && creator.acceptsPayments && firstPlatform.platform !== 'instagram') {
@@ -229,8 +232,6 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
       setQuotePlatform(requestedQuotePlatform);
       setActivePlatform(requestedQuotePlatform);
     }
-    const requestedService = params.get('quoteServiceType');
-    if (requestedService && SERVICE_OPTIONS.some(([value]) => value === requestedService)) setServiceType(requestedService);
     if (token && params.has('quotePlatform')) {
       try {
         const quoteDraft = sessionStorage.getItem(`${QUOTE_DRAFT_STORAGE_KEY}:${creator.slug}`);
@@ -240,13 +241,15 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
             const draft = parsed as Record<string, unknown>;
             if (typeof draft.businessName === 'string') setBusinessName(draft.businessName);
             if (typeof draft.location === 'string') setLocation(draft.location);
+            if (typeof draft.contactPhone === 'string') setContactPhone(draft.contactPhone);
+            if (typeof draft.phoneCountry === 'string') {
+              const restoredCountry = getCountries().find((country) => country === draft.phoneCountry);
+              if (restoredCountry) setPhoneCountry(restoredCountry);
+            }
             if (typeof draft.googleMapsLink === 'string') setGoogleMapsLink(draft.googleMapsLink);
             if (typeof draft.preferredDates === 'string') setPreferredDates(draft.preferredDates);
             if (typeof draft.brief === 'string') setBrief(draft.brief);
             if (typeof draft.destinationUrl === 'string') setDestinationUrl(draft.destinationUrl);
-            if (typeof draft.serviceType === 'string' && SERVICE_OPTIONS.some(([value]) => value === draft.serviceType)) {
-              setServiceType(draft.serviceType);
-            }
           }
           sessionStorage.removeItem(`${QUOTE_DRAFT_STORAGE_KEY}:${creator.slug}`);
         }
@@ -270,7 +273,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   }, [router, selectedPackages]);
 
   const recordBookingIntent = useCallback(async (platform: PublicCreatorPlatform, service: string) => {
-    const response = await fetch(`${BACKEND_URL}/api/creators/public/${encodeURIComponent(creator.slug)}/booking-intent`, {
+    const response = await fetch(`/api/creators/public/${encodeURIComponent(creator.slug)}/booking-intent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -311,7 +314,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     setPackageQuote(null);
     setQuoteLoading(true);
     setQuoteError('');
-    fetch(`${BACKEND_URL}/api/social/campaigns/quote`, {
+    fetch('/api/social/campaigns/quote', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -382,6 +385,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
   };
 
   const continueBooking = () => {
+    if (!creator.canRequest) {
+      setQuoteError('This creator is finishing their Yepper setup. Booking will be available once they accept their invite.');
+      return;
+    }
     if (creator.creatorPreferences?.pauseBookings) {
       setQuoteError('Bookings are paused right now. Please check back when the creator resumes requests.');
       return;
@@ -408,8 +415,17 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
       return;
     }
     if (platform.platform === 'instagram' || !creator.acceptsPayments) {
+      if (selectedPackages.length > 0) {
+        setBrief(selectedPackages
+          .map((selection) => `${platformLabel(selection.platform)}: ${selection.name}`)
+          .join('; '));
+      }
       setQuotePlatform(platform);
       document.getElementById('custom-quote-request')?.scrollIntoView({ behavior: 'smooth' });
+      if (creator.acceptsPayments && platform.platform === 'instagram') {
+        recordBookingIntent(platform, 'package')
+          .catch((error) => console.error('[creator-page] Booking attribution failed:', error));
+      }
       return;
     }
     setSelectedPackageCode(firstSelection.code);
@@ -420,22 +436,32 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
   const submitQuote = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!creator.canRequest) {
+      setMessage('This creator is finishing their Yepper setup. Requests will be available once they accept their invite.');
+      return;
+    }
     if (creator.creatorPreferences?.pauseBookings) {
       setMessage('Bookings are paused right now. Please check back when the creator resumes requests.');
       return;
     }
     const requestedPlatform = quotePlatform || activePlatform || creator.platforms[0];
     if (!requestedPlatform || submitting) return;
+    const parsedPhone = parsePhoneNumberFromString(contactPhone, phoneCountry);
+    if (!parsedPhone?.isValid()) {
+      setMessage('Enter a valid phone number for the selected country.');
+      return;
+    }
     if (!authenticated) {
       try {
         sessionStorage.setItem(`${QUOTE_DRAFT_STORAGE_KEY}:${creator.slug}`, JSON.stringify({
           businessName,
           location,
+          phoneCountry,
+          contactPhone,
           googleMapsLink,
           preferredDates,
           brief,
           destinationUrl,
-          serviceType,
         }));
       } catch (error) {
         console.error('[creator-page] Could not preserve the quote request before login:', error);
@@ -446,6 +472,55 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     setSubmitting(true);
     setMessage('');
     try {
+      if (creator.acceptsPayments && requestedPlatform.platform === 'instagram') {
+        const instagramSelections = selectedPackages.filter((selection) => selection.platform === 'instagram');
+        if (selectedPackages.length !== 1 || instagramSelections.length !== 1) {
+          setMessage('Choose one Instagram package at a time for direct checkout.');
+          return;
+        }
+        const response = await fetch(`${BACKEND_URL}/api/social/instagram/package-bookings`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+          },
+          body: JSON.stringify({
+            creator_id: creator.id,
+            package_code: instagramSelections[0].code,
+            business_name: businessName || null,
+            business_location: location,
+            contact_phone: parsedPhone.number,
+            google_maps_link: googleMapsLink || null,
+            preferred_dates: preferredDates,
+            brief,
+            destination_url: destinationUrl || null,
+            campaign_source: campaignSource,
+            source_creator_id: sourceCreatorId,
+          }),
+        });
+        const booking = await response.json().catch(() => ({}));
+        if (!response.ok || !booking.success || !booking.data?.id) {
+          throw new Error(booking.message || 'Could not create this Instagram package booking');
+        }
+        const paymentResponse = await fetch(
+          `${BACKEND_URL}/api/social/custom-quotes/${encodeURIComponent(booking.data.id)}/pay`,
+          {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+            },
+          },
+        );
+        const payment = await paymentResponse.json().catch(() => ({}));
+        if (!paymentResponse.ok || !payment.success || !payment.data?.paymentUrl) {
+          throw new Error(payment.message || 'Your booking was created, but checkout could not be started.');
+        }
+        window.location.assign(payment.data.paymentUrl);
+        return;
+      }
       const response = await fetch(`${BACKEND_URL}/api/social/custom-quotes`, {
         method: 'POST',
         credentials: 'include',
@@ -456,9 +531,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
         body: JSON.stringify({
           creator_id: creator.id,
           platform: requestedPlatform.platform,
-          service_type: serviceType,
+          service_type: 'custom_campaign',
           business_name: businessName || null,
           business_location: location,
+          contact_phone: parsedPhone.number,
           google_maps_link: googleMapsLink || null,
           source_creator_id: sourceCreatorId,
           preferred_dates: preferredDates,
@@ -473,6 +549,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
       setMessage('Request sent. The creator replies with a price before you pay anything.');
       setBusinessName('');
       setLocation('');
+      setPhoneCountry('RW');
+      setContactPhone('');
       setGoogleMapsLink('');
       setPreferredDates('');
       setBrief('');
@@ -508,6 +586,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
     [activePlatform],
   );
   const activeProfilePlatform = quotePlatform || activePlatform || creator.platforms[0] || null;
+  const activePlatformCanCheckout = creator.acceptsPayments;
   const addOns = Object.entries(creator.addOns ?? {}).filter(([, value]) => value.enabled);
   const audienceDetails = creator.audienceDetails;
   const selectedPlatformCount = new Set(selectedPackages.map((selection) => selection.platform)).size;
@@ -632,18 +711,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
           <div className="relative px-4 pb-10 sm:px-8">
 
-            {(isPageOwner || creator.creatorPreferences?.pauseBookings || shareMessage) && (
+            {(creator.creatorPreferences?.pauseBookings || shareMessage) && (
               <div className="relative space-y-2 pt-5">
-                {isPageOwner && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-glass px-4 py-3 text-sm text-main ring-1 ring-hairline backdrop-blur">
-                    <p className="font-semibold">This is how brands see your page</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link href="/profile" className="flex min-h-10 items-center rounded-full bg-white/15 px-4 font-semibold hover:bg-glass-strong">Edit page</Link>
-                      <button type="button" onClick={() => void shareProfile()} className="min-h-10 rounded-full bg-glass-strong px-4 font-semibold hover:bg-glass">Copy link</button>
-                      <Link href="/profile#your-page-stats" className="flex min-h-10 items-center rounded-full bg-glass-strong px-4 font-semibold hover:bg-glass">Page stats</Link>
-                    </div>
-                  </div>
-                )}
                 {creator.creatorPreferences?.pauseBookings && (
                   <p className="rounded-lg bg-surface-3 px-4 py-3 text-sm text-subtle">This creator is not accepting new bookings right now. You can still explore their page.</p>
                 )}
@@ -653,16 +722,19 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
             {/* Action bar */}
             <div className="relative flex flex-wrap items-center gap-3 py-7 sm:gap-4">
+              {!creator.canRequest && (
+                <p role="status" className="w-full rounded-xl bg-surface-3 px-4 py-3 text-sm text-subtle">
+                  This creator is finishing their Yepper setup. Booking and quote requests will open once they accept their invite.
+                </p>
+              )}
               <button
                 type="button"
-                onClick={() => scrollTo('packages')}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.4)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] sm:flex-none"
+                disabled={!creator.canRequest}
+                onClick={() => scrollTo(activePlatformCanCheckout ? 'packages' : 'custom-quote-request')}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse shadow-[0_10px_28px_rgba(232,71,43,0.4)] transition-transform hover:scale-[1.03] hover:bg-coral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 sm:flex-none"
               >
                 <BookIcon className="h-5 w-5" />
-                Book {creator.name.split(' ')[0]}
-              </button>
-              <button type="button" onClick={() => scrollTo('custom-quote-request')} className="h-12 flex-1 rounded-full bg-glass px-5 text-[15px] font-bold text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong sm:flex-none">
-                Request a quote
+                {activePlatformCanCheckout ? 'Book a package' : 'Request a quote'}
               </button>
               <button type="button" onClick={() => setShareOpen(true)} aria-label="Share this page" title="Share" className="flex h-12 w-12 items-center justify-center rounded-full bg-glass text-main ring-1 ring-hairline transition-colors hover:bg-glass-strong">
                 <ShareIcon />
@@ -759,7 +831,13 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
 
                 {/* Packages */}
                 <section id="packages" className="scroll-mt-20" aria-labelledby="packages-heading">
-                  <SectionHeading id="packages-heading" title="Work with me" description="Pick one or more packages. Yepper holds the payment until the post is live." />
+                  <SectionHeading
+                    id="packages-heading"
+                    title="Work with me"
+                    description={creator.acceptsPayments
+                      ? 'Pick one or more packages. Yepper holds the payment until the post is live.'
+                      : 'Choose a package to request. Payment becomes available after the creator is ready.'}
+                  />
 
                   <div className="mt-5">
                     {visiblePackages.length ? (
@@ -774,6 +852,7 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                             leadTime={creator.packageSettings?.[item.code]?.leadTimeDays ?? 7}
                             price={item.monthlyPrice}
                             selected={selectedPackages.some((selection) => selection.platform === activePlatform!.platform && selection.code === item.code)}
+                            disabled={!creator.canRequest}
                             onAction={() => togglePackageSelection(activePlatform!, item)}
                           />
                         ))}
@@ -817,12 +896,12 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                               <p className="mt-2 text-sm font-semibold">{months} month{months === 1 ? '' : 's'} · RWF {formatPrice(upfrontTotal)} upfront</p>
                               <button
                                 type="button"
+                                disabled={!creator.canRequest}
                                 onClick={() => {
-                                  setServiceType('custom_campaign');
                                   setBrief(`${plan.name} · ${months} month${months === 1 ? '' : 's'} · RWF ${formatPrice(upfrontTotal)} total${plan.includedItems.length ? ` · Includes: ${plan.includedItems.join(', ')}` : ''}`);
                                   scrollTo('custom-quote-request');
                                 }}
-                                className="mt-4 h-11 rounded-full bg-main text-sm font-bold text-background transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                                className="mt-4 h-11 rounded-full bg-main text-sm font-bold text-background transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                               >Request this plan</button>
                             </article>
                           );
@@ -839,8 +918,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                           <AddOnCard
                             key={key}
                             addon={addon}
+                            disabled={!creator.canRequest}
                             onRequest={() => {
-                              setServiceType('custom_campaign');
                               setBrief(`${addonTitle(addon)}${addon.description ? ` · ${addon.description}` : ''}`);
                               scrollTo('custom-quote-request');
                             }}
@@ -896,36 +975,46 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                       quote={packageQuote}
                       loading={quoteLoading}
                       error={quoteError}
+                      disabled={!creator.canRequest}
+                      acceptsPayments={creator.acceptsPayments}
                       onContinue={continueBooking}
                     />
                   </div>
                 )}
-                {activeProfilePlatform && (
+                {activeProfilePlatform && (!creator.acceptsPayments || activeProfilePlatform.platform === 'instagram') && (
                   <section id="custom-quote-request" className="scroll-mt-20 rounded-3xl bg-glass p-5 ring-1 ring-hairline sm:p-6">
-                    <SectionHeading title="Request a quote" description="The creator replies with a price. You won’t pay until you accept it." small />
+                    <SectionHeading
+                      title={creator.acceptsPayments && activeProfilePlatform.platform === 'instagram' ? 'Complete your Instagram booking' : 'Request a quote'}
+                      description={creator.acceptsPayments && activeProfilePlatform.platform === 'instagram'
+                        ? 'The package price is fixed. Continue to secure checkout to place your booking.'
+                        : 'The creator replies with a price. You won’t pay until you accept it.'}
+                      small
+                    />
                     <form onSubmit={submitQuote} className="mt-4 space-y-3">
-                      <div className="grid grid-cols-2 gap-3">
-                        <Field label="Platform">
-                          <select value={activeProfilePlatform.platform} onChange={(event) => {
-                            const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
-                            setQuotePlatform(platform);
-                            if (platform) setActivePlatform(platform);
-                          }} className={`${PAGE_INPUT_CLASS} capitalize`}>
-                            {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platformLabel(platform.platform)}</option>)}
-                          </select>
-                        </Field>
-                        <Field label="Service">
-                          <select value={serviceType} onChange={(event) => setServiceType(event.target.value)} className={PAGE_INPUT_CLASS}>
-                            {SERVICE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                          </select>
-                        </Field>
-                      </div>
+                      {!(creator.acceptsPayments && activeProfilePlatform.platform === 'instagram') && <Field label="Platform">
+                        <select value={activeProfilePlatform.platform} onChange={(event) => {
+                          const platform = creator.platforms.find((item) => item.platform === event.target.value) || null;
+                          setQuotePlatform(platform);
+                          if (platform) setActivePlatform(platform);
+                        }} className={`${PAGE_INPUT_CLASS} capitalize`}>
+                          {creator.platforms.map((platform) => <option key={platform.platform} value={platform.platform}>{platformLabel(platform.platform)}</option>)}
+                        </select>
+                      </Field>}
                       <Field label={<>Business name <span className="font-normal text-subtle">(optional)</span></>}>
                         <input value={businessName} onChange={(event) => setBusinessName(event.target.value)} maxLength={160} className={PAGE_INPUT_CLASS} />
                       </Field>
                       <Field label="Business location">
                         <input value={location} onChange={(event) => setLocation(event.target.value)} required maxLength={500} placeholder="Area and nearby landmark" className={PAGE_INPUT_CLASS} />
                       </Field>
+                      <div className="block text-sm font-semibold text-main">
+                        <span id="quote-phone-label">Phone number</span>
+                        <CountryPhoneField
+                          country={phoneCountry}
+                          phoneNumber={contactPhone}
+                          onCountryChange={setPhoneCountry}
+                          onPhoneNumberChange={setContactPhone}
+                        />
+                      </div>
                       {/* Set by "Request this plan" / add-on buttons; sent as the brief. */}
                       {brief && (
                         <div className="flex items-start justify-between gap-3 rounded-2xl bg-coral/10 px-4 py-3 ring-1 ring-coral/30">
@@ -934,8 +1023,10 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                         </div>
                       )}
                       {message && <p role="status" className="rounded-md bg-surface-3 p-3 text-sm text-subtle">{message}</p>}
-                      <button type="submit" disabled={submitting || !location.trim()} className="h-12 w-full rounded-full bg-coral px-5 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100">
-                        {submitting ? 'Sending request…' : authenticated ? 'Send quote request' : 'Continue'}
+                      <button type="submit" disabled={submitting || !location.trim() || !creator.canRequest} className="h-12 w-full rounded-full bg-coral px-5 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100">
+                        {submitting ? (creator.acceptsPayments && activeProfilePlatform.platform === 'instagram' ? 'Starting checkout…' : 'Sending request…')
+                          : creator.acceptsPayments && activeProfilePlatform.platform === 'instagram' ? 'Pay and book'
+                            : authenticated ? 'Send quote request' : 'Continue'}
                       </button>
                     </form>
                   </section>
@@ -945,8 +1036,20 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
                   <SectionHeading id="how-heading" title="How it works" small />
                   <ol className="mt-4 space-y-4">
                     <HowStep step={1} title="Choose a package" description="Pick the platform and the kind of post you want." />
-                    <HowStep step={2} title="Pay Yepper" description="Your money is held safely until the work is delivered." />
-                    <HowStep step={3} title="Creator posts" description="You get a proof report with the live link and results." />
+                    <HowStep
+                      step={2}
+                      title={activePlatformCanCheckout ? 'Pay Yepper' : 'Send a request'}
+                      description={activePlatformCanCheckout
+                        ? 'Your money is held safely until the work is delivered.'
+                        : 'The creator must be ready before payment can begin.'}
+                    />
+                    <HowStep
+                      step={3}
+                      title={creator.acceptsPayments ? 'Creator posts' : 'Pay when ready'}
+                      description={creator.acceptsPayments
+                        ? 'You get a proof report with the live link and results.'
+                        : 'You’ll be able to pay once the creator accepts your request and is ready.'}
+                    />
                   </ol>
                 </section>
               </aside>
@@ -1018,6 +1121,8 @@ export default function CreatorPublicPageClient({ creator }: { creator: PublicCr
               quote={packageQuote}
               loading={quoteLoading}
               error={quoteError}
+              disabled={!creator.canRequest}
+              acceptsPayments={creator.acceptsPayments}
               onContinue={continueBooking}
             />
           </div>
@@ -1068,7 +1173,7 @@ function AudienceChip({ label }: { label: string }) {
   return <span className="rounded-full bg-glass px-3 py-1.5 text-sm text-main ring-1 ring-hairline">{label}</span>;
 }
 
-function PackageCard({ accent, platform, name, description, leadTime, price, selected, onAction }: {
+function PackageCard({ accent, platform, name, description, leadTime, price, selected, onAction, disabled = false }: {
   accent: string;
   platform: PublicCreatorPlatform['platform'];
   name: string;
@@ -1077,6 +1182,7 @@ function PackageCard({ accent, platform, name, description, leadTime, price, sel
   price: number;
   selected: boolean;
   onAction: () => void;
+  disabled?: boolean;
 }) {
   // Ticket-style card: the "ad slot" motif, with a perforated tear line
   // between what you get and what it costs.
@@ -1100,10 +1206,11 @@ function PackageCard({ accent, platform, name, description, leadTime, price, sel
         <p className="font-(--font-display) text-2xl font-bold tabular-nums">RWF {formatPrice(price)}</p>
         <button
           type="button"
+          disabled={disabled}
           onClick={onAction}
           aria-pressed={selected}
           aria-label={selected ? `Remove ${name}` : `Add ${name}`}
-          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-bold transition-transform hover:scale-[1.03] active:scale-95 ${selected ? 'bg-coral text-on-inverse' : 'bg-main text-background'}`}
+          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-bold transition-transform hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 ${selected ? 'bg-coral text-on-inverse' : 'bg-main text-background'}`}
         >
           {selected ? '✓ Added' : '+ Add'}
         </button>
@@ -1112,9 +1219,10 @@ function PackageCard({ accent, platform, name, description, leadTime, price, sel
   );
 }
 
-function AddOnCard({ addon, onRequest }: {
+function AddOnCard({ addon, onRequest, disabled = false }: {
   addon: PublicCreatorPageData['addOns'][keyof PublicCreatorPageData['addOns']];
   onRequest: () => void;
+  disabled?: boolean;
 }) {
   const description = addon.description;
   const price = 'price' in addon ? addon.price : null;
@@ -1138,13 +1246,13 @@ function AddOnCard({ addon, onRequest }: {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <p className="text-sm font-semibold tabular-nums">{isValidStat(price) ? `RWF ${formatPrice(price)}` : 'On request'}</p>
-        <button type="button" onClick={onRequest} className="h-9 rounded-full border border-subtle px-4 text-sm font-bold transition-colors hover:border-main">Request</button>
+        <button type="button" disabled={disabled} onClick={onRequest} className="h-9 rounded-full border border-subtle px-4 text-sm font-bold transition-colors hover:border-main disabled:cursor-not-allowed disabled:opacity-50">Request</button>
       </div>
     </article>
   );
 }
 
-function BookingSummary({ count, selectedPlatformCount, quote, loading, error, onContinue, estimate, compact = false }: {
+function BookingSummary({ count, selectedPlatformCount, quote, loading, error, onContinue, estimate, compact = false, disabled = false, acceptsPayments }: {
   count: number;
   estimate: number;
   selectedPlatformCount: number;
@@ -1153,6 +1261,8 @@ function BookingSummary({ count, selectedPlatformCount, quote, loading, error, o
   error: string;
   onContinue: () => void;
   compact?: boolean;
+  disabled?: boolean;
+  acceptsPayments: boolean;
 }) {
   return (
     <section aria-label="Selected packages" className={compact ? 'p-3' : 'rounded-3xl bg-glass p-5 ring-1 ring-hairline'}>
@@ -1165,7 +1275,7 @@ function BookingSummary({ count, selectedPlatformCount, quote, loading, error, o
           {!loading && !quote && estimate > 0 && <p className="text-xs text-subtle">Estimate · exact total after you log in</p>}
         </div>
         {compact && (
-          <button type="button" onClick={onContinue} className="h-12 shrink-0 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse transition-transform active:scale-[0.98]">Continue</button>
+          <button type="button" disabled={disabled} onClick={onContinue} className="h-12 shrink-0 rounded-full bg-coral px-6 text-[15px] font-bold text-on-inverse transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">{acceptsPayments ? 'Continue to payment' : 'Send request'}</button>
         )}
       </div>
       {selectedPlatformCount >= 2 && quote?.bundled && quote.bundleDiscountRate > 0 && (
@@ -1178,12 +1288,17 @@ function BookingSummary({ count, selectedPlatformCount, quote, loading, error, o
         <>
           <button
             type="button"
+            disabled={disabled}
             onClick={onContinue}
-            className="mt-4 h-12 w-full rounded-full bg-coral px-4 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98]"
+            className="mt-4 h-12 w-full rounded-full bg-coral px-4 text-[15px] font-bold text-on-inverse transition-transform hover:scale-[1.02] hover:bg-coral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
           >
-            Continue to booking
+            {acceptsPayments ? 'Continue to payment' : 'Send request'}
           </button>
-          <p className="mt-2 text-sm text-subtle">Continue opens booking for the first selected package; selected packages are booked separately.</p>
+          <p className="mt-2 text-sm text-subtle">
+            {acceptsPayments
+              ? 'Continue opens booking for the first selected package; selected packages are booked separately.'
+              : 'Your selected package details will be included with your request.'}
+          </p>
         </>
       )}
     </section>

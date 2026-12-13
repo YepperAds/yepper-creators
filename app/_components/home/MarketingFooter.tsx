@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { EnvelopeIcon, TikTok, YouTube } from '@/app/_components/shared/flaticon-icons';
+import { EnvelopeIcon, Instagram, TikTok, YouTube } from '@/app/_components/shared/flaticon-icons';
 
 const FOOTER_LINKS = [
   {
@@ -41,12 +41,13 @@ export default function MarketingFooter() {
               <span className="font-(--font-display) text-xl font-bold tracking-tight">yepper</span>
             </Link>
             <p className="mt-5 text-[15px] leading-7 text-[#ffffff99]">
-              The direct advertising marketplace for websites, YouTube channels and TikTok creators. Real audiences, prices up front, no agency in the middle.
+              The direct advertising marketplace for websites, YouTube channels, TikTok creators and Instagram profiles. Real audiences, package prices up front, no agency in the middle.
             </p>
             <div className="mt-6 flex items-center gap-2">
               {[
                 { label: 'YouTube', icon: YouTube },
                 { label: 'TikTok', icon: TikTok },
+                { label: 'Instagram', icon: Instagram },
               ].map(({ label, icon: Icon }) => (
                 <span key={label} title={`${label} creators on Yepper`} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ffffff1f] text-[#ffffffb3]">
                   <Icon className="h-[18px] w-[18px]" />

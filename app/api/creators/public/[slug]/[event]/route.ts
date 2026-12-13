@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const CREATOR_API = process.env.ADSENSE_BACKEND_URL ?? 'http://localhost:5000';
-const ALLOWED_EVENTS = new Set(['views', 'package-open']);
+const ALLOWED_EVENTS = new Set(['views', 'package-open', 'booking-intent']);
 
 export async function POST(
   req: NextRequest,
@@ -12,7 +12,7 @@ export async function POST(
     return NextResponse.json({ success: false, message: 'Unsupported creator event' }, { status: 404 });
   }
 
-  const upstreamPath = event === 'views' ? 'views' : 'package-open';
+  const upstreamPath = event === 'views' ? 'views' : event === 'package-open' ? 'package-open' : 'booking-intent';
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'Content-Type': 'application/json',

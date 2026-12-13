@@ -6,6 +6,7 @@ import {
   CheckCircleIcon,
   CheckIcon,
   GlobeAltIcon,
+  Instagram,
   TikTok,
   XMarkIcon,
   YouTube,
@@ -18,7 +19,7 @@ import Reveal from '@/app/_components/shared/Reveal';
 
 export const metadata: Metadata = {
   title: 'For Brands — Yepper',
-  description: 'Reach your exact audience through independent websites, YouTube creators and TikTok creators. Prices up front, booked online, no middlemen.',
+  description: 'Reach audiences through independent websites, YouTube, TikTok and Instagram creators. Compare prices, book eligible placements or request a quote.',
 };
 
 const CHANNELS = [
@@ -46,12 +47,20 @@ const CHANNELS = [
     photo: '/category-photos/fashion.png',
     cta: 'Discover TikTok creators',
   },
+  {
+    title: 'Instagram creator packages',
+    detail: 'Browse Instagram creators, compare tier-based package prices and request a quote from their profile.',
+    icon: Instagram,
+    iconBg: 'bg-[#DD2A7B]',
+    photo: '/category-photos/entertainment.jpg',
+    cta: 'Discover Instagram creators',
+  },
 ];
 
 const STEPS = [
   { title: 'Search', text: 'Filter by platform, niche and audience size to find media your customers already follow.' },
-  { title: 'Compare', text: 'Each listing shows its formats, audience and price. Nothing is hidden behind a quote form.' },
-  { title: 'Book and pay', text: 'Choose a package and pay online by card or mobile money. The creator or site owner is notified right away.' },
+  { title: 'Compare', text: 'Listings show their formats, audience and package prices. Some Instagram profiles start with a quote request.' },
+  { title: 'Book or request', text: 'Pay online for eligible bookings, or send a quote request from a creator profile.' },
   { title: 'Go live', text: 'Your ad runs on their channel or site, and you follow every booking from your dashboard.' },
 ];
 
@@ -107,7 +116,7 @@ export default function AdvertisersPage() {
       <MarketingPageHero
         eyebrow="For brands"
         title={<>Reach people through the voices they <span className="text-[#E8472B]">trust.</span></>}
-        body="Discover independent websites, YouTube channels and TikTok creators, check every detail and price, then book directly with the person who owns the audience."
+        body="Discover independent websites, YouTube channels, TikTok creators and Instagram profiles. Compare packages, book eligible placements or request a quote directly."
         primaryLabel="Start advertising"
         secondaryLabel="Explore listings"
         aside={<CampaignAside />}

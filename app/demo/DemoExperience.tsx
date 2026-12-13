@@ -181,7 +181,7 @@ export default function DemoExperience() {
   const [channels, setChannels] = useState<PublicCreator[]>([]);
   const [channelsLoading, setChannelsLoading] = useState(true);
   const [view, setView] = useState<View>('channels');
-  const [platformFilter, setPlatformFilter] = useState<'all' | 'youtube' | 'tiktok'>('all');
+  const [platformFilter, setPlatformFilter] = useState<'all' | 'youtube' | 'tiktok' | 'instagram'>('all');
   const [selectedChannel, setSelectedChannel] = useState<PublicCreator | null>(null);
   const [selectedPackage, setSelectedPackage] = useState<(typeof PACKAGE_OPTIONS)[number]['code']>('month_1');
   const [tiktokQuote, setTiktokQuote] = useState<TikTokQuote | null>(null);
@@ -219,6 +219,7 @@ export default function DemoExperience() {
         const creators = Array.isArray(json?.data) ? json.data : [];
         const demoCreators = creators.filter((creator: PublicCreator) =>
           creator.provider === 'tiktok' ||
+          creator.provider === 'instagram' ||
           (creator.provider === 'youtube' && creator.isPartnerChannel === true)
         );
         setChannels(demoCreators);
@@ -485,12 +486,13 @@ export default function DemoExperience() {
             <div className="mb-5 rounded-2xl border border-border bg-surface-2 p-5 sm:p-7">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-coral-text">Advertise on Yepper</p>
               <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Choose a creator</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-on-inverse">Explore YouTube and TikTok listings, review their booking options, and try a simulated checkout.</p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-on-inverse">Explore YouTube, TikTok and Instagram listings. Simulated checkout is available for YouTube and TikTok; Instagram bookings start with a quote request.</p>
               <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Filter demo creators by platform">
                 {([
                   ['all', 'All creators'],
                   ['youtube', 'YouTube'],
                   ['tiktok', 'TikTok'],
+                  ['instagram', 'Instagram'],
                 ] as const).map(([platform, label]) => {
                   const count = platform === 'all' ? channels.length : channels.filter((creator) => creator.provider === platform).length;
                   return (
@@ -506,7 +508,7 @@ export default function DemoExperience() {
             ) : channels.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border px-5 py-12 text-center">
                 <p className="text-sm font-semibold">No creator listings are available for the demo</p>
-                <p className="mt-1 text-xs text-on-inverse">Add demo YouTube or TikTok listings in the admin panel, then reload this page.</p>
+                <p className="mt-1 text-xs text-on-inverse">Add demo YouTube, TikTok or Instagram listings in the admin panel, then reload this page.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -514,8 +516,10 @@ export default function DemoExperience() {
                   <PlatformCreatorCard
                     key={`${creator.provider}-${creator.id}`}
                     creator={creator}
-                    onClick={() => chooseChannel(creator)}
-                    actionText={`Advertise on ${creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'}`}
+                    onClick={() => creator.provider === 'instagram' && creator.profileUsername
+                      ? router.push(`/creator/${encodeURIComponent(creator.profileUsername)}`)
+                      : chooseChannel(creator)}
+                    actionText={creator.provider === 'instagram' ? 'View Instagram profile' : `Advertise on ${creator.provider === 'tiktok' ? 'TikTok' : 'YouTube'}`}
                     enablePartnerSelection={creator.isPartnerChannel === true}
                     className="w-full"
                   />

@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRightIcon, GlobeAltIcon, XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 import AdSpacesModal from '@/app/_components/home/AdSpacesModal';
+import InstagramPackagePicker from '../InstagramPackagePicker';
 import YoutubeChannelPackagePicker from '../YoutubeChannelPackagePicker';
+import CreatorProfileDrawer from '../CreatorProfileDrawer';
 import DapyModal from '../dapy/DapyModal';
 import { fetchDashboardAds, type MyAd, type OwnWebsite, type YoutubeChannel } from '@/app/_lib/my-ads';
-import type { PublicCreator } from '@/app/_lib/public-home';
+import type { PublicCreator, PublicCreatorProfile } from '@/app/_lib/public-home';
 
 // The dashboard "stage": shared state for the Spotify-style shell, so the
 // Library (left), the feed (center), Now Viewing (right) and the Campaign
@@ -27,8 +29,9 @@ interface StageValue {
   /** Signature color the feed header fades from (hovered or selected tile). */
   tint: string | null;
   setTint: (color: string | null) => void;
-  /** Opens the right booking flow for a creator (partner picker or ad spaces). */
+  /** Opens the right booking flow for a creator. */
   openPackages: (creator: PublicCreator) => void;
+  openCreatorProfile: (profile: PublicCreatorProfile) => void;
   openAccountChooser: () => void;
   /** Opens the dapY creator (a deal the creator agreed with a client). */
   openDapy: () => void;
@@ -53,12 +56,13 @@ export default function StageProvider({ children }: { children: React.ReactNode 
   const [selected, setSelected] = useState<PublicCreator | null>(null);
   const [tint, setTint] = useState<string | null>(null);
   const [modalCreator, setModalCreator] = useState<PublicCreator | null>(null);
+  const [creatorProfile, setCreatorProfile] = useState<PublicCreatorProfile | null>(null);
+  const [instagramCreator, setInstagramCreator] = useState<PublicCreator | null>(null);
   const [partnerChannel, setPartnerChannel] = useState<PublicCreator | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
   const [dapyOpen, setDapyOpen] = useState(false);
   const [library, setLibrary] = useState<StageValue['library']>({ websites: [], channels: [], ads: [], loading: true });
   const [user, setUser] = useState<StageUser | null>(null);
-
   useEffect(() => {
     let cancelled = false;
     fetchDashboardAds()
@@ -100,8 +104,18 @@ export default function StageProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const openPackages = useCallback((creator: PublicCreator) => {
+    if (creator.provider === 'instagram') {
+      setModalCreator(null);
+      setPartnerChannel(null);
+      setInstagramCreator(creator);
+      return;
+    }
+    setInstagramCreator(null);
     if (creator.isPartnerChannel) setPartnerChannel(creator);
     else setModalCreator(creator);
+  }, []);
+  const openCreatorProfile = useCallback((profile: PublicCreatorProfile) => {
+    setCreatorProfile(profile);
   }, []);
 
   const value = useMemo<StageValue>(() => ({
@@ -110,20 +124,31 @@ export default function StageProvider({ children }: { children: React.ReactNode 
     tint,
     setTint,
     openPackages,
+    openCreatorProfile,
     openAccountChooser: () => setChooserOpen(true),
     openDapy: () => setDapyOpen(true),
     library,
     user,
-  }), [selected, tint, openPackages, library, user]);
+  }), [selected, tint, openPackages, openCreatorProfile, library, user]);
 
   return (
     <StageContext.Provider value={value}>
       {children}
       <AdSpacesModal creator={modalCreator} open={!!modalCreator} onClose={() => setModalCreator(null)} />
+      <InstagramPackagePicker
+        key={instagramCreator?.id ?? 'instagram-closed'}
+        creator={instagramCreator}
+        onClose={() => setInstagramCreator(null)}
+      />
       <YoutubeChannelPackagePicker
-        key={partnerChannel?.id ?? 'closed'}
+        key={partnerChannel?.id ?? 'youtube-closed'}
         channel={partnerChannel}
         onClose={() => setPartnerChannel(null)}
+      />
+      <CreatorProfileDrawer
+        profile={creatorProfile}
+        onClose={() => setCreatorProfile(null)}
+        onBook={openPackages}
       />
       <AccountChooser open={chooserOpen} onClose={() => setChooserOpen(false)} />
       <DapyModal open={dapyOpen} onClose={() => setDapyOpen(false)} />
@@ -170,6 +195,7 @@ function AccountChooser({ open, onClose }: { open: boolean; onClose: () => void 
             <div className="grid gap-2 px-4 pb-6 sm:px-6">
               <ChooserRow label="YouTube channel" description="Sell squeezeback slots in your videos" image="/socials-icon/youtube-icon.png" onClick={() => go('/?panel=youtube')} />
               <ChooserRow label="TikTok account" description="Sell sponsored posts and brand visits" image="/socials-icon/tiktok-icon.png" onClick={() => go('/?panel=youtube')} />
+              <ChooserRow label="Instagram account" description="Sell branded posts and stories" image="/socials-icon/instagram-icon.png" onClick={() => go('/connect-accounts')} />
               <ChooserRow label="Website or blog" description="Sell banner spaces on your pages" onClick={() => go('/?panel=add-website')}>
                 <GlobeAltIcon className="h-6 w-6" />
               </ChooserRow>

@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const {
   calculateSocialItemPrice,
   calculateSocialCampaignPrice,
+  INSTAGRAM_PACKAGES,
   getTikTokPerformance,
   retainTikTokPerformanceLevel,
   isLegacyCustomQuotePackage,
@@ -50,6 +51,29 @@ test('missing or invalid saved prices fall back to the follower-tier defaults', 
   const tiktokProfile = { packagePrices: { story: 'abc', creator_location_video: -5 } };
   assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount: 60_000, packageCode: 'story', tiktokProfile }).monthlyPrice, 15_750);
   assert.equal(calculateSocialItemPrice({ platform: 'tiktok', audienceCount: 60_000, packageCode: 'creator_location_video', tiktokProfile }).monthlyPrice, 78_750);
+});
+
+test('admin mock package prices override the defaults for all TikTok and Instagram packages', () => {
+  const tiktok = calculateSocialItemPrice({
+    platform: 'tiktok',
+    audienceCount: 20_000,
+    packageCode: 'advertiser_image_post',
+    performanceMultiplier: 1.2,
+    tiktokProfile: { adminPackagePrices: { advertiser_image_post: 10_000 } },
+  });
+  assert.equal(tiktok.monthlyPrice, 10_500);
+  assert.equal(tiktok.creatorEarnings, 10_000);
+  assert.equal(tiktok.creatorPriced, true);
+
+  const instagram = calculateSocialItemPrice({
+    platform: 'instagram',
+    audienceCount: 20_000,
+    packageCode: 'story',
+    performanceMultiplier: 1.2,
+    tiktokProfile: { adminPackagePrices: { story: 18_000 } },
+  });
+  assert.equal(instagram.monthlyPrice, 18_000);
+  assert.equal(instagram.performanceMultiplier, 1);
 });
 
 test('calculates platform-specific prices and commitment discounts once', () => {
@@ -132,6 +156,22 @@ test('matches Entry-tier prices for all fixed-price TikTok packages', () => {
     const priced = calculateSocialItemPrice({ platform: 'tiktok', audienceCount: 1_000, packageCode });
     assert.equal(priced.totalPrice, amount, packageCode);
   }
+});
+
+test('Instagram exposes the configured short-form packages and Entry-tier prices', () => {
+  assert.deepEqual(INSTAGRAM_PACKAGES.map((item) => item.code), [
+    'brand_visit_video',
+    'creator_location_video',
+    'creator_captured_photo',
+    'advertiser_image_post',
+    'story',
+  ]);
+  const prices = INSTAGRAM_PACKAGES.map((item) => calculateSocialItemPrice({
+    platform: 'instagram',
+    audienceCount: 1_000,
+    packageCode: item.code,
+  }).monthlyPrice);
+  assert.deepEqual(prices, [30_000, 25_000, 15_000, 8_000, 5_000]);
 });
 
 test('applies the bundle discount to each selected platform and removes it when one is removed', () => {

@@ -1,89 +1,144 @@
-// admin/components/AdminLayout.js
 import React, { useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ChevronRight,
+  Clapperboard,
+  DollarSign,
+  Flame,
+  Gift,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Puzzle,
+  Target,
+  Users,
+  X,
+} from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
 const NAV = [
-  { to: '/',        label: 'Dashboard', icon: '▦',  exact: true },
-  { to: '/users',     label: 'Users',     icon: '👤' },
-  { to: '/youtubers', label: 'Youtubers', icon: '▶️' },
-  { to: '/tiktoks',    label: 'TikToks',   icon: '♪' },
-  { to: '/grants',    label: 'Grants',    icon: '🎁' },
-  { to: '/pricing',label: 'Pricing',   icon: '💲' },
-  { to: '/hot-deals', label: 'Hot Deals', icon: '🔥' },
-  { to: '/prospect-websites', label: 'Prospect Sites', icon: '🎯' },
-  { to: '/ad-space-preview', label: 'Ad Space Preview', icon: '🧩' },
-  { to: '/video-studio', label: 'Video Studio', icon: '🎬' },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/users', label: 'Users', icon: Users },
+  { to: '/grants', label: 'Grants', icon: Gift },
+  { to: '/pricing', label: 'Pricing', icon: DollarSign },
+  { to: '/hot-deals', label: 'Hot Deals', icon: Flame },
+  { to: '/prospect-websites', label: 'Prospect Sites', icon: Target },
+  { to: '/ad-space-preview', label: 'Ad Space Preview', icon: Puzzle },
+  { to: '/video-studio', label: 'Video Studio', icon: Clapperboard },
 ];
 
 export default function AdminLayout() {
   const { adminUser, logout } = useAdminAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const currentPage = NAV.find(({ to, exact }) => (
+    exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
+  ))?.label || 'Dashboard';
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', background: '#f4f5f7' }}>
-      {/* Sidebar */}
-      <aside style={{
-        width: sidebarOpen ? 240 : 64,
-        background: '#0f0f0f',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'width 0.2s',
-        flexShrink: 0,
-      }}>
-        {/* Logo */}
-        <div style={{ padding: '20px 16px', borderBottom: '1px solid #222', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {sidebarOpen && <span style={{ color: 'var(--admin-text-on-inverse)', fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>Yepper Admin</span>}
-          <button onClick={() => setSidebarOpen(o => !o)} style={{ background: 'none', border: 'none', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', fontSize: 18, padding: 4 }}>
-            {sidebarOpen ? '◀' : '▶'}
+    <div className={`admin-shell${sidebarOpen ? '' : ' admin-shell-collapsed'}`}>
+      <button
+        type="button"
+        className={`admin-sidebar-backdrop${mobileMenuOpen ? ' is-visible' : ''}`}
+        aria-label="Close navigation menu"
+        tabIndex={mobileMenuOpen ? 0 : -1}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
+      <aside className={`admin-sidebar${mobileMenuOpen ? ' is-mobile-open' : ''}`} aria-label="Admin navigation">
+        <div className="admin-sidebar-brand">
+          <div className="admin-brand-mark" aria-hidden="true">Y</div>
+          <div className="admin-brand-copy">
+            <span>Yepper</span>
+            <small>Admin console</small>
+          </div>
+          <button
+            type="button"
+            className="admin-sidebar-toggle"
+            aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+          </button>
+          <button
+            type="button"
+            className="admin-sidebar-close"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <X size={20} />
           </button>
         </div>
 
-        {/* Nav */}
-        <nav style={{ flex: 1, padding: '12px 0' }}>
-          {NAV.map(({ to, label, icon, exact }) => (
+        <nav className="admin-nav">
+          <span className="admin-nav-heading">Workspace</span>
+          {NAV.map(({ to, label, icon: Icon, exact }) => (
             <NavLink
               key={to}
               to={to}
               end={exact}
-              style={({ isActive }) => ({
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '10px 20px',
-                color: isActive ? 'var(--admin-text-on-inverse)' : 'var(--admin-text-on-inverse-muted)',
-                background: isActive ? '#1a1a1a' : 'transparent',
-                textDecoration: 'none',
-                fontSize: 14,
-                fontWeight: isActive ? 600 : 400,
-                borderLeft: isActive ? '3px solid var(--admin-border)' : '3px solid transparent',
-                transition: 'all 0.15s',
-              })}
+              title={!sidebarOpen ? label : undefined}
+              className={({ isActive }) => `admin-nav-link${isActive ? ' is-active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
             >
-              <span style={{ fontSize: 16, flexShrink: 0 }}>{icon}</span>
-              {sidebarOpen && <span>{label}</span>}
+              <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+              <span className="admin-nav-label">{label}</span>
             </NavLink>
           ))}
         </nav>
 
-        {/* User row */}
-        <div style={{ padding: '16px 20px', borderTop: '1px solid #222' }}>
-          {sidebarOpen && <div style={{ color: 'var(--admin-text-on-inverse-muted)', fontSize: 12, marginBottom: 8 }}>Signed in as <strong style={{ color: 'var(--admin-text-on-inverse)' }}>{adminUser}</strong></div>}
-          <button
-            onClick={handleLogout}
-            style={{ background: '#1a1a1a', border: '1px solid #333', color: 'var(--admin-text-on-inverse-muted)', cursor: 'pointer', padding: '8px 14px', borderRadius: 6, fontSize: 13, width: sidebarOpen ? '100%' : 'auto' }}
-          >
-            {sidebarOpen ? 'Sign out' : '⏻'}
+        <div className="admin-sidebar-account">
+          <div className="admin-account-avatar" aria-hidden="true">
+            {(adminUser || 'A').slice(0, 1).toUpperCase()}
+          </div>
+          <div className="admin-account-copy">
+            <span>Signed in as</span>
+            <strong title={adminUser}>{adminUser}</strong>
+          </div>
+          <button type="button" className="admin-logout-button" onClick={handleLogout} title="Sign out">
+            <LogOut size={17} aria-hidden="true" />
+            <span>Sign out</span>
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main style={{ flex: 1, overflow: 'auto', padding: '28px 32px' }}>
-        <Outlet />
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <button
+            type="button"
+            className="admin-mobile-menu"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Menu size={21} />
+          </button>
+          <div className="admin-breadcrumb">
+            <span>Yepper</span>
+            <ChevronRight size={15} aria-hidden="true" />
+            <strong>{currentPage}</strong>
+          </div>
+          <div className="admin-topbar-account">
+            <span className="admin-account-avatar" aria-hidden="true">
+              {(adminUser || 'A').slice(0, 1).toUpperCase()}
+            </span>
+            <span>{adminUser}</span>
+          </div>
+        </header>
+        <div className="admin-content">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

@@ -9,6 +9,7 @@ import {
   ChevronRightIcon,
   EyeIcon,
   GlobeAltIcon,
+  Instagram,
   MegaphoneIcon,
   SparklesIcon,
   TikTok,
@@ -16,7 +17,7 @@ import {
   YouTube,
 } from '@/app/_components/shared/flaticon-icons';
 import { brandColor, formatCompact } from '@/app/_lib/brand-color';
-import type { PublicCreator, PublicWebsite } from '@/app/_lib/public-home';
+import type { PublicCreator, PublicCreatorProfile, PublicWebsite } from '@/app/_lib/public-home';
 import { useStage } from './StageProvider';
 import { creatorAudience, creatorDisplayName, creatorProfileHref } from './creator-meta';
 
@@ -25,27 +26,32 @@ function useCreatorActions(creator: PublicCreator) {
   const stage = useStage();
   const name = creatorDisplayName(creator);
   const { color } = brandColor(name);
+  const preview = () => stage.select(creator);
   return {
     stage,
     name,
     color,
     hover: () => stage.setTint(color),
     leave: () => stage.setTint(null),
-    open: () => {
-      if (window.matchMedia('(min-width: 1280px)').matches) stage.select(creator);
-      else stage.openPackages(creator);
-    },
+    open: preview,
     book: () => stage.openPackages(creator),
   };
 }
 
-export function PlatformBadge({ tiktok, className = '' }: { tiktok: boolean; className?: string }) {
+export function PlatformBadge({ platform, className = '' }: { platform: 'youtube' | 'tiktok' | 'instagram'; className?: string }) {
+  const Icon = platform === 'instagram' ? Instagram : platform === 'tiktok' ? TikTok : YouTube;
+  const label = platform === 'instagram' ? 'Instagram' : platform === 'tiktok' ? 'TikTok' : 'YouTube';
+  const iconClass = platform === 'youtube' ? 'text-[#FF3B30]' : '';
   return (
-    <span className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-xs font-semibold text-[#fff] backdrop-blur-md ${className}`}>
-      {tiktok ? <TikTok className="h-3.5 w-3.5" /> : <YouTube className="h-3.5 w-3.5 text-[#FF3B30]" />}
-      {tiktok ? 'TikTok' : 'YouTube'}
+    <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-[#fff] backdrop-blur-md ${platform === 'instagram' ? 'bg-[#DD2A7B]/90' : 'bg-black/55'} ${className}`}>
+      <Icon className={`h-3.5 w-3.5 ${iconClass}`} />
+      {label}
     </span>
   );
+}
+
+function audienceUnit(platform: PublicCreator['provider']) {
+  return platform === 'youtube' ? 'subscribers' : 'followers';
 }
 
 function CreatorArt({ creator, name, className = '', preferAvatar = false }: { creator: PublicCreator; name: string; className?: string; preferAvatar?: boolean }) {
@@ -69,7 +75,7 @@ function CreatorArt({ creator, name, className = '', preferAvatar = false }: { c
 /** Portrait media-kit card for a creator. */
 export function CreatorTile({ creator }: { creator: PublicCreator }) {
   const { name, color, hover, leave, open, book, stage } = useCreatorActions(creator);
-  const isTikTok = creator.provider === 'tiktok';
+  const platform = creator.provider ?? 'youtube';
   const selected = stage.selected?.id === creator.id && stage.selected?.provider === creator.provider;
 
   return (
@@ -82,7 +88,7 @@ export function CreatorTile({ creator }: { creator: PublicCreator }) {
       onMouseLeave={leave}
       onFocus={hover}
       onBlur={leave}
-      aria-label={`${name}, ${formatCompact(creatorAudience(creator))} ${isTikTok ? 'followers' : 'subscribers'}`}
+      aria-label={`${name}, ${formatCompact(creatorAudience(creator))} ${audienceUnit(platform)}`}
       aria-pressed={selected}
       style={{ ['--tile' as string]: color }}
       className={`group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-2xl text-left shadow-[0_10px_30px_rgba(0,0,0,0.25)] ring-1 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${selected ? 'ring-2 ring-coral' : 'ring-hairline'}`}
@@ -90,7 +96,7 @@ export function CreatorTile({ creator }: { creator: PublicCreator }) {
       <CreatorArt creator={creator} name={name} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
 
       <span className="absolute inset-x-3 top-3 flex items-start">
-        <PlatformBadge tiktok={isTikTok} />
+        <PlatformBadge platform={platform} />
       </span>
 
       <span className="absolute inset-x-0 bottom-0 border-t-4 border-transparent bg-[#0c0c11]/88 p-3.5 text-[#fff] transition-colors duration-300 group-hover:border-(--tile)">
@@ -123,10 +129,61 @@ export function CreatorTile({ creator }: { creator: PublicCreator }) {
   );
 }
 
+export function CreatorProfileTile({ profile }: { profile: PublicCreatorProfile }) {
+  const stage = useStage();
+  const [broken, setBroken] = useState(false);
+  const { color, ink } = brandColor(profile.name);
+  const avatar = profile.avatar || profile.accounts[0]?.avatar;
+  const open = () => stage.openCreatorProfile(profile);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      }}
+      aria-label={`View ${profile.name}'s creator profile`}
+      style={{ backgroundColor: color }}
+      className="group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl text-left shadow-[0_10px_30px_rgba(0,0,0,0.25)] ring-1 ring-hairline transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+    >
+      {avatar && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={avatar} alt="" loading="lazy" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center font-(--font-display) text-6xl font-bold" style={{ color: ink }}>
+          {profile.name.replace(/^@+/, '').charAt(0).toUpperCase() || 'Y'}
+        </span>
+      )}
+      <span className="absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
+        {profile.accounts.map((account) => (
+          <span key={account.provider} title={account.provider} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0c0c11]/75 ring-1 ring-[#fff]/20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/socials-icon/${account.provider}-icon.png`} alt={account.provider} className="h-4 w-4 object-contain" />
+          </span>
+        ))}
+      </span>
+      <span className="absolute inset-x-0 bottom-0 border-t-4 border-transparent bg-[#0c0c11]/88 p-3.5 text-[#fff] transition-colors duration-300 group-hover:border-coral">
+        <span className="block truncate text-[15px] font-bold leading-tight">{profile.name}</span>
+        <span className="mt-1.5 flex items-center gap-2 text-[12px] text-[#fff]/80">
+          <span>{profile.accounts.length} {profile.accounts.length === 1 ? 'account' : 'accounts'}</span>
+          {profile.websites.length > 0 && <span>· {profile.websites.length} {profile.websites.length === 1 ? 'website' : 'websites'}</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** Numbered chart row for the Trending list. */
 export function TrendingRow({ creator, rank }: { creator: PublicCreator; rank: number }) {
   const { name, hover, leave, open, book } = useCreatorActions(creator);
-  const isTikTok = creator.provider === 'tiktok';
+  const platform = creator.provider ?? 'youtube';
+  const Icon = platform === 'instagram' ? Instagram : platform === 'tiktok' ? TikTok : YouTube;
+  const iconClass = platform === 'youtube' ? 'text-[#FF3B30]' : '';
   return (
     <div
       role="button"
@@ -153,8 +210,8 @@ export function TrendingRow({ creator, rank }: { creator: PublicCreator; rank: n
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-bold text-main">{name}</span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-subtle">
-          {isTikTok ? <TikTok className="h-3.5 w-3.5 shrink-0" /> : <YouTube className="h-3.5 w-3.5 shrink-0 text-[#FF3B30]" />}
-          <span className="truncate">{formatCompact(creatorAudience(creator))} {isTikTok ? 'followers' : 'subscribers'}</span>
+          <Icon className={`h-3.5 w-3.5 shrink-0 ${iconClass}`} />
+          <span className="truncate">{formatCompact(creatorAudience(creator))} {audienceUnit(platform)}</span>
         </span>
       </span>
       <span
@@ -174,7 +231,9 @@ export function TrendingRow({ creator, rank }: { creator: PublicCreator; rank: n
 /** Wide "Creator of the week" feature card. */
 export function Spotlight({ creator }: { creator: PublicCreator }) {
   const { name, color, hover, leave, open, book } = useCreatorActions(creator);
-  const isTikTok = creator.provider === 'tiktok';
+  const platform = creator.provider ?? 'youtube';
+  const Icon = platform === 'instagram' ? Instagram : platform === 'tiktok' ? TikTok : YouTube;
+  const iconClass = platform === 'youtube' ? 'text-[#FF3B30]' : '';
   const profile = creatorProfileHref(creator);
   const median = creator.performance?.evaluable ? creator.performance.medianViews : null;
 
@@ -199,7 +258,7 @@ export function Spotlight({ creator }: { creator: PublicCreator }) {
             {creator.whatTheyDo || 'Strong recent views and a loyal audience: a safe bet for your next campaign.'}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Stat icon={isTikTok ? <TikTok className="h-4 w-4" /> : <YouTube className="h-4 w-4 text-[#FF3B30]" />} label={`${formatCompact(creatorAudience(creator))} ${isTikTok ? 'followers' : 'subscribers'}`} />
+            <Stat icon={<Icon className={`h-4 w-4 ${iconClass}`} />} label={`${formatCompact(creatorAudience(creator))} ${audienceUnit(platform)}`} />
             {creator.totalViews > 0 && <Stat icon={<EyeIcon className="h-4 w-4" />} label={`${formatCompact(creator.totalViews)} views`} />}
             {median ? <Stat icon={<SparklesIcon className="h-4 w-4" />} label={`${formatCompact(median)} median views`} /> : null}
           </div>
@@ -212,7 +271,7 @@ export function Spotlight({ creator }: { creator: PublicCreator }) {
               <MegaphoneIcon className="h-5 w-5" />
               Book a campaign
             </button>
-            {profile && (
+            {profile && platform !== 'instagram' && (
               <Link href={profile} className="flex h-12 items-center gap-1.5 rounded-full bg-[#fff]/15 px-5 text-[15px] font-bold text-[#fff] backdrop-blur transition-colors hover:bg-[#fff]/25">
                 View page <ArrowUpRightIcon className="h-4 w-4" />
               </Link>

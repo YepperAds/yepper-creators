@@ -1,5 +1,6 @@
 // admin/utils/adminApi.js
-const BASE = process.env.REACT_APP_API_URL || 'https://yepper-creators-api.onrender.com';
+const BASE = process.env.REACT_APP_API_URL
+  || (process.env.NODE_ENV === 'development' ? '' : 'https://yepper-creators-api.onrender.com');
 export { BASE };
 
 export const adminFetch = async (path, options = {}, adminHeaders = {}) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import StatusScreen from '@/app/_components/shared/StatusScreen';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
@@ -40,14 +41,14 @@ function SuccessContent() {
     exchange();
   }, [search, router]);
 
-  if (loading) return <div className="p-6">Signing you in…</div>;
-  if (error) return <div className="p-6 text-red-500">{error}</div>;
+  if (loading) return <StatusScreen kind="loading" eyebrow="Sign in" title="Signing you in…" />;
+  if (error) return <StatusScreen kind="error" eyebrow="Sign in" title="We couldn’t sign you in." body={error} />;
   return null;
 }
 
 export default function SuccessPage() {
   return (
-    <Suspense fallback={<div className="p-6">Signing you in…</div>}>
+    <Suspense fallback={<StatusScreen kind="loading" eyebrow="Sign in" title="Signing you in…" />}>
       <SuccessContent />
     </Suspense>
   );

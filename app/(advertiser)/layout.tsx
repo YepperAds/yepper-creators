@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Sidebar from './_components/Sidebar';
 import TopNav from './_components/TopNav';
 import ProtectedRoute from '@/app/_components/auth/ProtectedRoute';
+import TooltipLayer from '@/app/_components/shared/TooltipLayer';
 
 export const metadata: Metadata = {
   title: {
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default function AdvertiserLayout({ children }: { children: React.ReactNode }) {
   return (
     <ProtectedRoute>
-      <div className="flex h-screen w-full bg-(--color-background) text-(--color-white) overflow-hidden">
+      <div className="yp-app flex h-screen w-full bg-(--color-background) text-(--color-white) overflow-hidden">
 
         {/* ── Left: Persistent Sidebar ── */}
         <Sidebar />
@@ -38,6 +39,7 @@ export default function AdvertiserLayout({ children }: { children: React.ReactNo
         </div>
 
       </div>
+      <TooltipLayer />
     </ProtectedRoute>
   );
 }

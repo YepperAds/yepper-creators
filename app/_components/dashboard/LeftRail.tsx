@@ -66,8 +66,8 @@ export default function LeftRail() {
   return (
     <>
       <aside aria-label="Main navigation" className="yp-glass-panel hidden h-full w-[88px] shrink-0 flex-col items-center rounded-(--yp-radius-panel) py-4 md:flex">
-        <Link href="/" aria-label="Yepper home" className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-glass transition-transform hover:scale-105">
-          <Image src="/logos/yepper-logo.png" alt="" width={28} height={28} priority className="h-7 w-7 object-contain" />
+        <Link href="/" aria-label="Yepper home" className="mb-5 mt-1 flex items-center justify-center">
+          <Image src="/logos/yepper-logo.png" alt="" width={32} height={32} priority className="h-8 w-8 object-contain" />
         </Link>
 
         <nav className="yp-dashboard-main flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto">
@@ -129,10 +129,12 @@ export default function LeftRail() {
               scroll={false}
               aria-current={active ? 'page' : undefined}
               className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors ${
-                active ? 'bg-coral text-on-inverse' : 'text-subtle hover:text-main'
+                active ? 'text-main' : 'text-subtle'
               }`}
             >
-              <item.icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} />
+              <span className={`flex h-7 w-9 items-center justify-center rounded-[10px_10px_10px_3px] ${active ? 'bg-coral text-on-inverse' : ''}`}>
+                <item.icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} />
+              </span>
               <span>{item.label}</span>
             </Link>
           );
@@ -148,24 +150,23 @@ function DockLink({ item, active, badge }: { item: NavItem; active: boolean; bad
       href={hrefFor(item.panel)}
       scroll={false}
       aria-current={active ? 'page' : undefined}
-      className={`group/dock relative flex w-[72px] flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+      className={`relative flex w-[72px] flex-col items-center gap-1 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
         active ? 'text-main' : 'text-subtle hover:text-main'
       }`}
     >
       <span
-        className={`relative flex h-9 w-12 items-center justify-center rounded-full transition-colors ${
-          active ? 'bg-coral/15 text-coral-text' : 'group-hover/dock:bg-glass'
+        className={`relative flex h-9 w-9 items-center justify-center rounded-[11px_11px_11px_3px] ${
+          active ? 'bg-coral text-on-inverse' : ''
         }`}
       >
         <item.icon className="h-5 w-5" strokeWidth={active ? 2.4 : 2} />
         {badge !== undefined && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold text-on-inverse">
+          <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold text-on-inverse ring-2 ring-panel-solid">
             {badge > 99 ? '99+' : badge}
           </span>
         )}
       </span>
       {item.label}
-      {active && <span aria-hidden="true" className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-coral" />}
     </Link>
   );
 }

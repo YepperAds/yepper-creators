@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import AuthGuard from '@/app/_components/auth/AuthGuard';
+import AuthVisual from '@/app/_components/auth/AuthVisual';
 
 export const metadata: Metadata = {
   title: {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh overflow-hidden bg-[#0b0b0b] text-on-inverse lg:grid lg:grid-cols-2">
+    <div className="min-h-dvh overflow-hidden bg-[#111111] text-on-inverse lg:grid lg:grid-cols-2">
       <section className="relative flex min-h-dvh flex-col overflow-y-auto font-(--font-poppins)">
         <div className="absolute left-7 top-7 z-10 w-32 sm:left-10 sm:top-9 lg:left-12">
           <Image
@@ -35,16 +36,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </p>
         </div>
       </section>
-      <aside className="relative hidden min-h-dvh overflow-hidden rounded-l-3xl lg:block" aria-label="Yepper advertising">
-        <Image
-          src="/banners/billboard-banner.png"
-          alt="Yepper double-sided advertising billboard"
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover"
-        />
-        <div aria-hidden="true" className="absolute inset-0 bg-inverse" />
+      <aside className="relative hidden min-h-dvh overflow-hidden rounded-[56px_0_0_14px] lg:block" aria-label="Yepper ads running on a website and a creator video">
+        <AuthVisual />
       </aside>
     </div>
   );

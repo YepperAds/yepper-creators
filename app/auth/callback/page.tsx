@@ -1,10 +1,10 @@
 'use client';
 
+import StatusScreen from '@/app/_components/shared/StatusScreen';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { api, AUTH_ENDPOINTS } from '@/app/_lib/api';
 import type { AuthResponse } from '@/app/_types/auth';
-import { XMarkIcon } from '@/app/_components/shared/flaticon-icons';
 
 // ─────────────────────────────────────────────────────────────
 // Google OAuth callback page
@@ -55,31 +55,16 @@ function CallbackContent() {
     exchangeToken();
   }, [searchParams, router]);
 
-  return (
-    <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-inverse gap-4">
-      {error ? (
-        <>
-          <div className="w-10 h-10 rounded-full flex items-center justify-center"
-            style={{ background: '#1A0A0A', border: '1px solid #E8472B33' }}>
-            <XMarkIcon className="h-5 w-5 text-[#E8472B]" />
-          </div>
-          <p className="text-sm" style={{ color: '#E8472B' }}>{error}</p>
-          <p className="text-xs" style={{ color: '#444' }}>Redirecting to sign in…</p>
-        </>
-      ) : (
-        <div className="w-6 h-6 border-2 border-zinc-700 border-t-white rounded-full animate-spin" />
-      )}
-    </div>
+  return error ? (
+    <StatusScreen kind="error" eyebrow="Sign in" title="We couldn’t sign you in." body={error} note="Taking you back to sign in…" />
+  ) : (
+    <StatusScreen kind="loading" eyebrow="Sign in" title="Signing you in…" body="Setting up your Yepper session." />
   );
 }
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={
-      <div suppressHydrationWarning className="h-screen flex flex-col items-center justify-center bg-inverse gap-4">
-        <div className="w-6 h-6 border-2 border-zinc-700 border-t-white rounded-full animate-spin" />
-      </div>
-    }>
+    <Suspense fallback={<StatusScreen kind="loading" eyebrow="Sign in" title="Signing you in…" />}>
       <CallbackContent />
     </Suspense>
   );

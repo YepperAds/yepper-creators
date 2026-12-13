@@ -595,33 +595,185 @@ select:disabled {
   background-size: 22px 22px;
 }
 
-/* Primary / secondary pill buttons for the marketing site. */
+/* ── Marketing v3 signature: the "speech bubble" corner ──────────────────
+   Yepper sells voices, so its shapes talk: three round corners and one
+   sharp "tail" corner. Buttons, tabs, labels and cards all reuse it. */
+:root {
+  --bub-s: 12px 12px 12px 3px;
+  --bub-m: 18px 18px 18px 4px;
+  --bub-l: 28px 28px 28px 6px;
+}
+
+/* Buttons: bubble shape, a colour "ink drop" that floods in from the arrow
+   puck on hover, and the puck's arrow turns to point up-right. */
 .mkt-btn {
+  --btn-bg: #0B0B0C; --btn-fg: #fff;
+  --btn-fill: #E8472B; --btn-fill-fg: #fff;
+  --puck-bg: #ffffff26; --puck-fg: currentColor;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 24px;
-  border-radius: 9999px;
+  gap: 10px;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: var(--bub-s);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: color 0.35s ease, border-radius 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.15s ease, border-color 0.35s ease, background-color 0s;
 }
-.mkt-btn:hover  { transform: translateY(-1px); }
-.mkt-btn:active { transform: translateY(0) scale(0.98); }
-.mkt-btn-coral  { background: #E8472B; color: #fff; }
-.mkt-btn-coral:hover { background: #D13A1F; }
-.mkt-btn-ink    { background: #0B0B0C; color: #fff; }
-.mkt-btn-ink:hover { background: #26262A; }
-.mkt-btn-paper  { background: #fff; color: #0B0B0C; }
-.mkt-btn-paper:hover { background: #EDEBE6; }
-.mkt-btn-line-dark { border: 1.5px solid rgba(255, 255, 255, 0.28); color: #fff; }
-.mkt-btn-line-dark:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
-.mkt-btn-line   { border: 1.5px solid #CFCBC2; color: #0B0B0C; }
-.mkt-btn-line:hover { border-color: #0B0B0C; }
+.mkt-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-fill);
+  clip-path: circle(0% at calc(100% - 28px) 50%);
+  transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mkt-btn:hover {
+  color: var(--btn-fill-fg);
+  border-radius: 12px 12px 3px 12px;
+  /* Once the fill has flooded in, match the base colour too so no
+     anti-aliased sliver of the old background shows at the corners. */
+  background-color: var(--btn-fill);
+  transition: color 0.35s ease, border-radius 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.15s ease, border-color 0.35s ease, background-color 0s linear 0.3s;
+}
+.mkt-btn:hover::before { clip-path: circle(160% at calc(100% - 28px) 50%); }
+.mkt-btn:active { transform: translateY(1px) scale(0.985); }
+.mkt-btn:focus-visible { outline: 2px solid #E8472B; outline-offset: 3px; }
+
+/* A trailing icon becomes the "puck". */
+.mkt-btn:has(> svg:last-child) { padding-right: 9px; }
+.mkt-btn > svg:last-child {
+  box-sizing: content-box;
+  width: 16px !important;
+  height: 16px !important;
+  padding: 8px;
+  border-radius: 9px 9px 9px 2px;
+  background: var(--puck-bg);
+  color: var(--puck-fg);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s ease, border-radius 0.35s ease;
+}
+.mkt-btn:hover > svg:last-child {
+  transform: rotate(-45deg);
+  border-radius: 9px 9px 2px 9px;
+}
+
+.mkt-btn-coral { --btn-bg: #E8472B; --btn-fg: #fff; --btn-fill: #fff; --btn-fill-fg: #0B0B0C; --puck-bg: #0B0B0C; --puck-fg: #fff; }
+.mkt-btn-ink   { --btn-bg: #0B0B0C; --btn-fg: #fff; --btn-fill: #E8472B; --btn-fill-fg: #fff; --puck-bg: #E8472B; --puck-fg: #fff; }
+.mkt-btn-ink:hover > svg:last-child { background: #0B0B0C; }
+.mkt-btn-paper { --btn-bg: #fff; --btn-fg: #0B0B0C; --btn-fill: #0B0B0C; --btn-fill-fg: #fff; --puck-bg: #E8472B; --puck-fg: #fff; }
+.mkt-btn-paper:hover { outline: 1.5px solid #ffffff47; outline-offset: -1.5px; }
+.mkt-btn-line-dark {
+  --btn-bg: transparent; --btn-fg: #fff; --btn-fill: #fff; --btn-fill-fg: #0B0B0C; --puck-bg: #ffffff1f;
+  box-shadow: inset 0 0 0 1.5px #ffffff47;
+}
+.mkt-btn-line {
+  --btn-bg: transparent; --btn-fg: #0B0B0C; --btn-fill: #0B0B0C; --btn-fill-fg: #fff; --puck-bg: #0B0B0C14;
+  box-shadow: inset 0 0 0 1.5px #CFCBC2;
+}
+.mkt-btn-line:hover > svg:last-child { background: #E8472B; color: #fff; }
+
+/* Section label: a numbered bubble tag + plain label + a short drawn rule. */
+.mkt-tag-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 9px 9px 9px 2px;
+  background: #E8472B;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-tag-rule {
+  height: 2px;
+  width: 44px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.25;
+  transform-origin: left;
+}
+.yp-revealed .mkt-tag-rule { animation: mkt-underline 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Header links: a bubble pops in behind the label from its tail corner. */
+.mkt-nav-link {
+  position: relative;
+  isolation: isolate;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffffb3;
+  transition: color 0.2s ease;
+}
+.mkt-nav-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--bub-s);
+  background: #ffffff17;
+  transform: scale(0.55);
+  transform-origin: 0% 100%;
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+.mkt-nav-link:hover { color: #fff; }
+.mkt-nav-link:hover::before { transform: scale(1); opacity: 1; }
+.mkt-nav-link[aria-current='page'] { color: #fff; }
+.mkt-nav-link[aria-current='page']::before { transform: scale(1); opacity: 1; background: #E8472B; }
+
+/* Sliding tab indicator (see BubbleTabs.tsx). */
+.mkt-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--bub-s);
+  transition: left 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* Bubble-tail corner that flips on hover, for interactive cards. */
+.mkt-bubble-card {
+  border-radius: var(--bub-l);
+  transition: border-radius 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.35s ease;
+}
+.mkt-bubble-card:hover {
+  border-radius: 28px 28px 6px 28px;
+  transform: translateY(-4px);
+}
+
+/* Range slider thumb: a white bubble with a coral ring. */
+.mkt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 10px 10px 10px 3px;
+  background: #fff;
+  box-shadow: 0 0 0 4px #E8472B;
+  cursor: grab;
+  transition: border-radius 0.3s ease, transform 0.15s ease;
+}
+.mkt-range:active::-webkit-slider-thumb { border-radius: 10px 10px 3px 10px; transform: scale(1.08); cursor: grabbing; }
+.mkt-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 10px 10px 10px 3px;
+  background: #fff;
+  box-shadow: 0 0 0 4px #E8472B;
+}
 
 /* Coral underline swash under a highlighted headline word (flat stroke). */
 .mkt-mark {
@@ -650,7 +802,95 @@ select:disabled {
   to   { transform: scaleX(1); }
 }
 
+@keyframes mkt-spin { to { transform: rotate(360deg); } }
+.mkt-spin { animation: mkt-spin 6s linear infinite; }
+
+/* Squeeze-back: the creator's video shrinks into the top-left corner and
+   the sponsor's frame fills the L-shape around it, then it springs back. */
+@keyframes mkt-squeeze {
+  0%, 14%   { transform: scale(1); border-radius: 0; }
+  24%, 82%  { transform: scale(0.5); border-radius: 6px; }
+  92%, 100% { transform: scale(1); border-radius: 0; }
+}
+@keyframes mkt-squeeze-label {
+  0%, 22%   { opacity: 0; transform: translateY(6px); }
+  28%, 80%  { opacity: 1; transform: translateY(0); }
+  86%, 100% { opacity: 0; transform: translateY(6px); }
+}
+.mkt-squeeze { transform-origin: 3% 6%; transform: scale(0.5); border-radius: 6px; animation: mkt-squeeze 9s cubic-bezier(.7,0,.2,1) infinite; }
+.mkt-squeeze-label { animation: mkt-squeeze-label 9s ease infinite; }
+
+@keyframes mkt-type {
+  0%, 20%  { opacity: 0.25; }
+  50%      { opacity: 1; }
+  80%, 100%{ opacity: 0.25; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mkt-marquee-track, .mkt-float, .mkt-float-slow, .mkt-pop, .mkt-ping,
-  .mkt-swap, .mkt-mark::after { animation: none !important; }
+  .mkt-swap, .mkt-mark::after, .mkt-spin, .mkt-tag-rule,
+  .mkt-squeeze, .mkt-squeeze-label { animation: none !important; }
+  .mkt-btn::before, .mkt-tab-indicator, .mkt-bubble-card { transition: none !important; }
 }
+
+/* ── App v3 (2026-12-12): the marketing speech-bubble shape, toned down ──
+   Inside the signed-in app (.yp-app) text buttons get the bubble corner and
+   a medium size; no hover motion is added. Icon-only circles, switches and
+   avatars keep their shape: only elements with horizontal padding (px-*)
+   are treated as text buttons. Modal panels get the larger bubble corner. */
+.yp-app :is(button, a):is(.rounded-full, .rounded-xl, .rounded-2xl, .rounded-lg):is([class*="px-"], .flex-1, .w-full):not(.flex-col):not([role="switch"]):not([aria-checked]) {
+  border-radius: 10px 10px 10px 3px;
+}
+.yp-app :is(button, a)[class*="px-"]:is(.h-12, .h-14) { height: 42px; }
+.yp-app :is(button, a)[class*="px-"].h-11 { height: 40px; }
+.yp-app :is(button, a)[class*="px-"]:is(.py-3, .py-3\.5, .py-4) { padding-top: 10px; padding-bottom: 10px; }
+.yp-app :is(button, a)[class*="px-"]:is(.text-base, .text-lg, .text-\[15px\], .text-\[16px\]) { font-size: 14px; }
+.yp-app :is(button, a)[class*="px-"]:is(.px-6, .px-7, .px-8) { padding-left: 18px; padding-right: 18px; }
+
+.yp-app :is(h1, h2) { font-family: var(--font-display), var(--font-inter), sans-serif; letter-spacing: -0.03em; }
+.yp-app h3 { letter-spacing: -0.015em; }
+
+@media (min-width: 640px) {
+  .fixed.inset-0 > :is(div, section)[class*="max-w-"]:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-t-"]) {
+    border-radius: 24px 24px 24px 6px;
+  }
+}
+
+/* App tooltip (TooltipLayer): a small speech bubble whose sharp "tail"
+   corner points at the element it describes. */
+@keyframes yp-tip-in { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+.yp-tip {
+  max-width: 240px;
+  padding: 6px 10px;
+  background: #F4F4F4;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  white-space: normal;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.7);
+  animation: yp-tip-in 0.14s ease-out;
+}
+.yp-tip[data-side="top"]    { border-radius: 9px 9px 9px 2px; transform-origin: bottom left; }
+.yp-tip[data-side="bottom"] { border-radius: 2px 9px 9px 9px; transform-origin: top left; }
+.yp-tip[data-side="right"]  { border-radius: 2px 9px 9px 9px; transform-origin: left center; }
+.yp-tip[data-side="left"]   { border-radius: 9px 2px 9px 9px; transform-origin: right center; }
+.yp-tip[data-side="top"][data-end]    { border-radius: 9px 9px 2px 9px; transform-origin: bottom right; }
+.yp-tip[data-side="bottom"][data-end] { border-radius: 9px 2px 9px 9px; transform-origin: top right; }
+@media (prefers-reduced-motion: reduce) { .yp-tip { animation: none; } }
+
+/* Medium bubble button (app + status pages): same look as .mkt-btn, smaller. */
+.mkt-btn.mkt-btn-md { height: 42px; padding: 0 16px; font-size: 14px; gap: 8px; border-radius: 10px 10px 10px 3px; }
+.mkt-btn.mkt-btn-md:has(> svg:last-child) { padding-right: 6px; }
+.mkt-btn.mkt-btn-md > svg:last-child { width: 14px !important; height: 14px !important; padding: 8px; border-radius: 8px 8px 8px 2px; }
+.mkt-btn-line-dark.mkt-btn-md { box-shadow: inset 0 0 0 1.5px #2A2A2A; }
+
+/* Status page art: a gentle bob. */
+@keyframes yp-status-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+.yp-status-art { animation: yp-status-bob 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .yp-status-art { animation: none; } }
+
+/* Connection toast (ConnectionStatus). */
+@keyframes yp-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.yp-conn-toast { animation: yp-toast-in 0.25s ease-out; }

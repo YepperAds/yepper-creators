@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { LockSimpleIcon } from '@phosphor-icons/react/ssr';
+import BubbleTabs from './BubbleTabs';
 import {
   BanknotesIcon,
   BellIcon,
@@ -58,7 +60,42 @@ const JOURNEYS: { key: string; label: string; steps: Step[] }[] = [
 // ── Visuals: small, flat product mockups for each step ──────────────────────
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-lg bg-[#fff] p-5 text-[#0B0B0C] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] ${className}`}>{children}</div>;
+  return <div className={`rounded-[16px_16px_16px_4px] bg-[#fff] p-5 text-[#0B0B0C] shadow-[0_1px_0_#E4E2DC,0_10px_30px_-18px_rgba(0,0,0,0.35)] ${className}`}>{children}</div>;
+}
+
+// Where each step happens inside Yepper, shown in the window's address bar.
+const SCREEN_URL: Record<VisualKey, string> = {
+  browse: 'yepper.cc/explore?q=food',
+  compare: 'yepper.cc/creator/kigali.style',
+  pay: 'yepper.cc/checkout',
+  track: 'yepper.cc/campaigns',
+  connect: 'yepper.cc/settings/channels',
+  price: 'yepper.cc/?panel=prices',
+  booked: 'yepper.cc/notifications',
+  paid: 'yepper.cc/wallet',
+  site: 'yepper.cc/websites/new',
+  tag: 'yepper.cc/websites/verify',
+  slots: 'yepper.cc/websites/ad-slots',
+};
+
+// A browser window around each step's screen, so it reads as the real app.
+function AppWindow({ url, children }: { url: string; children: React.ReactNode }) {
+  return (
+    <div className="w-full max-w-[440px] overflow-hidden rounded-[18px_18px_18px_6px] bg-[#fff] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55),0_0_0_1px_rgba(0,0,0,0.12)]">
+      <div className="flex items-center gap-2 border-b border-[#ECEAE5] bg-[#F6F5F2] px-3 py-2">
+        <span className="flex gap-1.5">
+          <i className="h-[9px] w-[9px] rounded-full bg-[#FF5F57]" />
+          <i className="h-[9px] w-[9px] rounded-full bg-[#FEBC2E]" />
+          <i className="h-[9px] w-[9px] rounded-full bg-[#28C840]" />
+        </span>
+        <span className="mx-auto flex items-center gap-1.5 rounded-[8px_8px_8px_2px] bg-[#fff] px-3 py-1 text-[11px] text-[#5A5A60] shadow-[inset_0_0_0_1px_#ECEAE5]">
+          <LockSimpleIcon size={10} weight="fill" /> {url}
+        </span>
+        <span className="w-[39px]" />
+      </div>
+      <div className="flex min-h-[290px] items-center justify-center bg-[#F3F2EF] p-5">{children}</div>
+    </div>
+  );
 }
 
 function Visual({ k }: { k: VisualKey }) {
@@ -255,20 +292,12 @@ export default function HowItWorksTabs() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Choose your journey" className="inline-flex flex-wrap gap-1 rounded-full bg-[#fff] p-1 ring-1 ring-[#E4E2DC]">
-        {JOURNEYS.map((j, i) => (
-          <button
-            key={j.key}
-            role="tab"
-            type="button"
-            aria-selected={journey === i}
-            onClick={() => { setJourney(i); setStep(0); setPaused(true); }}
-            className={`rounded-full px-5 py-2.5 text-[14px] font-bold transition-colors ${journey === i ? 'bg-[#0B0B0C] text-[#fff]' : 'text-[#5A5A60] hover:text-[#0B0B0C]'}`}
-          >
-            {j.label}
-          </button>
-        ))}
-      </div>
+      <BubbleTabs
+        label="Choose your journey"
+        value={JOURNEYS[journey].key}
+        onChange={(key) => { setJourney(JOURNEYS.findIndex((j) => j.key === key)); setStep(0); setPaused(true); }}
+        tabs={JOURNEYS.map((j) => ({ id: j.key, label: j.label }))}
+      />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
         <ol className="space-y-2">
@@ -280,10 +309,10 @@ export default function HowItWorksTabs() {
                   type="button"
                   onClick={() => { setStep(i); setPaused(true); }}
                   aria-current={active ? 'step' : undefined}
-                  className={`relative w-full overflow-hidden rounded-lg p-5 text-left transition-colors sm:p-6 ${active ? 'bg-[#fff] ring-1 ring-[#E4E2DC]' : 'hover:bg-[#ffffff99]'}`}
+                  className={`relative w-full overflow-hidden p-5 text-left transition-all duration-500 sm:p-6 ${active ? 'rounded-[22px_22px_22px_6px] bg-[#fff] shadow-[0_18px_40px_-28px_rgba(0,0,0,0.5)]' : 'rounded-[22px] hover:bg-[#ffffff80]'}`}
                 >
                   <div className="flex items-start gap-4">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[14px] font-bold tabular-nums transition-colors ${active ? 'bg-[#E8472B] text-[#fff]' : 'bg-[#E9E5DC] text-[#5A5A60]'}`}>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center font-(--font-display) text-[14px] font-bold tabular-nums transition-all duration-500 ${active ? 'rounded-[12px_12px_12px_3px] bg-[#E8472B] text-[#fff]' : 'rounded-[12px] bg-[#E9E5DC] text-[#5A5A60]'}`}>
                       {i + 1}
                     </span>
                     <div>
@@ -300,11 +329,13 @@ export default function HowItWorksTabs() {
           })}
         </ol>
 
-        <div className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-xl bg-[#1090C8] p-6 sm:p-10">
-          <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#0E7FB0]" />
-          <div aria-hidden="true" className="absolute -bottom-20 -left-10 h-48 w-48 rounded-full border-[24px] border-[#ffffff1f]" />
+        <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[40px_40px_40px_10px] bg-[#1090C8] p-5 sm:p-10">
+          <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-[10px_90px_90px_90px] bg-[#0E7FB0]" />
+          <div aria-hidden="true" className="absolute -bottom-16 -left-10 h-48 w-48 rounded-[60px_60px_60px_12px] border-[22px] border-[#ffffff1f]" />
           <div key={`${journey}-${step}`} className="mkt-swap relative flex w-full justify-center">
-            <Visual k={steps[step].visual} />
+            <AppWindow url={SCREEN_URL[steps[step].visual]}>
+              <Visual k={steps[step].visual} />
+            </AppWindow>
           </div>
         </div>
       </div>

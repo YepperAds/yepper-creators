@@ -1,9 +1,14 @@
-// Eyebrow label and section headline shared by the marketing pages.
-export function Eyebrow({ children, tone = 'light' }: { children: React.ReactNode; tone?: 'light' | 'dark' }) {
+// Section label and headline shared by the marketing pages.
+// The label is a numbered speech-bubble tag (Yepper's signature corner)
+// followed by the plain label and a short rule that draws in on reveal.
+export function Eyebrow({ children, tone = 'light', n }: { children: React.ReactNode; tone?: 'light' | 'dark'; n?: number }) {
   return (
-    <p className={`inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] ${tone === 'dark' ? 'text-[#ffffff99]' : 'text-[#6B6B70]'}`}>
-      <span className="h-2 w-2 rounded-full bg-[#E8472B]" />
+    <p className={`inline-flex items-center gap-3 text-[15px] font-semibold tracking-[-0.01em] ${tone === 'dark' ? 'text-[#ffffffcc]' : 'text-[#3A3A3F]'}`}>
+      <span className="mkt-tag-num" aria-hidden={n === undefined}>
+        {n !== undefined ? String(n).padStart(2, '0') : '•'}
+      </span>
       {children}
+      <span aria-hidden="true" className="mkt-tag-rule" />
     </p>
   );
 }

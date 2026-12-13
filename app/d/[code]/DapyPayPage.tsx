@@ -53,7 +53,7 @@ export default function DapyPayPage({ deal }: { deal: PublicDapy }) {
   const initial = deal.creator.name.trim().charAt(0).toUpperCase() || 'Y';
 
   return (
-    <main className="yp-aurora flex min-h-dvh items-center justify-center px-4 py-10 text-main">
+    <main className="yp-app yp-aurora flex min-h-dvh items-center justify-center px-4 py-10 text-main">
       <div className="w-full max-w-md">
         <Link href="/" className="mx-auto mb-6 flex w-fit items-center" aria-label="Yepper">
           <Image src="/logos/yepper-logo.png" alt="Yepper" width={40} height={40} className="h-10 w-10 object-contain" priority />

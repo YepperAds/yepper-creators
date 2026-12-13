@@ -107,7 +107,7 @@ export default async function SharedHotDealPage({
   if (!deal) notFound();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-5 p-5 text-center">
+    <main className="yp-app mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-5 p-5 text-center">
       {deal.coverImageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

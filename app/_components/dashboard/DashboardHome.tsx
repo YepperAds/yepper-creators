@@ -7,6 +7,7 @@ import WhatsAppReportsSetupPrompt from './WhatsAppReportsSetupPrompt';
 import StageProvider from './stage/StageProvider';
 import StageTint from './stage/StageTint';
 import CampaignTray from './stage/CampaignBar';
+import TooltipLayer from '@/app/_components/shared/TooltipLayer';
 import type { PublicWebsite, PublicCreator, HotDeal } from '@/app/_lib/public-home';
 
 function CenterPanelSkeleton() {
@@ -36,7 +37,7 @@ export default function DashboardHome({
 }) {
   return (
     <StageProvider>
-      <div className="yp-aurora flex h-[100dvh] gap-3 font-(--font-inter) text-main md:p-3">
+      <div className="yp-app yp-aurora flex h-[100dvh] gap-3 font-(--font-inter) text-main md:p-3">
         <Suspense fallback={<div className="yp-glass-panel hidden w-[88px] shrink-0 rounded-(--yp-radius-panel) md:block" />}>
           <LeftRail />
         </Suspense>
@@ -68,6 +69,7 @@ export default function DashboardHome({
       <Suspense fallback={null}>
         <WhatsAppReportsSetupPrompt />
       </Suspense>
+      <TooltipLayer />
     </StageProvider>
   );
 }

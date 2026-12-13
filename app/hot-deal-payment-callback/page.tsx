@@ -1,5 +1,6 @@
 'use client';
 
+import StatusScreen from '@/app/_components/shared/StatusScreen';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getToken } from '@/app/(adsense)/utils/token';
@@ -63,30 +64,25 @@ function HotDealPaymentCallbackContent() {
   }, [searchParams, router]);
 
   return (
-    <div className="min-h-screen bg-(--color-bg) flex items-center justify-center p-4">
-      <div className="max-w-md w-full text-center bg-(--color-surface-1) border border-(--color-border) rounded-2xl p-8">
-        <h1 className={`text-lg font-bold mb-3 ${status === 'success' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-(--color-white)'}`}>
-          {status === 'verifying' && 'Verifying Payment…'}
-          {status === 'success' && 'Payment Successful!'}
-          {status === 'failed' && 'Payment Failed'}
-        </h1>
-        <p className="text-sm text-(--color-muted) mb-6">{message}</p>
-        {status !== 'verifying' && (
-          <button
-            onClick={() => router.push('/')}
-            className="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold text-main"
-          >
-            Back to Dashboard
-          </button>
-        )}
-      </div>
-    </div>
+    <StatusScreen
+      kind={status === 'verifying' ? 'loading' : status === 'success' ? 'success' : 'error'}
+      eyebrow={status === 'verifying' ? 'Payment' : status === 'success' ? 'Payment received' : 'Payment not confirmed'}
+      title={status === 'verifying' ? 'Confirming your payment…' : status === 'success' ? 'You’re booked.' : 'That payment didn’t go through.'}
+      body={message}
+      note={status === 'success' ? 'Taking you to your dashboard…' : undefined}
+    >
+      {status !== 'verifying' && (
+        <button type="button" onClick={() => router.push('/')} className="mkt-btn mkt-btn-coral mkt-btn-md">
+          Back to dashboard
+        </button>
+      )}
+    </StatusScreen>
   );
 }
 
 export default function HotDealPaymentCallback() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-(--color-muted)">Verifying payment…</div>}>
+    <Suspense fallback={<StatusScreen kind="loading" eyebrow="Payment" title="Confirming your payment…" />}>
       <HotDealPaymentCallbackContent />
     </Suspense>
   );

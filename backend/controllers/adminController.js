@@ -1473,6 +1473,103 @@ exports.deleteMockYoutuber = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DELETE /api/admin/users/:userId  — { confirm: "<username or id>" }
+// Permanently removes a creator account (real or mock): their profile, social
+// connections, packages and websites. Refused while they still hold money
+// (wallet balance, open withdrawals, or advertiser money on their ad spaces),
+// so nobody is owed funds by a deleted account. Payment history is kept.
+// ─────────────────────────────────────────────────────────────────────────────
+exports.deleteUserAccount = async (req, res) => {
+  const userId = Number.parseInt(req.params.userId, 10);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({ success: false, message: 'Invalid user id' });
+  }
+  let client;
+  try {
+    client = await getClient();
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      `SELECT id, username, full_name, google_id, is_mock FROM creators WHERE id = $1 FOR UPDATE`,
+      [userId]
+    );
+    const creator = rows[0];
+    if (!creator) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'Account not found' });
+    }
+    const confirm = String(req.body?.confirm || '').trim().replace(/^@+/, '').toLowerCase();
+    const expected = [String(creator.id), String(creator.username || '').toLowerCase()].filter(Boolean);
+    if (!expected.includes(confirm)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ success: false, message: 'Type the account username to confirm deletion' });
+    }
+
+    const id = String(creator.id);
+    const [walletRes, withdrawRes, trackerRes] = await Promise.all([
+      client.query(`SELECT COALESCE(SUM(balance), 0) AS total FROM wallets WHERE owner_id = $1`, [id]),
+      client.query(
+        `SELECT COUNT(*) AS cnt FROM withdrawal_requests WHERE user_id = $1 AND status IN ('pending', 'approved')`,
+        [id]
+      ),
+      client.query(
+        `SELECT COUNT(*) AS cnt FROM payment_trackers pt
+         JOIN ad_categories ac ON ac.id = pt.category_id
+         WHERE ac.owner_id = $1 AND pt.status IN ('pending', 'available')`,
+        [id]
+      ),
+    ]);
+    const blockers = [];
+    const balance = Number(walletRes.rows[0].total);
+    if (balance > 0) blockers.push(`RWF ${balance.toLocaleString('en-US')} is still in their wallet`);
+    if (Number(withdrawRes.rows[0].cnt) > 0) blockers.push('they have a withdrawal in progress');
+    if (Number(trackerRes.rows[0].cnt) > 0) blockers.push('advertiser payments on their ad spaces are not paid out yet');
+    if (blockers.length) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        success: false,
+        message: `Can't delete this account yet: ${blockers.join('; ')}. Settle that first.`,
+      });
+    }
+
+    const websites = await client.query(`SELECT id FROM websites WHERE owner_id = $1`, [id]);
+    for (const site of websites.rows) await purgeWebsite(client, site.id);
+
+    await client.query('DELETE FROM hot_deal_items WHERE creator_id = $1', [creator.id]);
+    await client.query(
+      `DELETE FROM youtube_channel_requests WHERE channel_id = $1 OR channel_id = $2`,
+      [id, creator.google_id || id]
+    );
+    if (creator.is_mock && creator.google_id) {
+      // Keeps a deleted mock YouTube channel from being seeded back in.
+      await client.query(
+        `CREATE TABLE IF NOT EXISTS deleted_mock_youtube_channels (
+           google_id TEXT PRIMARY KEY,
+           deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+         )`
+      );
+      await client.query(
+        `INSERT INTO deleted_mock_youtube_channels (google_id) VALUES ($1) ON CONFLICT (google_id) DO NOTHING`,
+        [creator.google_id]
+      );
+    }
+    // Profile, social connections, packages, invites, sessions etc. cascade.
+    await client.query('DELETE FROM creators WHERE id = $1', [creator.id]);
+    await client.query('COMMIT');
+    return res.json({
+      success: true,
+      message: `${creator.is_mock ? 'Mock account' : 'Account'} ${creator.full_name || creator.username || creator.id} deleted.`,
+      websitesRemoved: websites.rows.length,
+    });
+  } catch (err) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
+    console.error('deleteUserAccount error:', err);
+    return res.status(500).json({ success: false, message: err.message || 'Could not delete account' });
+  } finally {
+    if (client) client.release();
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/admin/users/:userId
 // ─────────────────────────────────────────────────────────────────────────────
 exports.getUserDetail = async (req, res) => {
@@ -2152,51 +2249,68 @@ exports.checkAdSpaceAdvertisers = async (req, res) => {
 // as deleteAd below (nulling its wallet_transactions/payment_trackers/
 // payments references first so the FK constraints don't block it).
 // ─────────────────────────────────────────────────────────────────────────────
+// Removes one website, its ad spaces and any ads left with no other target.
+// Payment and wallet records are kept, with their links to the website cleared.
+async function purgeWebsite(client, websiteId) {
+  await client.query(
+    `UPDATE payment_trackers SET category_id = NULL
+     WHERE category_id IN (SELECT id FROM ad_categories WHERE website_id = $1::uuid)`,
+    [websiteId]
+  );
+  await client.query(
+    `DELETE FROM hot_deal_items
+     WHERE website_id = $1::uuid
+        OR category_id IN (SELECT id FROM ad_categories WHERE website_id = $1::uuid)`,
+    [websiteId]
+  );
+  await client.query(
+    `UPDATE payments SET category_id = NULL
+     WHERE category_id IN (SELECT id FROM ad_categories WHERE website_id = $1::uuid)`,
+    [websiteId]
+  );
+  await client.query(`UPDATE payments SET website_id = NULL WHERE website_id = $1::uuid`, [websiteId]);
+  await client.query(`UPDATE traffic_grants SET website_id = NULL WHERE website_id = $1::uuid`, [websiteId]);
+  // website_page_views.website_id is TEXT (not uuid, despite other website_id FKs being uuid)
+  await client.query(`DELETE FROM website_page_views WHERE website_id = $1`, [websiteId]);
+
+  const { rows: strippedAds } = await client.query(
+    `UPDATE import_ads
+     SET website_selections = (
+       SELECT COALESCE(jsonb_agg(sel), '[]'::jsonb)
+       FROM jsonb_array_elements(website_selections) sel
+       WHERE sel->>'websiteId' <> $1
+     )
+     WHERE EXISTS (
+       SELECT 1 FROM jsonb_array_elements(website_selections) sel
+       WHERE sel->>'websiteId' = $1
+     )
+     RETURNING id, website_selections`,
+    [websiteId]
+  );
+  const emptiedAdIds = strippedAds
+    .filter(a => {
+      const sel = Array.isArray(a.website_selections) ? a.website_selections : JSON.parse(a.website_selections || '[]');
+      return sel.length === 0;
+    })
+    .map(a => a.id);
+  if (emptiedAdIds.length) {
+    await client.query(`UPDATE payments SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
+    await client.query(`UPDATE wallet_transactions SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
+    await client.query(`UPDATE payment_trackers SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
+    await client.query(`DELETE FROM import_ads WHERE id = ANY($1::uuid[])`, [emptiedAdIds]);
+  }
+
+  await client.query(`DELETE FROM ad_categories WHERE website_id = $1::uuid`, [websiteId]);
+  await client.query(`DELETE FROM websites WHERE id = $1::uuid`, [websiteId]);
+}
+
 exports.deleteWebsite = async (req, res) => {
   const client = await getClient();
   try {
     const { websiteId } = req.params;
     await client.query('BEGIN');
 
-    await client.query(
-      `UPDATE payments SET category_id = NULL
-       WHERE category_id IN (SELECT id FROM ad_categories WHERE website_id = $1::uuid)`,
-      [websiteId]
-    );
-    await client.query(`UPDATE payments SET website_id = NULL WHERE website_id = $1::uuid`, [websiteId]);
-    await client.query(`UPDATE traffic_grants SET website_id = NULL WHERE website_id = $1::uuid`, [websiteId]);
-    // website_page_views.website_id is TEXT (not uuid, despite other website_id FKs being uuid)
-    await client.query(`DELETE FROM website_page_views WHERE website_id = $1`, [websiteId]);
-
-    const { rows: strippedAds } = await client.query(
-      `UPDATE import_ads
-       SET website_selections = (
-         SELECT COALESCE(jsonb_agg(sel), '[]'::jsonb)
-         FROM jsonb_array_elements(website_selections) sel
-         WHERE sel->>'websiteId' <> $1
-       )
-       WHERE EXISTS (
-         SELECT 1 FROM jsonb_array_elements(website_selections) sel
-         WHERE sel->>'websiteId' = $1
-       )
-       RETURNING id, website_selections`,
-      [websiteId]
-    );
-    const emptiedAdIds = strippedAds
-      .filter(a => {
-        const sel = Array.isArray(a.website_selections) ? a.website_selections : JSON.parse(a.website_selections || '[]');
-        return sel.length === 0;
-      })
-      .map(a => a.id);
-    if (emptiedAdIds.length) {
-      await client.query(`UPDATE payments SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
-      await client.query(`UPDATE wallet_transactions SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
-      await client.query(`UPDATE payment_trackers SET ad_id = NULL WHERE ad_id = ANY($1::uuid[])`, [emptiedAdIds]);
-      await client.query(`DELETE FROM import_ads WHERE id = ANY($1::uuid[])`, [emptiedAdIds]);
-    }
-
-    await client.query(`DELETE FROM ad_categories WHERE website_id = $1::uuid`, [websiteId]);
-    await client.query(`DELETE FROM websites WHERE id = $1::uuid`, [websiteId]);
+    await purgeWebsite(client, websiteId);
 
     await client.query('COMMIT');
     res.json({ success: true, message: 'Website, its ad spaces, and any ads left with no other target deleted.' });

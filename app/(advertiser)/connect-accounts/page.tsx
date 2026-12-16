@@ -116,7 +116,7 @@ const TIER_BADGE: Record<string, string> = {
 
 const PLATFORMS = [
   { id: 'youtube', label: 'YouTube', logo: '/socials-icon/youtube-icon.png', comingSoon: false, statLabel: 'Subscribers' },
-  { id: 'instagram', label: 'Instagram', logo: '/socials-icon/instagram-icon.png', comingSoon: false, statLabel: 'Followers' },
+  { id: 'instagram', label: 'Instagram', logo: '/socials-icon/instagram-icon.png', comingSoon: true, statLabel: 'Followers' },
   { id: 'facebook', label: 'Facebook', logo: '/socials-icon/facebook-icon.png', comingSoon: true, statLabel: 'Followers' },
   { id: 'tiktok', label: 'TikTok', logo: '/socials-icon/tiktok-icon.png', comingSoon: false, statLabel: 'Followers' },
 ] as const;
@@ -591,7 +591,7 @@ export default function ConnectAccountsPage() {
       <div className="flex items-center justify-between gap-4 border-b border-(--color-border) pb-4 mb-4">
         <div>
           <h2 className="text-sm font-bold text-(--color-white)">Social Media</h2>
-          <p className="text-xs text-(--color-muted) mt-1">Connect YouTube, TikTok or Instagram for promotion analytics.</p>
+          <p className="text-xs text-(--color-muted) mt-1">Connect YouTube or TikTok for promotion analytics.</p>
         </div>
         {socialLocked && (
           <button
@@ -706,7 +706,7 @@ export default function ConnectAccountsPage() {
             <div className="sm:col-span-2 xl:col-span-3 flex flex-col items-center rounded-lg bg-(--color-surface-2) p-8 text-center sm:p-12">
               <GlobeAltIcon className="w-12 h-12 text-(--color-muted) mb-4 opacity-50" />
               <h3 className="text-lg font-bold text-(--color-white)">Connect a social account</h3>
-              <p className="mt-2 max-w-sm text-sm text-(--color-muted)">Connect YouTube, TikTok or Instagram to see your audience and campaign performance.</p>
+              <p className="mt-2 max-w-sm text-sm text-(--color-muted)">Connect YouTube or TikTok to see your audience and campaign performance.</p>
             </div>
           )}
 

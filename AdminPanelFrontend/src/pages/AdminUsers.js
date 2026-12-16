@@ -7,6 +7,7 @@ import GrantModal from '../components/GrantModal';
 import AdminCreatorProfileModal from '../components/AdminCreatorProfileModal';
 import AdminMockCreatorModal from '../components/AdminMockCreatorModal';
 import AdminLinkMockAccountModal from '../components/AdminLinkMockAccountModal';
+import AdminDeleteAccountModal from '../components/AdminDeleteAccountModal';
 import AdminYoutubers from './AdminYoutubers';
 import AdminTiktoks from './AdminTiktoks';
 import AdminInstagrams from './AdminInstagrams';
@@ -29,6 +30,7 @@ export default function AdminUsers() {
   const [profileTarget, setProfileTarget] = useState(null);
   const [linkTarget, setLinkTarget] = useState(null);
   const [createMockOpen, setCreateMockOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [copyStatus, setCopyStatus] = useState('');
   const [paymentModeBusy, setPaymentModeBusy] = useState({});
   const [paymentModeError, setPaymentModeError] = useState('');
@@ -287,6 +289,13 @@ export default function AdminUsers() {
                           Link to user
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(u)}
+                        style={{ ...smallButton, color: '#DC2626', borderColor: '#DC262655' }}
+                      >
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -326,6 +335,14 @@ export default function AdminUsers() {
           adminHeaders={adminHeaders}
           onClose={() => setLinkTarget(null)}
           onSuccess={() => { setLinkTarget(null); load(); }}
+        />
+      )}
+      {deleteTarget && (
+        <AdminDeleteAccountModal
+          user={deleteTarget}
+          adminHeaders={adminHeaders}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={(message) => { setDeleteTarget(null); setPaymentModeNotice(message); load(); }}
         />
       )}
       {createMockOpen && (

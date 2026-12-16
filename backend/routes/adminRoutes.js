@@ -52,6 +52,7 @@ router.post('/instagrams/manual',               adminAuth, ctrl.createManualInst
 router.get('/users/:userId/profile',            adminAuth, ctrl.getUserCreatorProfile);
 router.put('/users/:userId/profile',            adminAuth, ctrl.saveUserCreatorProfile);
 router.get('/users/:userId',                   adminAuth, ctrl.getUserDetail);
+router.delete('/users/:userId',                adminAuth, ctrl.deleteUserAccount);
 router.get('/grants',                          adminAuth, ctrl.getGrants);
 router.get('/stats',                           adminAuth, ctrl.getStats);
 router.post('/reset-database',                 adminAuth, ctrl.resetDatabase);
